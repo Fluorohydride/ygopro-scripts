@@ -23,26 +23,24 @@ end
 function s.spfilter(c,e,tp)
 	return c:IsSetCard(0x1f1) and c:IsCanBeSpecialSummoned(e,0,tp,false,false)
 end
-function s.mfilter1(c,e)
+function s.fusfilter(c)
+	return c:IsSetCard(0x19b)
+end
+function s.matfilter(c)
 	return c:IsSetCard(0x1f1) and c:IsType(TYPE_MONSTER)
-		and not c:IsImmuneToEffect(e)
 end
-function s.mfilter2(c)
-	return c:IsSetCard(0x1f1) and c:IsType(TYPE_MONSTER) and c:IsCanBeFusionMaterial() and c:IsAbleToGrave()
+function s.fcheck(tp,mg,fc,mg_all)
+	return mg_all:FilterCount(Card.IsLocation,nil,LOCATION_HAND)<=1
+		and mg_all:FilterCount(Card.IsLocation,nil,LOCATION_EXTRA)<=1
+		and mg_all:FilterCount(Card.IsLocation,nil,LOCATION_ONFIELD)<=1
 end
-function s.fspfilter(c,e,tp,m,f,chkf)
-	return c:IsType(TYPE_FUSION) and c:IsSetCard(0x19b) and (not f or f(c))
-		and c:IsCanBeSpecialSummoned(e,SUMMON_TYPE_FUSION,tp,false,false) and c:CheckFusionMaterial(m,nil,chkf)
-end
-function s.fcheck(tp,sg,fc)
-	return sg:FilterCount(Card.IsLocation,nil,LOCATION_HAND)<=1
-		and sg:FilterCount(Card.IsLocation,nil,LOCATION_EXTRA)<=1
-		and sg:FilterCount(Card.IsLocation,nil,LOCATION_ONFIELD)<=1
-end
-function s.gcheck(sg)
-	return sg:FilterCount(Card.IsLocation,nil,LOCATION_HAND)<=1
-		and sg:FilterCount(Card.IsLocation,nil,LOCATION_EXTRA)<=1
-		and sg:FilterCount(Card.IsLocation,nil,LOCATION_ONFIELD)<=1
+function s.fusion_effect(c)
+	return FusionSpell.CreateSummonEffect(c,{
+		fusfilter=s.fusfilter,
+		matfilter=s.matfilter,
+		pre_select_mat_location=LOCATION_HAND|LOCATION_MZONE|LOCATION_EXTRA,
+		additional_fcheck=s.fcheck
+	})
 end
 function s.cfilter(c)
 	return c:IsFaceup() and c:IsSetCard(0x19b)
@@ -51,24 +49,7 @@ function s.efftg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 	if chkc then return chkc:IsOnField() and aux.NegateAnyFilter(chkc) end
 	local res1=Duel.GetLocationCount(tp,LOCATION_MZONE)>0
 		and Duel.IsExistingMatchingCard(s.spfilter,tp,LOCATION_HAND+LOCATION_GRAVE,0,1,nil,e,tp)
-	local chkf=tp
-	local mg1=Duel.GetFusionMaterial(tp):Filter(s.mfilter1,nil,e)
-	local mg2=Duel.GetMatchingGroup(s.mfilter2,tp,LOCATION_EXTRA,0,nil)
-	mg1:Merge(mg2)
-	aux.FCheckAdditional=s.fcheck
-	aux.GCheckAdditional=s.gcheck
-	local res2=Duel.IsExistingMatchingCard(s.fspfilter,tp,LOCATION_EXTRA,0,1,nil,e,tp,mg1,nil,chkf)
-	aux.FCheckAdditional=nil
-	aux.GCheckAdditional=nil
-	if not res2 then
-		local ce=Duel.GetChainMaterial(tp)
-		if ce~=nil then
-			local fgroup=ce:GetTarget()
-			local mg3=fgroup(ce,e,tp)
-			local mf=ce:GetValue()
-			res2=Duel.IsExistingMatchingCard(s.fspfilter,tp,LOCATION_EXTRA,0,1,nil,e,tp,mg3,mf,chkf)
-		end
-	end
+	local res2=s.fusion_effect(e:GetHandler()):GetTarget()(e,tp,nil,nil,nil,nil,nil,nil,0)
 	local res3=Duel.IsExistingMatchingCard(s.cfilter,tp,LOCATION_MZONE,0,1,nil)
 		and Duel.IsExistingTarget(aux.NegateAnyFilter,tp,LOCATION_ONFIELD,LOCATION_ONFIELD,1,nil)
 	if chk==0 then return res1 or res2 or res3 end
@@ -104,48 +85,7 @@ function s.effop(e,tp,eg,ep,ev,re,r,rp)
 			end
 		end
 	elseif e:GetLabel()==2 then
-		local chkf=tp
-		local mg1=Duel.GetFusionMaterial(tp):Filter(s.mfilter1,nil,e)
-		local mg2=Duel.GetMatchingGroup(s.mfilter2,tp,LOCATION_EXTRA,0,nil,e)
-		mg1:Merge(mg2)
-		aux.FCheckAdditional=s.fcheck
-		aux.GCheckAdditional=s.gcheck
-		local sg1=Duel.GetMatchingGroup(s.fspfilter,tp,LOCATION_EXTRA,0,nil,e,tp,mg1,nil,chkf)
-		aux.FCheckAdditional=nil
-		aux.GCheckAdditional=nil
-		local mg3,sg2=nil,nil
-		local ce=Duel.GetChainMaterial(tp)
-		if ce~=nil then
-			local fgroup=ce:GetTarget()
-			mg3=fgroup(ce,e,tp)
-			local mf=ce:GetValue()
-			sg2=Duel.GetMatchingGroup(s.fspfilter,tp,LOCATION_EXTRA,0,nil,e,tp,mg3,mf,chkf)
-		end
-		if #sg1>0 or (sg2~=nil and #sg2>0) then
-			local sg=sg1:Clone()
-			if sg2 then sg:Merge(sg2) end
-			::cancel::
-			Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-			local tc=sg:Select(tp,1,1,nil):GetFirst()
-			if sg1:IsContains(tc) and (sg2==nil or not sg2:IsContains(tc) or ce and not Duel.SelectYesNo(tp,ce:GetDescription())) then
-				aux.FCheckAdditional=s.fcheck
-				aux.GCheckAdditional=s.gcheck
-				local mat=Duel.SelectFusionMaterial(tp,tc,mg1,nil,chkf)
-				aux.FCheckAdditional=nil
-				aux.GCheckAdditional=nil
-				if #mat==0 then goto cancel end
-				tc:SetMaterial(mat)
-				Duel.SendtoGrave(mat,REASON_EFFECT+REASON_MATERIAL+REASON_FUSION)
-				Duel.BreakEffect()
-				Duel.SpecialSummon(tc,SUMMON_TYPE_FUSION,tp,tp,false,false,POS_FACEUP)
-			elseif ce~=nil then
-				local mat=Duel.SelectFusionMaterial(tp,tc,mg3,nil,chkf)
-				if #mat==0 then goto cancel end
-				local fop=ce:GetOperation()
-				fop(ce,e,tp,tc,mat)
-			end
-			tc:CompleteProcedure()
-		end
+		s.fusion_effect(c):GetOperation()(e,tp,nil,nil,nil,nil,nil,nil)
 	elseif e:GetLabel()==3 then
 		local tc=Duel.GetFirstTarget()
 		if tc:IsFaceup() and tc:IsRelateToChain() and tc:IsCanBeDisabledByEffect(e,false) then

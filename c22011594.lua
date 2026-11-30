@@ -25,12 +25,6 @@ end
 function s.codetg(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return Duel.IsExistingMatchingCard(s.filter1,tp,LOCATION_EXTRA,0,1,nil,tp,e:GetHandler()) end
 end
-function s.mfilter1(c,e)
-	return c:IsAbleToRemove() and not c:IsImmuneToEffect(e)
-end
-function s.mfilter2(c,e)
-	return c:IsAbleToRemove() and c:IsType(TYPE_MONSTER)
-end
 function s.regeff(e,tp)
 	local e1=Effect.CreateEffect(e:GetHandler())
 	e1:SetType(EFFECT_TYPE_FIELD)
@@ -79,34 +73,15 @@ function s.codeop(e,tp,eg,ep,ev,re,r,rp)
 		e2:SetOperation(s.rstop)
 		c:RegisterEffect(e2)
 		Duel.AdjustAll()
-		local chkf=tp
-		local mg1=Duel.GetFusionMaterial(tp):Filter(s.mfilter1,nil,e)
-		local mg2=Duel.GetMatchingGroup(aux.NecroValleyFilter(s.mfilter2),tp,LOCATION_GRAVE,0,nil)
-		mg1:Merge(mg2)
-		local res1=fc:IsCanBeSpecialSummoned(e,SUMMON_TYPE_FUSION,tp,false,false) and fc:CheckFusionMaterial(mg1,nil,chkf)
-		local mg3=nil
-		local res2=false
-		local ce=Duel.GetChainMaterial(tp)
-		if ce~=nil then
-			local fgroup=ce:GetTarget()
-			mg3=fgroup(ce,e,tp)
-			local mf=ce:GetValue()
-			res2=fc:IsCanBeSpecialSummoned(e,SUMMON_TYPE_FUSION,tp,false,false) and mf(fc) and fc:CheckFusionMaterial(mg3,nil,chkf)
-		end
-		if (res1 or res2) and Duel.SelectYesNo(tp,aux.Stringid(id,1)) then
+		local fusion_effect=FusionSpell.CreateSummonEffect(c,{
+			fusfilter=function(sc) return sc==fc end,
+			matfilter=aux.NecroValleyFilter(),
+			pre_select_mat_location=LOCATION_HAND|LOCATION_MZONE|LOCATION_GRAVE,
+			mat_operation_code_map={{[0xff]=FusionSpell.FUSION_OPERATION_BANISH}}
+		})
+		if fusion_effect:GetTarget()(e,tp,nil,nil,nil,nil,nil,nil,0) and Duel.SelectYesNo(tp,aux.Stringid(id,1)) then
 			Duel.BreakEffect()
-			if res1 and (not res2 or ce and not Duel.SelectYesNo(tp,ce:GetDescription())) then
-				local mat1=Duel.SelectFusionMaterial(tp,fc,mg1,nil,chkf)
-				fc:SetMaterial(mat1)
-				Duel.Remove(mat1,POS_FACEUP,REASON_EFFECT+REASON_MATERIAL+REASON_FUSION)
-				Duel.BreakEffect()
-				Duel.SpecialSummon(fc,SUMMON_TYPE_FUSION,tp,tp,false,false,POS_FACEUP)
-			elseif ce then
-				local mat2=Duel.SelectFusionMaterial(tp,fc,mg3,nil,chkf)
-				local fop=ce:GetOperation()
-				fop(ce,e,tp,fc,mat2)
-			end
-			fc:CompleteProcedure()
+			fusion_effect:GetOperation()(e,tp,nil,nil,nil,nil,nil,nil)
 		end
 	end
 	s.regeff(e,tp)
