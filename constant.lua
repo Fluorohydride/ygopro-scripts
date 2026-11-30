@@ -427,7 +427,7 @@ EFFECT_CHANGE_DAMAGE			=82		--改变伤害数值
 EFFECT_REFLECT_DAMAGE			=83		--反射伤害
 EFFECT_CANNOT_ATTACK			=85		--不能攻击
 EFFECT_CANNOT_ATTACK_ANNOUNCE	=86		--不能攻击宣言
-EFFECT_CANNOT_CHANGE_POS_E		=87 	--不会被卡的效果变成守备表示（攻击性云魔物）
+EFFECT_CANNOT_CHANGE_POS_E		=87 	--不会被卡的效果改变表示形式（攻击性云魔物）
 EFFECT_ACTIVATE_COST			=90		--发动代价（魔力之枷）
 EFFECT_SUMMON_COST				=91		--召唤代价
 EFFECT_SPSUMMON_COST			=92		--特殊召唤代价（暴君龙）
@@ -611,6 +611,11 @@ EFFECT_SYNCHRO_LEVEL_EX			=373	--支持使用没有等级的怪兽作为同调�
 EFFECT_RITUAL_LEVEL_EX			=374	--支持使用没有等级的怪兽作为仪式素材
 EFFECT_DOUBLE_XMATERIAL			=375	--召唤需3只以上作素材的超量怪兽时可以作为2只数量的素材
 EFFECT_REVEAL_ONFIELD			=376	--场上里侧表示卡片处于可以确认信息状态（看透心灵之眼）
+EFFECT_ADD_CARD_TYPE			=377	--增加卡片种类（当作通常怪兽与当作通常怪兽卡是不同的，CARD_TYPE系列EFFECT为后者）
+EFFECT_REMOVE_CARD_TYPE			=378	--删除卡片种类
+EFFECT_CHANGE_CARD_TYPE			=379	--改变卡片种类
+EFFECT_OPPO_SELECT_SPSUMMON_ZONE	=380	--特殊召唤到的区域改为对手选择
+EFFECT_SYNCHRO_MATERIAL_REQUIRE	=381	--同调素材必须包含特定卡
 EFFECT_FLAG_EFFECT				=0x20000000	--标记类效果，即RegisterFlagEffect()创建的效果
 
 --下面是诱发效果的诱发事件、时点 （如果是TYPE_SINGLE则自己发生以下事件后触发，如果TYPE_FIELD则场上任何卡发生以下事件都触发）
@@ -728,6 +733,7 @@ CATEGORY_MSET		        =0x100000000	--包含盖放怪兽的效果
 CATEGORY_SSET			    =0x200000000	--包含盖放魔陷的效果
 CATEGORY_HANDES_OPPO		=0x400000000   	--捨棄對方手牌效果
 CATEGORY_HANDES				=CATEGORY_HANDES_SELF+CATEGORY_HANDES_OPPO
+CATEGORY_DECK_SPSUMMON		=0x800000000   	--包含从卡组特殊召唤的效果
 
 --Hint
 HINT_EVENT				=1
@@ -815,6 +821,8 @@ HINTMSG_RACE			=563	--请选择要宣言的种族
 HINTMSG_CODE			=564	--请宣言一个卡名
 HINTMSG_NUMBER			=565	--请选择一个数字
 HINTMSG_LVRANK			=567	--请宣言一个等级
+HINGMSG_NUMBER			=565	--for compat, deprecated
+HINGMSG_LVRANK			=567	--for compat, deprecated
 HINTMSG_RESOLVECARD		=568	--请选择要处理效果的卡
 HINTMSG_ZONE			=569	--请选择[%ls]的位置
 HINTMSG_DISABLEZONE		=570	--请选择要变成不能使用的卡片区域

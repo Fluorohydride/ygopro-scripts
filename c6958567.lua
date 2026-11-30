@@ -40,9 +40,12 @@ function s.extra_target(e,tp,eg,ep,ev,re,r,rp,chk)
 		Duel.SetOperationInfo(0,CATEGORY_TODECK,nil,1,tp,LOCATION_GRAVE+LOCATION_REMOVED)
 	end
 end
-function s.CreateFusionEffect(c)
+function s.CreateFusionEffect(c,exc)
 	return FusionSpell.CreateSummonEffect(c,{
 		fusfilter=s.fusfilter,
+		matfilter=function(mc)
+			return not exc or mc~=exc
+		end,
 		fusion_spell_matfilter=s.fusion_spell_matfilter,
 		pre_select_mat_location=LOCATION_GRAVE|LOCATION_REMOVED,
 		mat_operation_code_map={
@@ -52,10 +55,10 @@ function s.CreateFusionEffect(c)
 		extra_target=s.extra_target
 	})
 end
-function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
+function s.target(e,tp,eg,ep,ev,re,r,rp,chk,chkc,exc)
 	local b1=Duel.IsExistingMatchingCard(s.cfilter,tp,LOCATION_MZONE,0,1,nil)
 		and Duel.IsExistingMatchingCard(aux.TRUE,tp,0,LOCATION_ONFIELD,1,nil)
-	local fusion_effect=s.CreateFusionEffect(e:GetHandler())
+	local fusion_effect=s.CreateFusionEffect(e:GetHandler(),exc)
 	local b2=fusion_effect:GetTarget()(e,tp,eg,ep,ev,re,r,rp,0)
 	if chk==0 then return b1 or b2 end
 	local op=aux.SelectFromOptions(tp,
