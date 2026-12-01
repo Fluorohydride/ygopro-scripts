@@ -23,6 +23,11 @@ function s.tdfilter2(c)
 end
 function s.tdcheck(g,e,tp)
 	if not Duel.IsExistingMatchingCard(s.synfilter,tp,LOCATION_EXTRA,0,1,nil,e,tp,g) then return false end
+	return s.matcheck(g)
+end
+--the 5 cards the text returns: 1 「ヴィサス＝スタフロスト」 and 4 monsters with 1500 ATK / 2100 DEF; at resolution they
+--are returned whether or not a 「ヴィサス」 Synchro Monster can then be Special Summoned
+function s.matcheck(g)
 	local g1=g:Filter(s.tdfilter1,nil)
 	if #g1==1 and g:FilterCount(s.tdfilter2,g1)==4 then return true end
 	return g:CheckSubGroupEach({s.tdfilter1,s.tdfilter2,s.tdfilter2,s.tdfilter2,s.tdfilter2})
@@ -43,8 +48,7 @@ function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 and b1 then return true end
 	local g=Duel.GetMatchingGroup(s.tdfilter,tp,LOCATION_MZONE+LOCATION_GRAVE+LOCATION_REMOVED,0,nil)
 	aux.GCheckAdditional=s.gcheck
-	local b2=aux.MustMaterialCheck(nil,tp,EFFECT_MUST_BE_SMATERIAL)
-		and Duel.IsExistingMatchingCard(s.synfilter,tp,LOCATION_EXTRA,0,1,nil,e,tp,nil)
+	local b2=Duel.IsExistingMatchingCard(s.synfilter,tp,LOCATION_EXTRA,0,1,nil,e,tp,nil)
 		and g:CheckSubGroup(s.tdcheck,5,5,e,tp)
 	aux.GCheckAdditional=nil
 	if chk==0 then return b1 or b2 end
@@ -74,10 +78,9 @@ function s.activate(e,tp,eg,ep,ev,re,r,rp)
 			Duel.SpecialSummon(g,0,tp,tp,false,false,POS_FACEUP)
 		end
 	else
-		if not aux.MustMaterialCheck(nil,tp,EFFECT_MUST_BE_SMATERIAL) then return end
 		local g=Duel.GetMatchingGroup(aux.NecroValleyFilter(s.tdfilter),tp,LOCATION_MZONE+LOCATION_GRAVE+LOCATION_REMOVED,0,nil)
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TODECK)
-		local sg=g:SelectSubGroup(tp,s.tdcheck,false,5,5,e,tp)
+		local sg=g:SelectSubGroup(tp,s.matcheck,false,5,5)
 		if sg then
 			Duel.HintSelection(sg)
 			if Duel.SendtoDeck(sg,nil,SEQ_DECKSHUFFLE,REASON_EFFECT)~=0 then
