@@ -2,14 +2,14 @@
 function c62528292.initial_effect(c)
 	--activate
 	local e0=Effect.CreateEffect(c)
-	e0:SetDescription(aux.Stringid(62528292,0))
+	e0:SetDescription(aux.Stringid(62528292,1))
 	e0:SetType(EFFECT_TYPE_ACTIVATE)
 	e0:SetCode(EVENT_FREE_CHAIN)
 	e0:SetTarget(c62528292.target)
 	c:RegisterEffect(e0)
 	--coin
 	local e1=Effect.CreateEffect(c)
-	e1:SetDescription(aux.Stringid(62528292,1))
+	e1:SetDescription(aux.Stringid(62528292,0))
 	e1:SetCategory(CATEGORY_COIN+CATEGORY_TOGRAVE)
 	e1:SetType(EFFECT_TYPE_IGNITION)
 	e1:SetRange(LOCATION_SZONE)

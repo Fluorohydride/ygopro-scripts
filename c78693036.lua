@@ -61,8 +61,8 @@ function s.destg(e,tp,eg,ep,ev,re,r,rp,chk)
 	local b2=Duel.IsExistingMatchingCard(s.desfilter,tp,0,LOCATION_ONFIELD,1,nil)
 	if chk==0 then return b1 or b2 end
 	local op=aux.SelectFromOptions(tp,
-		{b1,aux.Stringid(id,1),1},
-		{b2,aux.Stringid(id,2),2})
+		{b1,aux.Stringid(id,0),1},
+		{b2,aux.Stringid(id,1),2})
 	e:SetLabel(op)
 	local g=Group.CreateGroup()
 	if op==1 then
