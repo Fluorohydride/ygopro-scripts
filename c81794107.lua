@@ -74,6 +74,7 @@ function s.spop(e,tp,eg,ep,ev,re,r,rp)
 		if g:IsExists(s.spfilter,1,nil,e,tp)
 			and Duel.GetLocationCount(1-tp,LOCATION_MZONE)>0
 			and Duel.SelectYesNo(tp,aux.Stringid(id,2)) then
+			Duel.BreakEffect()
 			Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
 			local sg=g:FilterSelect(tp,s.spfilter,1,1,nil,e,tp)
 			local tc=sg:GetFirst()
