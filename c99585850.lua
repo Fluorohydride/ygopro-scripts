@@ -88,7 +88,8 @@ function c99585850.rmop(e,tp,eg,ep,ev,re,r,rp)
 	if self then g:AddCard(c) end
 	if Duel.Remove(g,POS_FACEUP,REASON_EFFECT)~=0 then
 		local op=Duel.GetOperatedGroup()
-		if self and op:IsContains(c) then
+		--banished by a 『banished when it leaves the field』 effect (REASON_REDIRECT) instead, it is not banished by this effect
+		if self and op:IsContains(c) and not c:IsReason(REASON_REDIRECT) then
 			local owner_player=c:GetOwner()
 			local reset_flag=RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END
 			if owner_player==tp then
