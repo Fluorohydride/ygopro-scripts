@@ -44,10 +44,11 @@ function c47027714.rmcon(e,tp,eg,ep,ev,re,r,rp)
 	return tp~=ep and Duel.GetCurrentChain()==0
 end
 function c47027714.rmtg(e,tp,eg,ep,ev,re,r,rp,chk)
-	if chk==0 then return true end
 	local g=eg:Filter(aux.TRUE,nil,e:GetHandler())
 	local g2=Duel.GetMatchingGroup(Card.IsSummonType,tp,0,LOCATION_MZONE,nil,SUMMON_TYPE_SPECIAL)
 	g:Merge(g2)
+	--not activated when none of them can be banished (クリストロン・クラスター: c06/2024.rst 2004)
+	if chk==0 then return g:IsExists(Card.IsAbleToRemove,1,nil) end
 	Duel.SetOperationInfo(0,CATEGORY_DISABLE_SUMMON,eg,eg:GetCount(),0,0)
 	Duel.SetOperationInfo(0,CATEGORY_REMOVE,g,g:GetCount(),0,0)
 end
