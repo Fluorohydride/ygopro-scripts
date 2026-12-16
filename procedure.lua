@@ -1802,7 +1802,7 @@ function Auxiliary.RitualCheckAdditionalLevel(c,rc)
 		return lv1
 	end
 end
-function Auxiliary.RitualCheckAdditional(c,lv,greater_or_equal)
+local function RitualLevelCheck(c,lv,greater_or_equal)
 	if greater_or_equal=="Equal" then
 		return	function(g)
 					return (not Auxiliary.RGCheckAdditional or Auxiliary.RGCheckAdditional(g)) and g:GetSum(Auxiliary.RitualCheckAdditionalLevel,c)<=lv
@@ -1816,6 +1816,35 @@ function Auxiliary.RitualCheckAdditional(c,lv,greater_or_equal)
 					end
 				end
 	end
+end
+-- Card scripts also install this check directly. Only recognize the exact
+-- level check for this summon. A replaced or nested check falls back.
+local defaultGroupCheck=Auxiliary.GCheckAdditional
+local levelCheck,ritualCard,ritualLevel,ritualMode
+function Auxiliary.RitualCheckAdditional(c,lv,greater_or_equal)
+	levelCheck=RitualLevelCheck(c,lv,greater_or_equal)
+	ritualCard,ritualLevel,ritualMode=c,lv,greater_or_equal
+	return levelCheck
+end
+function Auxiliary.CanPruneMaterialPermutations(f,args)
+	local check=Auxiliary.GCheckAdditional
+	if f==Auxiliary.LCheckGoal then
+		return not args[3] and (not check or check==defaultGroupCheck)
+	elseif f==Auxiliary.FCheckMixGoal then
+		-- Only the outer set is unordered. FCheckMix still assigns the
+		-- selected cards to their individual material requirements.
+		return (not check or check==defaultGroupCheck)
+			and not Auxiliary.FCheckAdditional and not Auxiliary.FGoalCheckAdditional
+	elseif f==Auxiliary.Xyz2XMaterialGoal or (f==Auxiliary.XyzLevelFreeGoal and not args[3]) then
+		return check==Auxiliary.TuneMagicianCheckAdditionalXyz
+	end
+	-- For Greater every material must be necessary, so every proper
+	-- subset is below the target. Equal also allows every valid prefix.
+	-- A custom prefix check can depend on the last card added.
+	return f==Auxiliary.RitualCheck and levelCheck and check==levelCheck
+		and not Auxiliary.RGCheckAdditional and args[2]==ritualCard and args[3]==ritualLevel
+		and args[4]==ritualMode and (ritualMode=="Equal" or ritualMode=="Greater")
+		and not ritualCard.mat_group_check
 end
 function Auxiliary.RitualUltimateFilter(c,filter,e,tp,m1,m2,level_function,greater_or_equal,chk)
 	if bit.band(c:GetType(),0x81)~=0x81 or (filter and not filter(c,e,tp,chk)) or not c:IsCanBeSpecialSummoned(e,SUMMON_TYPE_RITUAL,tp,false,true) then return false end

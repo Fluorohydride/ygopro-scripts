@@ -1223,6 +1223,45 @@ function Auxiliary.CheckGroupRecursiveCapture(c,sg,g,f,min,max,ext_params)
 	sg:RemoveCard(c)
 	return res
 end
+-- CheckSubGroup needs one solution. SelectSubGroup needs one solution
+-- for each selectable card, so fix that card first. In both cases only
+-- visit the remaining cards in increasing order.
+local function FindMaterialGroups(g,sg,f,min,max,args,cg)
+	local cards={}
+	for c in Auxiliary.Next(g-sg) do
+		cards[#cards+1]=c
+	end
+	local function search(c,start)
+		sg:AddCard(c)
+		local res=false
+		if not Auxiliary.GCheckAdditional or Auxiliary.GCheckAdditional(sg,c,g) then
+			local count=#sg
+			if count>=min and f(sg,table.unpack(args,1,args.n)) then
+				if cg then cg:Merge(sg) end
+				res=true
+			elseif count<max then
+				for i=start,#cards do
+					if count+#cards-i+1<min then break end
+					if cards[i] and search(cards[i],i+1) then res=true break end
+				end
+			end
+		end
+		sg:RemoveCard(c)
+		return res
+	end
+	for i,c in ipairs(cards) do
+		if not cg or not cg:IsContains(c) then
+			-- Exclude this card from its own completion. If it has no
+			-- completion, no later solution can use it either.
+			cards[i]=false
+			if search(c,cg and 1 or i+1) then
+				if not cg then return true end
+				cards[i]=c
+			end
+		end
+	end
+	return false
+end
 ---
 ---@param g Group
 ---@param f function
@@ -1239,6 +1278,9 @@ function Group.CheckSubGroup(g,f,min,max,...)
 	if #sg>max or #(g+sg)<min then return false end
 	if #sg==max and (not f(sg,...) or Auxiliary.GCheckAdditional and not Auxiliary.GCheckAdditional(sg,nil,g)) then return false end
 	if #sg>=min and #sg<=max and f(sg,...) and (not Auxiliary.GCheckAdditional or Auxiliary.GCheckAdditional(sg,nil,g)) then return true end
+	if max-#sg>2 and Auxiliary.CanPruneMaterialPermutations(f,ext_params) then
+		return FindMaterialGroups(g,sg,f,min,max,ext_params)
+	end
 	local eg=g:Clone()
 	for c in Auxiliary.Next(g-sg) do
 		if Auxiliary.CheckGroupRecursive(c,sg,eg,f,min,max,ext_params) then return true end
@@ -1270,13 +1312,17 @@ function Group.SelectSubGroup(g,tp,f,cancelable,min,max,...)
 	local finish=(#sg>=min and #sg<=max and f(sg,...))
 	while #sg<max do
 		local cg=Group.CreateGroup()
-		local eg=g:Clone()
-		for c in Auxiliary.Next(g-sg) do
-			if not cg:IsContains(c) then
-				if Auxiliary.CheckGroupRecursiveCapture(c,sg,eg,f,min,max,ext_params) then
-					cg:Merge(Auxiliary.SubGroupCaptured)
-				else
-					eg:RemoveCard(c)
+		if max-#sg>2 and Auxiliary.CanPruneMaterialPermutations(f,ext_params) then
+			FindMaterialGroups(g,sg,f,min,max,ext_params,cg)
+		else
+			local eg=g:Clone()
+			for c in Auxiliary.Next(g-sg) do
+				if not cg:IsContains(c) then
+					if Auxiliary.CheckGroupRecursiveCapture(c,sg,eg,f,min,max,ext_params) then
+						cg:Merge(Auxiliary.SubGroupCaptured)
+					else
+						eg:RemoveCard(c)
+					end
 				end
 			end
 		end
