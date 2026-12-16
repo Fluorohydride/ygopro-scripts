@@ -2268,8 +2268,8 @@ end
 --Must use X as material
 function Auxiliary.MustMaterialCheck(v,tp,code)
 	if code==EFFECT_MUST_BE_SMATERIAL and not Auxiliary.SynchroRequireCheck(tp,v) then return false end
-	local g=Duel.GetMustMaterial(tp,code)
 	if not v then
+		local g=Duel.GetMustMaterial(tp,code)
 		if code==EFFECT_MUST_BE_XMATERIAL and Duel.IsPlayerAffectedByEffect(tp,67120578) then return false end
 		return #g==0
 	end
