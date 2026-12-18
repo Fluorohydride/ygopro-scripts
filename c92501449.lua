@@ -30,7 +30,25 @@ end
 function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return true end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_CODE)
-	getmetatable(e:GetHandler()).announce_filter={TYPE_MONSTER,OPCODE_ISTYPE,TYPE_NORMAL,OPCODE_ISTYPE,5405694,OPCODE_ISCODE,OPCODE_OR,OPCODE_AND}
+
+	-- Monster AND (Normal OR code 5405694 カオス・ソルジャー)
+	local filter={
+		TYPE_MONSTER,OPCODE_ISTYPE,
+		TYPE_NORMAL,OPCODE_ISTYPE,
+		5405694,OPCODE_ISCODE,
+		OPCODE_OR,
+		OPCODE_AND
+	}
+
+	-- not a name whose ① still applies (FAQ 24160): its flag lasts as its effect does
+	for _,code in ipairs({Duel.GetFlagEffectLabel(tp,id)}) do
+		filter[#filter+1]=code
+		filter[#filter+1]=OPCODE_ISCODE
+		filter[#filter+1]=OPCODE_NOT
+		filter[#filter+1]=OPCODE_AND
+	end
+
+	getmetatable(e:GetHandler()).announce_filter=filter
 	local ac=Duel.AnnounceCard(tp,table.unpack(getmetatable(e:GetHandler()).announce_filter))
 	Duel.SetTargetParam(ac)
 	Duel.SetOperationInfo(0,CATEGORY_ANNOUNCE,nil,0,tp,0)
@@ -44,6 +62,12 @@ function s.smfilter(c,e,tp,code)
 end
 function s.activate(e,tp,eg,ep,ev,re,r,rp)
 	local code=Duel.GetChainInfo(0,CHAININFO_TARGET_PARAM)
+
+	-- already applying for this name: it does not apply twice
+	for _,applied in ipairs({Duel.GetFlagEffectLabel(tp,id)}) do
+		if applied==code then return end
+	end
+
 	local e1=Effect.CreateEffect(e:GetHandler())
 	e1:SetType(EFFECT_TYPE_FIELD)
 	e1:SetCode(EFFECT_INDESTRUCTABLE_BATTLE)
@@ -53,12 +77,14 @@ function s.activate(e,tp,eg,ep,ev,re,r,rp)
 	e1:SetValue(1)
 	e1:SetLabel(code)
 	Duel.RegisterEffect(e1,tp)
+	Duel.RegisterFlagEffect(tp,id,RESET_PHASE+PHASE_END+RESET_OPPO_TURN,0,1,code)
 	if Duel.GetFieldGroupCount(tp,LOCATION_MZONE,0)==0
 		and Duel.IsExistingMatchingCard(s.smfilter,tp,LOCATION_DECK,0,1,nil,e,tp,code)
 		and Duel.SelectYesNo(tp,aux.Stringid(id,0)) then
 			Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
 			local g=Duel.SelectMatchingCard(tp,s.smfilter,tp,LOCATION_DECK,0,1,1,nil,e,tp,code)
 			if g:GetCount()>0 then
+				Duel.BreakEffect()
 				Duel.SpecialSummon(g,0,tp,tp,false,false,POS_FACEUP_DEFENSE)
 			end
 	end
