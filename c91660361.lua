@@ -51,5 +51,5 @@ function s.repop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TOGRAVE)
 	local g=Duel.SelectMatchingCard(tp,s.costfilter,tp,LOCATION_HAND+LOCATION_ONFIELD,0,1,1,c)
-	Duel.SendtoGrave(g,REASON_EFFECT)
+	Duel.SendtoGrave(g,REASON_EFFECT+REASON_REPLACE)
 end
