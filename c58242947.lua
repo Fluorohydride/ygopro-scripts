@@ -12,23 +12,26 @@ function c58242947.initial_effect(c)
 	e1:SetOperation(c58242947.operation)
 	c:RegisterEffect(e1)
 end
-function c58242947.filter(c,tp,exc)
+function c58242947.filter(c,exc)
 	if c:GetType()~=TYPE_TRAP or not c:IsAbleToRemoveAsCost() then return false end
-	if not c:CheckActivateEffect(false,true,false) then return false end
-	-- Junk Collector is banished before targets are chosen (OCG Q&A 9540).
-	if c:IsCode(17814387) then
-		return Duel.IsExistingTarget(Card.IsFaceup,tp,LOCATION_MZONE,LOCATION_MZONE,1,exc)
-	elseif c:IsCode(97168905) then
-		return Duel.IsExistingTarget(Card.IsPosition,tp,LOCATION_MZONE,0,1,exc,POS_FACEUP_ATTACK)
-	end
-	return true
+	local te=c:CheckActivateEffect(false,true,false)
+	if not te then return false end
+	if not te:IsHasProperty(EFFECT_FLAG_CARD_TARGET) then return true end
+	-- Keep the original activation conditions, then recheck targets without
+	-- the cost monster. Field searches skip cards in STATUS_SPSUMMON_STEP.
+	local prev=exc:IsStatus(STATUS_SPSUMMON_STEP)
+	exc:SetStatus(STATUS_SPSUMMON_STEP,true)
+	local ok,checked=pcall(Card.CheckActivateEffect,c,true,true,false)
+	exc:SetStatus(STATUS_SPSUMMON_STEP,prev)
+	if not ok then error(checked) end
+	return checked==te
 end
 function c58242947.cost(e,tp,eg,ep,ev,re,r,rp,chk)
 	local c=e:GetHandler()
 	if chk==0 then return c:IsAbleToRemoveAsCost()
-		and Duel.IsExistingMatchingCard(c58242947.filter,tp,LOCATION_GRAVE,0,1,nil,tp,c) end
+		and Duel.IsExistingMatchingCard(c58242947.filter,tp,LOCATION_GRAVE,0,1,nil,c) end
 	Duel.Hint(HINT_SELECTMSG,tp,aux.Stringid(58242947,1))
-	local g=Duel.SelectMatchingCard(tp,c58242947.filter,tp,LOCATION_GRAVE,0,1,1,nil,tp,c)
+	local g=Duel.SelectMatchingCard(tp,c58242947.filter,tp,LOCATION_GRAVE,0,1,1,nil,c)
 	local te=g:GetFirst():CheckActivateEffect(false,true,true)
 	c58242947[Duel.GetCurrentChain()]=te
 	g:AddCard(c)
