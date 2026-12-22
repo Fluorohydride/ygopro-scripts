@@ -32,18 +32,22 @@ function c83725008.reset(e,tp,eg,ep,ev,re,r,rp)
 	c83725008[0]=false
 	c83725008[1]=false
 end
-function c83725008.cfilter(c)
-	return c:IsPreviousLocation(LOCATION_DECK)
+function c83725008.cfilter(c,tp)
+	return c:IsPreviousLocation(LOCATION_DECK) and c:IsPreviousControler(tp)
 end
 function c83725008.set(e,tp,eg,ep,ev,re,r,rp)
 	if not re then return false end
 	local rc=re:GetHandler()
-	if bit.band(r,REASON_EFFECT)>0 and rc:IsSetCard(0x38) and eg:IsExists(c83725008.cfilter,1,nil) then
-		c83725008[rp]=true
+	if bit.band(r,REASON_EFFECT)>0 and rc:IsSetCard(0x38) then
+		for p=0,1 do
+			if eg:IsExists(c83725008.cfilter,1,nil,p) then
+				c83725008[p]=true
+			end
+		end
 	end
 end
 function c83725008.lpcon(e,tp,eg,ep,ev,re,r,rp)
-	return tp==Duel.GetTurnPlayer() and c83725008[tp]
+	return c83725008[tp]
 end
 function c83725008.lptg(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return true end
