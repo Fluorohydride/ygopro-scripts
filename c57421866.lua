@@ -2,11 +2,12 @@
 function c57421866.initial_effect(c)
 	--spsummon
 	local e1=Effect.CreateEffect(c)
-	e1:SetDescription(aux.Stringid(57421866,0))
+	e1:SetDescription(aux.Stringid(57421866,1))
 	e1:SetCategory(CATEGORY_SPECIAL_SUMMON)
 	e1:SetProperty(EFFECT_FLAG_CARD_TARGET)
 	e1:SetType(EFFECT_TYPE_IGNITION)
 	e1:SetRange(LOCATION_GRAVE)
+	e1:SetCountLimit(2,57421866)
 	e1:SetTarget(c57421866.target)
 	e1:SetOperation(c57421866.operation)
 	c:RegisterEffect(e1)
@@ -27,13 +28,13 @@ function c57421866.target(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 	local c=e:GetHandler()
 	if chk==0 then return Duel.IsExistingTarget(c57421866.filter,tp,LOCATION_MZONE,0,1,nil)
 		and Duel.GetLocationCount(tp,LOCATION_MZONE)>0 and c:IsCanBeSpecialSummoned(e,0,tp,false,false) end
-	Duel.Hint(HINT_SELECTMSG,tp,aux.Stringid(57421866,1))
+	Duel.Hint(HINT_SELECTMSG,tp,aux.Stringid(57421866,2))
 	Duel.SelectTarget(tp,c57421866.filter,tp,LOCATION_MZONE,0,1,1,nil)
 	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,c,1,0,0)
 end
 function c57421866.operation(e,tp,eg,ep,ev,re,r,rp)
 	local tc=Duel.GetFirstTarget()
-	if tc:IsFacedown() or not tc:IsRelateToEffect(e) or tc:IsImmuneToEffect(e) or tc:GetLevel()<2 then return end
+	if tc:IsFacedown() or not tc:IsRelateToChain() or tc:IsImmuneToEffect(e) or tc:GetLevel()<2 then return end
 	local c=e:GetHandler()
 	local e1=Effect.CreateEffect(c)
 	e1:SetType(EFFECT_TYPE_SINGLE)
@@ -41,7 +42,21 @@ function c57421866.operation(e,tp,eg,ep,ev,re,r,rp)
 	e1:SetReset(RESET_EVENT+RESETS_STANDARD)
 	e1:SetValue(-1)
 	tc:RegisterEffect(e1)
-	if c:IsRelateToEffect(e) then
-		Duel.SpecialSummon(c,0,tp,tp,false,false,POS_FACEUP)
+	if c:IsRelateToChain() and aux.NecroValleyFilter()(c) then
+		Duel.SpecialSummonStep(c,0,tp,tp,false,false,POS_FACEUP)
+		local e2=Effect.CreateEffect(c)
+		e2:SetDescription(aux.Stringid(57421866,3))
+		e2:SetType(EFFECT_TYPE_FIELD)
+		e2:SetCode(EFFECT_CANNOT_SPECIAL_SUMMON)
+		e2:SetProperty(EFFECT_FLAG_PLAYER_TARGET+EFFECT_FLAG_CANNOT_DISABLE+EFFECT_FLAG_CLIENT_HINT)
+		e2:SetRange(LOCATION_MZONE)
+		e2:SetAbsoluteRange(tp,1,0)
+		e2:SetTarget(c57421866.splimit)
+		e2:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_CONTROL)
+		c:RegisterEffect(e2,true)
+		Duel.SpecialSummonComplete()
 	end
+end
+function c57421866.splimit(e,c)
+	return not c:IsType(TYPE_SYNCHRO) and c:IsLocation(LOCATION_EXTRA)
 end
