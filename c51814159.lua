@@ -43,5 +43,5 @@ function c51814159.thop(e,tp,eg,ep,ev,re,r,rp)
 	Duel.RegisterEffect(e1,tp)
 end
 function c51814159.splimit(e,c,sump,sumtype,sumpos,targetp,se)
-	return bit.band(sumtype,SUMMON_TYPE_XYZ)==SUMMON_TYPE_XYZ and not se:GetHandler():IsSetCard(0x95)
+	return bit.band(sumtype,SUMMON_TYPE_XYZ)==SUMMON_TYPE_XYZ and (se==nil or not se:GetHandler():IsSetCard(0x95))
 end
