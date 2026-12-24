@@ -35,5 +35,5 @@ end
 function c58924378.atkop(e,tp,eg,ep,ev,re,r,rp)
 	local a=Duel.GetAttacker()
 	local fid=e:GetHandler():GetFieldID()
-	a:RegisterFlagEffect(58924378,RESETS_STANDARD,0,1,fid)
+	a:RegisterFlagEffect(58924378,RESET_EVENT+RESETS_STANDARD,0,1,fid)
 end
