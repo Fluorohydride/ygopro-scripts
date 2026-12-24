@@ -95,7 +95,7 @@ function s.rmtg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 end
 function s.rmop(e,tp,eg,ep,ev,re,r,rp)
 	local sg=eg:Filter(s.rmfilter,nil,tp):Filter(aux.NecroValleyFilter(Card.IsRelateToChain),nil)
-	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_REMOVE)
+	Duel.Hint(HINT_SELECTMSG,1-tp,HINTMSG_REMOVE)
 	local rg=sg:Select(1-tp,1,1,nil)
 	if rg and rg:GetCount()>0 then
 		Duel.HintSelection(rg)
