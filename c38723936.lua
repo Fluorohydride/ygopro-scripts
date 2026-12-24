@@ -27,7 +27,7 @@ function c38723936.filter(c)
 end
 function c38723936.target(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return Duel.IsExistingTarget(c38723936.filter,tp,LOCATION_GRAVE,0,1,nil) end
-	Duel.SetOperationInfo(0,CATEGORY_LEAVE_GRAVE,nil,1,tp,0)
+	Duel.SetOperationInfo(0,CATEGORY_LEAVE_GRAVE,nil,1,tp,LOCATION_GRAVE)
 end
 function c38723936.activate(e,tp,eg,ep,ev,re,r,rp)
 	local g=Duel.GetMatchingGroup(c38723936.filter,tp,LOCATION_GRAVE,0,nil)
@@ -40,7 +40,7 @@ function c38723936.activate(e,tp,eg,ep,ev,re,r,rp)
 	end
 	Duel.Hint(HINT_SELECTMSG,1-tp,HINTMSG_CODE)
 	local ac=Duel.AnnounceCard(1-tp,TYPE_MONSTER,OPCODE_ISTYPE)
-	if ac~=last:GetCode() then
+	if not last:IsCode(ac) then
 		Duel.SpecialSummon(last,0,tp,tp,false,false,POS_FACEUP)
 	else
 		Duel.Remove(last,POS_FACEUP,REASON_EFFECT)
