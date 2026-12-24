@@ -65,7 +65,7 @@ function c24644634.spop(e,tp,eg,ep,ev,re,r,rp)
 	end
 end
 function c24644634.desfilter(c,fid)
-	return c:GetFlagEffectLabel(25935625)==fid
+	return c:GetFlagEffectLabel(24644634)==fid
 end
 function c24644634.descon(e,tp,eg,ep,ev,re,r,rp)
 	if Duel.GetTurnPlayer()~=tp then return end

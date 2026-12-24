@@ -29,7 +29,7 @@ function c99328137.sumtg(e,tp,eg,ep,ev,re,r,rp,chk)
 		and Duel.GetFlagEffect(tp,99328137)==0 end
 end
 function c99328137.sumop(e,tp,eg,ep,ev,re,r,rp)
-	if Duel.GetFlagEffect(tp,94076521)==0 then
+	if Duel.GetFlagEffect(tp,99328137)==0 then
 		local e1=Effect.CreateEffect(e:GetHandler())
 		e1:SetDescription(aux.Stringid(99328137,1))
 		e1:SetType(EFFECT_TYPE_FIELD)
