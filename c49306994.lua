@@ -77,7 +77,7 @@ function c49306994.aclimit(e,re,tp)
 end
 function c49306994.actcon(e)
 	local tc=e:GetHandler():GetEquipTarget()
-	return Duel.GetAttacker()==tc or Duel.GetAttackTarget()==tc
+	return tc and (Duel.GetAttacker()==tc or Duel.GetAttackTarget()==tc)
 end
 function c49306994.discon(e,tp,eg,ep,ev,re,r,rp)
 	local tc=e:GetHandler():GetEquipTarget()
