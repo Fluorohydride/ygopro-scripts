@@ -50,7 +50,7 @@ function c58468105.tgtg(e,tp,eg,ep,ev,re,r,rp,chk)
 	local bc=e:GetHandler():GetBattleTarget()
 	local lv=bc:GetLevel()
 	e:SetLabel(lv)
-	if chk==0 then return Duel.IsExistingMatchingCard(c58468105.tgfilter,tp,LOCATION_DECK,lv,lv,nil) end
+	if chk==0 then return lv>0 and Duel.IsExistingMatchingCard(c58468105.tgfilter,tp,LOCATION_DECK,0,lv,nil) end
 	Duel.SetOperationInfo(0,CATEGORY_TOGRAVE,nil,1,tp,LOCATION_DECK)
 end
 function c58468105.tgop(e,tp,eg,ep,ev,re,r,rp)

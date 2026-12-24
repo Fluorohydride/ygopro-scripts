@@ -48,8 +48,9 @@ function c32335697.activate(e,tp,eg,ep,ev,re,r,rp)
 			e1:SetCode(EFFECT_CHANGE_LEVEL)
 			e1:SetValue(tc:GetLevel())
 			token:RegisterEffect(e1)
-			Duel.SpecialSummon(token,0,tp,tp,false,false,POS_FACEUP)
+			Duel.SpecialSummonStep(token,0,tp,tp,false,false,POS_FACEUP)
 		end
+		Duel.SpecialSummonComplete()
 	end
 end
 function c32335697.setfilter(c)
