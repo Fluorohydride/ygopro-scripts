@@ -23,7 +23,7 @@ function c96142517.cost(e,tp,eg,ep,ev,re,r,rp,chk)
 	Duel.RegisterEffect(e1,tp)
 end
 function c96142517.sumlimit(e,c,sump,sumtype,sumpos,targetp,se)
-	return e:GetHandler()~=se:GetHandler()
+	return se==nil or e:GetHandler()~=se:GetHandler()
 end
 function c96142517.filter1(c,e,tp)
 	local rk=c:GetRank()

@@ -59,5 +59,5 @@ function c78217065.exop(e,tp,eg,ep,ev,re,r,rp)
 	tc:RegisterEffect(e1)
 end
 function c78217065.splimit(e,c,sump,sumtype,sumpos,targetp,se)
-	return not se:GetHandler():IsType(TYPE_SPELL)
+	return se==nil or not se:GetHandler():IsType(TYPE_SPELL)
 end
