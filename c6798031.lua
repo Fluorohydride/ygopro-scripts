@@ -77,7 +77,7 @@ function s.disop(e,tp,eg,ep,ev,re,r,rp)
 	if Duel.SelectEffectYesNo(tp,e:GetHandler(),aux.Stringid(id,3)) then
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_DEATTACHFROM)
 		local tc=Duel.SelectMatchingCard(tp,s.disfilter,tp,LOCATION_MZONE,0,1,1,nil):GetFirst()
-		if tc and tc:RemoveOverlayCard(tp,1,1,REASON_EFFECT) then
+		if tc and tc:RemoveOverlayCard(tp,1,1,REASON_EFFECT)~=0 then
 			Duel.Hint(HINT_CARD,0,id)
 			Duel.NegateEffect(ev)
 			e:GetHandler():RegisterFlagEffect(id,RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END,EFFECT_FLAG_CLIENT_HINT,1,0,aux.Stringid(id,4))
