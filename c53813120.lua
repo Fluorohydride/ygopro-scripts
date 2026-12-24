@@ -79,7 +79,7 @@ function s.drop(e,tp,eg,ep,ev,re,r,rp)
 	e1:SetReset(RESET_PHASE+PHASE_END)
 	Duel.RegisterEffect(e1,tp)
 	local e2=e1:Clone()
-	e1:SetCode(EFFECT_UPDATE_DEFENSE)
+	e2:SetCode(EFFECT_UPDATE_DEFENSE)
 	Duel.RegisterEffect(e2,tp)
 end
 function s.atktg(e,c)
