@@ -102,7 +102,8 @@ function c2542230.eqlimit(e,c)
 end
 function c2542230.discon(e)
 	local ec=e:GetHandler():GetEquipTarget()
-	return ec and (Duel.GetAttacker()==ec or Duel.GetAttackTarget()==ec)
+	local bc=ec and ec:GetBattleTarget()
+	return bc and bc:IsControler(1-e:GetHandlerPlayer())
 end
 function c2542230.regop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
