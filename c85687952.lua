@@ -1,8 +1,10 @@
 --原始生命態ティア
 local s,id,o=GetID()
 function s.initial_effect(c)
+	--count summon
 	local e1=Effect.CreateEffect(c)
 	e1:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
+	e1:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
 	e1:SetRange(LOCATION_MZONE)
 	e1:SetCode(EVENT_SUMMON_SUCCESS)
 	e1:SetOperation(s.checkop)
@@ -24,6 +26,26 @@ function s.initial_effect(c)
 	e3:SetTarget(s.sptg)
 	e3:SetOperation(s.spop)
 	c:RegisterEffect(e3)
+	--summon limit
+	local e4=Effect.CreateEffect(c)
+	e4:SetType(EFFECT_TYPE_FIELD)
+	e4:SetRange(LOCATION_MZONE)
+	e4:SetCode(EFFECT_CANNOT_SUMMON)
+	e4:SetProperty(EFFECT_FLAG_PLAYER_TARGET)
+	e4:SetTargetRange(1,1)
+	e4:SetTarget(s.splimit)
+	c:RegisterEffect(e4)
+	local e5=e4:Clone()
+	e5:SetCode(EFFECT_CANNOT_SPECIAL_SUMMON)
+	c:RegisterEffect(e5)
+	local e6=Effect.CreateEffect(c)
+	e6:SetType(EFFECT_TYPE_FIELD)
+	e6:SetRange(LOCATION_MZONE)
+	e6:SetCode(EFFECT_LEFT_SPSUMMON_COUNT)
+	e6:SetProperty(EFFECT_FLAG_PLAYER_TARGET)
+	e6:SetTargetRange(1,1)
+	e6:SetValue(s.countval)
+	c:RegisterEffect(e6)
 end
 function s.checkop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
@@ -33,49 +55,22 @@ function s.checkop(e,tp,eg,ep,ev,re,r,rp)
 			c:RegisterFlagEffect(id,RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END,0,1,p)
 		end
 	end
-	local tptable=table.pack(c:GetFlagEffectLabel(id))
-	local tpvalue={0,0}
-	for i,v in ipairs(tptable) do
-		if v==0 then
-			tpvalue[1]=tpvalue[1]+1
-		elseif v==1 then
-			tpvalue[2]=tpvalue[2]+1
-		end
-	end
-	for p=0,1 do
-		if tpvalue[p+1]<4 then
-			--spsummon count limit
-			local e1=Effect.CreateEffect(c)
-			e1:SetType(EFFECT_TYPE_FIELD)
-			e1:SetCode(EFFECT_SPSUMMON_COUNT_LIMIT)
-			e1:SetRange(LOCATION_MZONE)
-			e1:SetProperty(EFFECT_FLAG_PLAYER_TARGET)
-			e1:SetTargetRange(1,1)
-			e1:SetValue(4-tpvalue[p+1])
-			e1:SetLabel(p)
-			e1:SetTarget(s.splimit)
-			e1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)
-			c:RegisterEffect(e1)
-		elseif tpvalue[p+1]==4 then
-			--disable summon
-			local e2=Effect.CreateEffect(c)
-			e2:SetType(EFFECT_TYPE_FIELD)
-			e2:SetRange(LOCATION_MZONE)
-			e2:SetCode(EFFECT_CANNOT_SPECIAL_SUMMON)
-			e2:SetProperty(EFFECT_FLAG_PLAYER_TARGET)
-			e2:SetTargetRange(1,1)
-			e2:SetLabel(p)
-			e2:SetTarget(s.splimit)
-			e2:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)
-			c:RegisterEffect(e2)
-			local e3=e2:Clone()
-			e3:SetCode(EFFECT_CANNOT_SUMMON)
-			c:RegisterEffect(e3)
-		end
-	end
 end
-function s.splimit(e,c,sp,st)
-	return sp==e:GetLabel()
+function s.get_summon_count(c,tp)
+	local ct=0
+	for _,v in ipairs({c:GetFlagEffectLabel(id)}) do
+		if v==tp then
+			ct=ct+1
+		end
+	end
+	return ct
+end
+function s.splimit(e,c,tp)
+	return s.get_summon_count(e:GetHandler(),tp)>=4
+end
+function s.countval(e,re,tp)
+	local ct=s.get_summon_count(e:GetHandler(),tp)
+	if ct>=4 then return 0 else return 4-ct end
 end
 function s.relgoal(sg,tp)
 	Duel.SetSelectedCard(sg)
