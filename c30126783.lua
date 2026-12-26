@@ -43,9 +43,18 @@ function s.activate(e,tp,eg,ep,ev,re,r,rp)
 	Duel.RegisterEffect(e2,tp)
 end
 function s.efilter(e,ct)
-	local p=e:GetHandlerPlayer()
-	local te,tp,loc,race=Duel.GetChainInfo(ct,CHAININFO_TRIGGERING_EFFECT,CHAININFO_TRIGGERING_PLAYER,CHAININFO_TRIGGERING_LOCATION,CHAININFO_TRIGGERING_RACE)
-	return p==tp and te:IsActiveType(TYPE_MONSTER) and race&RACE_DRAGON>0 and loc&LOCATION_MZONE>0
+	local te,tp,loc,race,cid=Duel.GetChainInfo(ct,CHAININFO_TRIGGERING_EFFECT,CHAININFO_TRIGGERING_PLAYER,CHAININFO_TRIGGERING_LOCATION,CHAININFO_TRIGGERING_RACE,CHAININFO_CHAIN_ID)
+	if p~=tp or not te:IsActiveType(TYPE_MONSTER) or race&RACE_DRAGON==0 or loc&LOCATION_MZONE==0 then return false end
+	local tc=te:GetHandler()
+	for _,label in ipairs({tc:GetFlagEffectLabel(id)}) do
+		if label==cid then return false end
+	end
+	if not tc:IsImmuneToEffect(e) then return true end
+	--unaffected by this effect as the effect that negates it resolves: asked again when its own link resolves, it may have left the field
+	if Duel.IsChainSolving() and Duel.GetCurrentChain()>ct then
+		tc:RegisterFlagEffect(id,RESET_CHAIN,0,1,cid)
+	end
+	return false
 end
 function s.cfilter(c)
 	return c:IsFaceup() and c:IsRace(RACE_DRAGON)
