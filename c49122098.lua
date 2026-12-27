@@ -49,8 +49,38 @@ function s.regeffect(c,ec)
 	c:RegisterEffect(e,true)
 	return e
 end
-function s.sumfilter(c)
-	local res=c:IsSummonable(true,nil,1) or c:IsMSetable(true,nil,1)
+--the target is released instead of 1 of your own monsters: what sc releases by a way of its own (your hand, the opponent's field) does not count,
+--what another card lets you release instead of your own does
+function s.permitted(sc,c)
+	if c:IsHasEffect(EFFECT_EXTRA_RELEASE) or c:IsHasEffect(EFFECT_EXTRA_RELEASE_SUM) then return true end
+	for _,te in ipairs({sc:IsHasEffect(EFFECT_ADD_EXTRA_TRIBUTE)}) do
+		local tg=te:GetTarget()
+		if not te:IsHasProperty(EFFECT_FLAG_INITIAL) and (not tg or tg(te,c)) then return true end
+	end
+	return false
+end
+function s.limitval(e,c)
+	local sc=e:GetHandler()
+	return not (c:IsOnField() and c:IsControler(sc:GetControler())) and not s.permitted(sc,c)
+end
+function s.limiteffect(sc,ec)
+	local e=Effect.CreateEffect(ec)
+	e:SetType(EFFECT_TYPE_SINGLE)
+	e:SetCode(EFFECT_TRIBUTE_LIMIT)
+	e:SetValue(s.limitval)
+	e:SetReset(RESET_EVENT+RESETS_STANDARD)
+	sc:RegisterEffect(e,true)
+	return e
+end
+--how many must be released: the target, and that of another card
+function s.mustcount(tp)
+	return Duel.GetMatchingGroupCount(Card.IsHasEffect,tp,0,LOCATION_MZONE,nil,EFFECT_EXTRA_RELEASE)
+end
+function s.sumfilter(c,e,tp)
+	local le=s.limiteffect(c,e:GetHandler())
+	local ct=s.mustcount(tp)
+	local res=c:IsSummonable(true,nil,ct) or c:IsMSetable(true,nil,ct)
+	le:Reset()
 	return res
 end
 function s.activate(e,tp,eg,ep,ev,re,r,rp)
@@ -58,7 +88,7 @@ function s.activate(e,tp,eg,ep,ev,re,r,rp)
 	if tc:IsRelateToChain() and tc:IsType(TYPE_MONSTER) then
 		local b1=true
 		local tse=s.regeffect(tc,e:GetHandler())
-		local b2=Duel.IsExistingMatchingCard(s.sumfilter,tp,LOCATION_HAND,0,1,nil,e)
+		local b2=tc:IsControler(1-tp) and Duel.IsExistingMatchingCard(s.sumfilter,tp,LOCATION_HAND,0,1,nil,e,tp)
 		tse:Reset()
 		local op=aux.SelectFromOptions(tp,
 			{b1,aux.Stringid(id,2),1},
@@ -68,17 +98,20 @@ function s.activate(e,tp,eg,ep,ev,re,r,rp)
 		else
 			Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SUMMON)
 			tse=s.regeffect(tc,e:GetHandler())
-			local g=Duel.SelectMatchingCard(tp,s.sumfilter,tp,LOCATION_HAND,0,1,1,nil,e)
+			local g=Duel.SelectMatchingCard(tp,s.sumfilter,tp,LOCATION_HAND,0,1,1,nil,e,tp)
 			tse:Reset()
 			local sc=g:GetFirst()
 			if sc then
 				local se=s.regeffect(tc,e:GetHandler())
+				local le=s.limiteffect(sc,e:GetHandler())
+				local ct=s.mustcount(tp)
 				local restored=false
 				local cleanups={}
 				local function restore()
 					if restored then return end
 					restored=true
 					se:Reset()
+					le:Reset()
 					for _,ce in ipairs(cleanups) do
 						ce:Reset()
 					end
@@ -97,14 +130,14 @@ function s.activate(e,tp,eg,ep,ev,re,r,rp)
 				reg_restore(EVENT_RELEASE,function(e2,tp,eg,ep,ev,re,r,rp)
 					return r&REASON_SUMMON~=0
 				end)
-				local s1=sc:IsSummonable(true,nil,1)
-				local s2=sc:IsMSetable(true,nil,1)
+				local s1=sc:IsSummonable(true,nil,ct)
+				local s2=sc:IsMSetable(true,nil,ct)
 				if (s1 and s2 and Duel.SelectPosition(tp,sc,POS_FACEUP_ATTACK+POS_FACEDOWN_DEFENSE)==POS_FACEUP_ATTACK) or not s2 then
-					Duel.Summon(tp,sc,true,nil,1)
+					Duel.Summon(tp,sc,true,nil,ct)
 				elseif s2 then
-					Duel.MSet(tp,sc,true,nil,1)
+					Duel.MSet(tp,sc,true,nil,ct)
 				else
-					se:Reset()
+					restore()
 				end
 			end
 		end
