@@ -83,7 +83,8 @@ function c66403530.spreg(e,tp,eg,ep,ev,re,r,rp)
 	if not re then return end
 	local c=e:GetHandler()
 	local rc=re:GetHandler()
-	if c:IsReason(REASON_EFFECT) and rc==c then
+	--banished by a 『banished when it leaves the field』 effect (REASON_REDIRECT) instead, it is not banished by its own effect
+	if c:IsReason(REASON_EFFECT) and not c:IsReason(REASON_REDIRECT) and rc==c then
 		e:SetLabel(Duel.GetTurnCount()+1)
 		c:RegisterFlagEffect(66403530,RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END,0,2)
 	end
