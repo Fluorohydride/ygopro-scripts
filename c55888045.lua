@@ -23,7 +23,7 @@ function c55888045.negcon(e,tp,eg,ep,ev,re,r,rp)
 		and e:GetHandler():GetOverlayGroup():IsExists(Card.IsSetCard,1,nil,0x48)
 end
 function c55888045.filter(c)
-	return c:IsFaceup() and (c:IsLocation(LOCATION_SZONE) or c:IsType(TYPE_EFFECT))
+	return c:IsFaceup()
 end
 function c55888045.negop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
