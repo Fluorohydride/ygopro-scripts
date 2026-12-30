@@ -9,12 +9,6 @@ function c49587034.initial_effect(c)
 	e1:SetTarget(c49587034.target)
 	e1:SetOperation(c49587034.activate)
 	c:RegisterEffect(e1)
-	local counter=Effect.CreateEffect(c)
-	counter:SetType(EFFECT_TYPE_SINGLE)
-	counter:SetCode(49587034)
-	counter:SetOperation(c49587034.advance)
-	c:RegisterEffect(counter)
-	c49587034[c]=counter
 end
 function c49587034.advance(e)
 	-- 同一张陷阱再次发动时，推进最近一次仍有效的计时。
@@ -35,8 +29,19 @@ function c49587034.activate(e,tp,eg,ep,ev,re,r,rp)
 	if card==nil then return end
 	if Duel.Remove(card,POS_FACEDOWN,REASON_EFFECT)>0 and card:IsLocation(LOCATION_REMOVED) and e:IsHasType(EFFECT_TYPE_ACTIVATE) then
 		local c=e:GetHandler()
+		-- 火钟从实际发动的陷阱读取操作，复制效果时也要登记。
+		if not c[c] then
+			local counter=Effect.CreateEffect(c)
+			counter:SetType(EFFECT_TYPE_SINGLE)
+			counter:SetCode(49587034)
+			counter:SetOperation(c49587034.advance)
+			c:RegisterEffect(counter,true)
+			getmetatable(c)[c]=counter
+		end
 		local p=1-tp
 		local last=Duel.GetTurnCount(p)
+		-- 对方回合发动时，当回合计为第 1 回合。
+		if Duel.GetTurnPlayer()==p then last=last-1 end
 		local due=last+4
 		local reset=RESET_PHASE+PHASE_STANDBY+RESET_OPPO_TURN
 		local function remaining()
