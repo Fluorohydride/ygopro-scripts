@@ -82,7 +82,7 @@ function c25343017.spcon(e,tp,eg,ep,ev,re,r,rp)
 	local act=e:GetLabel()
 	e:SetLabel(0)
 	if act==1 and e:GetHandler():IsPreviousLocation(LOCATION_ONFIELD)
-		and e:GetHandler():GetFlagEffect(25343017) then return true
+		and e:GetHandler():GetFlagEffect(25343017)~=0 then return true
 	else rg:Clear() return false end
 end
 function c25343017.spfilter(c,e,tp)
