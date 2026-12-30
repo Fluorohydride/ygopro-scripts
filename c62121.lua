@@ -28,7 +28,7 @@ function c62121.operation(e,tp,eg,ep,ev,re,r,rp)
 		end
 		tc=g:GetNext()
 	end
-	if c:IsRelateToEffect(e) and c:IsFaceup() then
+	if c:IsRelateToChain() and c:IsFaceup() then
 		local e3=Effect.CreateEffect(c)
 		e3:SetDescription(aux.Stringid(62121,1))
 		e3:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_TRIGGER_F)
@@ -54,7 +54,7 @@ function c62121.filter(c,fid)
 end
 function c62121.atkop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
-	if not c:IsRelateToEffect(e) or c:IsFacedown() then return end
+	if not c:IsRelateToChain() or c:IsFacedown() then return end
 	local g=Duel.GetMatchingGroup(c62121.filter,tp,LOCATION_MZONE,LOCATION_MZONE,nil,e:GetLabel())
 	local tc=g:GetFirst()
 	while tc do
