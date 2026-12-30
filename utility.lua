@@ -1172,12 +1172,14 @@ function Auxiliary.mzctcheck(g,tp)
 end
 ---Check whether a subgroup of size min to #g can leave tp with a usable Monster Zone.
 ---Use in place of `g:CheckSubGroup(aux.mzctcheck,min,#g,tp)` only when all of g may be selected.
+---`Auxiliary.GCheckAdditional` must be unset and there must be no mandatory cards pending in `Duel.GrabSelectedCard()`.
 ---This optimization relies on monotonicity: if any subgroup passes, the full group also passes.
 ---@param g Group
 ---@param tp integer
----@param min integer
+---@param min? integer Defaults to 1.
 ---@return boolean
 function Auxiliary.mzctcheckgroup(g,tp,min)
+	min=min or 1
 	return #g>=min and Duel.GetMZoneCount(tp,g)>0
 end
 ---Check if there is space in mzone after tp releases g by reason

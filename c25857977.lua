@@ -42,7 +42,7 @@ function c25857977.sptg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 	if chkc then return chkc:IsOnField() and chkc:IsControler(tp) and c25857977.desfilter(chkc) end
 	local g=Duel.GetMatchingGroup(c25857977.desfilter2,tp,LOCATION_ONFIELD,0,nil,e)
 	if chk==0 then return e:GetHandler():IsCanBeSpecialSummoned(e,0,tp,false,false)
-		and aux.mzctcheckgroup(g,tp,1) end
+		and aux.mzctcheckgroup(g,tp) end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_DESTROY)
 	local sg=g:SelectSubGroup(tp,aux.mzctcheck,false,1,g:GetCount(),tp)
 	Duel.SetTargetCard(sg)

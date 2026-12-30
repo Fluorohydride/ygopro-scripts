@@ -31,7 +31,7 @@ function c14391625.sptg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 	local c=e:GetHandler()
 	local g=Duel.GetMatchingGroup(c14391625.retfilter,tp,LOCATION_MZONE+LOCATION_GRAVE+LOCATION_REMOVED,0,nil,e)
 	if chk==0 then return c:IsCanBeSpecialSummoned(e,0,tp,false,false)
-		and aux.mzctcheckgroup(g,tp,1) end
+		and aux.mzctcheckgroup(g,tp) end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TODECK)
 	local tg=g:SelectSubGroup(tp,aux.mzctcheck,false,1,#g,tp)
 	Duel.SetTargetCard(tg)

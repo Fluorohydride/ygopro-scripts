@@ -52,16 +52,11 @@ end
 function c95403418.filter(c)
 	return c:IsFaceup() and c:IsSetCard(0x80) and c:IsAbleToGraveAsCost()
 end
-function c95403418.mzfilter(c)
-	return c:GetSequence()<5
-end
 function c95403418.spcon(e,c)
 	if c==nil then return true end
 	local tp=c:GetControler()
 	local mg=Duel.GetMatchingGroup(c95403418.filter,tp,LOCATION_MZONE,0,nil)
-	local ft=Duel.GetLocationCount(tp,LOCATION_MZONE)
-	local ct=-ft+1
-	return mg:GetCount()>0 and (ft>0 or mg:IsExists(c95403418.mzfilter,ct,nil))
+	return aux.mzctcheckgroup(mg,tp)
 end
 function c95403418.sptg(e,tp,eg,ep,ev,re,r,rp,chk,c)
 	local g=Duel.GetMatchingGroup(c95403418.filter,tp,LOCATION_MZONE,0,nil)
