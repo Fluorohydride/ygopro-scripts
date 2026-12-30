@@ -277,14 +277,12 @@ function Auxiliary.SynMixTarget(f1,f2,f3,f4,minct,maxct,gc)
 					end
 				end
 				for i=0,maxc-1 do
-					local mg2=mg:Clone()
-					if f4 then
-						mg2=mg2:Filter(f4,g,c,c1,c2,c3)
-					else
-						mg2:Sub(g)
-					end
+					local mats=Auxiliary.SynMixCandidates(mg,g+g4,f4,c,c1,c2,c3)
 					local fulltraversal=mg:IsExists(Card.IsHasEffect,1,nil,89818984)
-					local cg=mg2:Filter(Auxiliary.SynMixCheckRecursive,g4,tp,g4,mg2,i,minc,maxc,c,g,smat,gc,mgchk,goalchk,fulltraversal)
+					local cg=Group.CreateGroup()
+					for _,tc in ipairs(mats) do
+						if Auxiliary.SynMixCheckRecursive(tc,tp,g4,mats,i,minc,maxc,c,g,smat,gc,mgchk,goalchk,fulltraversal,1) then cg:AddCard(tc) end
+					end
 					if cg:GetCount()==0 then break end
 					local finish=Auxiliary.SynMixCheckGoal(tp,g4,minc,i,c,g,smat,gc,mgchk,goalchk)
 					Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SMATERIAL)
@@ -317,57 +315,56 @@ function Auxiliary.SynMixOperation(f1,f2,f3,f4,minct,maxct,gc)
 			end
 end
 function Auxiliary.SynMixFilter1(c,f1,f2,f3,f4,minc,maxc,syncard,mg,smat,gc,mgchk,goalchk)
-	return (not f1 or f1(c,syncard)) and mg:IsExists(Auxiliary.SynMixFilter2,1,c,f2,f3,f4,minc,maxc,syncard,mg,smat,c,gc,mgchk,goalchk)
+	if f1 and not f1(c,syncard) then return false end
+	if not f2 then return Auxiliary.SynMixCheck(f4,minc,maxc,syncard,mg,smat,c,nil,nil,gc,mgchk,goalchk) end
+	return mg:IsExists(Auxiliary.SynMixFilter2,1,c,f2,f3,f4,minc,maxc,syncard,mg,smat,c,gc,mgchk,goalchk)
 end
 function Auxiliary.SynMixFilter2(c,f2,f3,f4,minc,maxc,syncard,mg,smat,c1,gc,mgchk,goalchk)
-	if f2 then
-		return f2(c,syncard,c1)
-			and (mg:IsExists(Auxiliary.SynMixFilter3,1,Group.FromCards(c1,c),f3,f4,minc,maxc,syncard,mg,smat,c1,c,gc,mgchk,goalchk)
-				or minc==0 and Auxiliary.SynMixFilter4(c,nil,1,1,syncard,mg,smat,c1,nil,nil,gc,mgchk,goalchk))
-	else
-		return mg:IsExists(Auxiliary.SynMixFilter4,1,c1,f4,minc,maxc,syncard,mg,smat,c1,nil,nil,gc,mgchk,goalchk)
-	end
+	if not f2(c,syncard,c1) then return false end
+	if not f3 then return Auxiliary.SynMixCheck(f4,minc,maxc,syncard,mg,smat,c1,c,nil,gc,mgchk,goalchk) end
+	return mg:IsExists(Auxiliary.SynMixFilter3,1,Group.FromCards(c1,c),f3,f4,minc,maxc,syncard,mg,smat,c1,c,gc,mgchk,goalchk)
+		or minc==0 and Auxiliary.SynMixCheck(nil,0,0,syncard,mg,smat,c1,c,nil,gc,mgchk,goalchk)
 end
 function Auxiliary.SynMixFilter3(c,f3,f4,minc,maxc,syncard,mg,smat,c1,c2,gc,mgchk,goalchk)
-	if f3 then
-		return f3(c,syncard,c1,c2)
-			and (mg:IsExists(Auxiliary.SynMixFilter4,1,Group.FromCards(c1,c2,c),f4,minc,maxc,syncard,mg,smat,c1,c2,c,gc,mgchk,goalchk)
-				or minc==0 and Auxiliary.SynMixFilter4(c,nil,1,1,syncard,mg,smat,c1,c2,nil,gc,mgchk,goalchk))
-	else
-		return mg:IsExists(Auxiliary.SynMixFilter4,1,Group.FromCards(c1,c2),f4,minc,maxc,syncard,mg,smat,c1,c2,nil,gc,mgchk,goalchk)
-	end
+	return f3(c,syncard,c1,c2) and Auxiliary.SynMixCheck(f4,minc,maxc,syncard,mg,smat,c1,c2,c,gc,mgchk,goalchk)
 end
-function Auxiliary.SynMixFilter4(c,f4,minc,maxc,syncard,mg1,smat,c1,c2,c3,gc,mgchk,goalchk)
-	if f4 and not f4(c,syncard,c1,c2,c3) then return false end
-	local sg=Group.FromCards(c1,c)
-	if c2 then sg:AddCard(c2) end
-	if c3 then sg:AddCard(c3) end
-	local mg=mg1:Clone()
-	if f4 then
-		mg=mg:Filter(f4,sg,syncard,c1,c2,c3)
-	else
-		mg:Sub(sg)
+function Auxiliary.SynMixCandidates(mg,sg,f4,syncard,c1,c2,c3)
+	local mats={}
+	for c in Auxiliary.Next(mg-sg) do
+		if not f4 or f4(c,syncard,c1,c2,c3) then mats[#mats+1]=c end
 	end
-	return Auxiliary.SynMixCheck(mg,sg,minc-1,maxc-1,syncard,mg1,smat,gc,mgchk,goalchk)
+	return mats
 end
-function Auxiliary.SynMixCheck(mg,sg1,minc,maxc,syncard,mg1,smat,gc,mgchk,goalchk)
+function Auxiliary.SynMixCheck(f4,minc,maxc,syncard,mg,smat,c1,c2,c3,gc,mgchk,goalchk)
 	local tp=syncard:GetControler()
+	local sg1=Group.FromCards(c1,c2,c3)
 	local sg=Group.CreateGroup()
 	if minc<=0 and Auxiliary.SynMixCheckGoal(tp,sg1,0,0,syncard,sg,smat,gc,mgchk,goalchk) then return true end
 	if maxc==0 then return false end
-	local fulltraversal=#mg<=5 or mg1:IsExists(Card.IsHasEffect,1,nil,89818984)
-	return mg:IsExists(Auxiliary.SynMixCheckRecursive,1,nil,tp,sg,mg,0,minc,maxc,syncard,sg1,smat,gc,mgchk,goalchk,fulltraversal)
+	local mats=Auxiliary.SynMixCandidates(mg,sg1,f4,syncard,c1,c2,c3)
+	if #mats<minc then return false end
+	local fulltraversal=#mats<=6 or mg:IsExists(Card.IsHasEffect,1,nil,89818984)
+	for i=1,#mats do
+		if Auxiliary.SynMixCheckRecursive(mats[i],tp,sg,mats,0,minc,maxc,syncard,sg1,smat,gc,mgchk,goalchk,fulltraversal,i+1) then return true end
+	end
+	return false
 end
-function Auxiliary.SynMixCheckRecursive(c,tp,sg,mg,ct,minc,maxc,syncard,sg1,smat,gc,mgchk,goalchk,fulltraversal)
+function Auxiliary.SynMixCheckRecursive(c,tp,sg,mats,ct,minc,maxc,syncard,sg1,smat,gc,mgchk,goalchk,fulltraversal,start)
 	sg:AddCard(c)
 	ct=ct+1
 	local res=Auxiliary.SynMixCheckGoal(tp,sg,minc,ct,syncard,sg1,smat,gc,mgchk,goalchk)
-	if not res and ct<maxc
+	if not res and ct<maxc and start<=#mats
 		and (fulltraversal or not Auxiliary.SynMixCheckPrune(sg,sg1,syncard)) then
-		res=mg:IsExists(Auxiliary.SynMixCheckRecursive,1,sg,tp,sg,mg,ct,minc,maxc,syncard,sg1,smat,gc,mgchk,goalchk,fulltraversal)
+		-- Try every next choice for the player, but search its completions in increasing index order.
+		for i=start,#mats do
+			local tc=mats[i]
+			if not sg:IsContains(tc) and Auxiliary.SynMixCheckRecursive(tc,tp,sg,mats,ct,minc,maxc,syncard,sg1,smat,gc,mgchk,goalchk,fulltraversal,i+1) then
+				res=true
+				break
+			end
+		end
 	end
 	sg:RemoveCard(c)
-	ct=ct-1
 	return res
 end
 function Auxiliary.SynMixCheckPrune(sg,sg1,syncard)
