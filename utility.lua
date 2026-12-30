@@ -1163,8 +1163,22 @@ function Auxiliary.gffcheck(g,f1,a1,f2,a2)
 	local c2=g:GetNext()
 	return f1(c1,a1) and f2(c2,a2) or f1(c2,a1) and f2(c1,a2)
 end
+---Check whether tp has a usable Monster Zone after excluding the selected cards in g.
+---@param g Group
+---@param tp integer
+---@return boolean
 function Auxiliary.mzctcheck(g,tp)
 	return Duel.GetMZoneCount(tp,g)>0
+end
+---Check whether a subgroup of size min to #g can leave tp with a usable Monster Zone.
+---Use in place of `g:CheckSubGroup(aux.mzctcheck,min,#g,tp)` only when all of g may be selected.
+---This optimization relies on monotonicity: if any subgroup passes, the full group also passes.
+---@param g Group
+---@param tp integer
+---@param min integer
+---@return boolean
+function Auxiliary.mzctcheckgroup(g,tp,min)
+	return #g>=min and Duel.GetMZoneCount(tp,g)>0
 end
 ---Check if there is space in mzone after tp releases g by reason
 ---@param g Group
