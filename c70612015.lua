@@ -116,7 +116,7 @@ function s.fspop(e,tp,eg,ep,ev,re,r,rp)
 end
 function s.atkcon(e,tp,eg,ep,ev,re,r,rp)
 	local a,d=Duel.GetBattleMonster(tp)
-	return a and d and a:IsSetCard(0x4) and a:IsFaceup()
+	return a and d and a:IsSetCard(0x4) and a:IsFaceup() and a:GetAttack()~=d:GetAttack()
 end
 function s.atkop(e,tp,eg,ep,ev,re,r,rp)
 	local a,d=Duel.GetBattleMonster(tp)
