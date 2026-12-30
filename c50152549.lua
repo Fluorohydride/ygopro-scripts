@@ -12,7 +12,7 @@ function c50152549.initial_effect(c)
 	--atklimit
 	local e2=Effect.CreateEffect(c)
 	e2:SetType(EFFECT_TYPE_EQUIP)
-	e2:SetCode(EFFECT_CANNOT_ATTACK)
+	e2:SetCode(EFFECT_CANNOT_ATTACK_ANNOUNCE)
 	c:RegisterEffect(e2)
 	--equip limit
 	local e4=Effect.CreateEffect(c)
