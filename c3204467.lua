@@ -12,7 +12,7 @@ function c3204467.initial_effect(c)
 	local e2=Effect.CreateEffect(c)
 	e2:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_CONTINUOUS)
 	e2:SetCode(EVENT_BATTLE_DAMAGE)
-	e2:SetCode(EFFECT_FLAG_CANNOT_DISABLE)
+	e2:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
 	e2:SetOperation(c3204467.regop)
 	c:RegisterEffect(e2)
 	local e3=Effect.CreateEffect(c)
@@ -34,12 +34,12 @@ function c3204467.defval(e,c)
 end
 function c3204467.regop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
-	if c==Duel.GetAttackTarget() then
+	if ep~=tp and c==Duel.GetAttackTarget() then
 		c:RegisterFlagEffect(3204467,RESET_PHASE+PHASE_DAMAGE,0,1)
 	end
 end
 function c3204467.descon(e,tp,eg,ep,ev,re,r,rp)
-	return e:GetHandler():GetFlagEffect(3204467) and aux.dsercon(e,tp,eg,ep,ev,re,r,rp)
+	return e:GetHandler():GetFlagEffect(3204467)>0 and aux.dsercon(e,tp,eg,ep,ev,re,r,rp)
 end
 function c3204467.desfilter(c)
 	return c:IsType(TYPE_SPELL+TYPE_TRAP)

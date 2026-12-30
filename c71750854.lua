@@ -59,7 +59,7 @@ function s.desop(e,tp,eg,ep,ev,re,r,rp)
 		if g:GetCount()>0 then
 			Duel.HintSelection(g)
 			local sg=Duel.GetMatchingGroup(s.desfilter1,tp,0,LOCATION_MZONE,g,g:GetFirst():GetLevel())
-			Duel.Destroy(sg,POS_FACEUP,REASON_EFFECT)
+			Duel.Destroy(sg,REASON_EFFECT)
 		end
 	elseif label==2 then
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SELECT)
@@ -68,7 +68,7 @@ function s.desop(e,tp,eg,ep,ev,re,r,rp)
 			local tc=g:GetFirst()
 			Duel.HintSelection(g)
 			local dg=tc:GetColumnGroup():Filter(s.desfilter2,nil,tp,tc:GetLevel())
-			Duel.Destroy(dg,POS_FACEUP,REASON_EFFECT)
+			Duel.Destroy(dg,REASON_EFFECT)
 		end
 	end
 end

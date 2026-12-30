@@ -63,11 +63,10 @@ function s.destg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 		local e1=Effect.CreateEffect(e:GetHandler())
 		e1:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
 		e1:SetProperty(EFFECT_FLAG_IGNORE_IMMUNE)
-		e1:SetCode(RESET_CHAIN)
+		e1:SetCode(EVENT_CHAIN_END)
 		e1:SetCountLimit(1)
 		e1:SetLabelObject(g)
 		e1:SetOperation(s.retop)
-		e1:SetReset(RESET_CHAIN)
 		Duel.RegisterEffect(e1,tp)
 	end
 end
@@ -78,6 +77,7 @@ function s.limit(g)
 end
 function s.retop(e,tp,eg,ep,ev,re,r,rp)
 	e:GetLabelObject():DeleteGroup()
+	e:Reset()
 end
 function s.desop(e,tp,eg,ep,ev,re,r,rp)
 	local g=Duel.GetChainInfo(0,CHAININFO_TARGET_CARDS):Filter(Card.IsRelateToChain,nil)
