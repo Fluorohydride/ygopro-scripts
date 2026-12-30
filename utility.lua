@@ -1174,6 +1174,8 @@ end
 ---Use in place of `g:CheckSubGroup(aux.mzctcheck,min,#g,tp)` only when all of g may be selected.
 ---`Auxiliary.GCheckAdditional` must be unset and there must be no mandatory cards pending in `Duel.GrabSelectedCard()`.
 ---This optimization relies on monotonicity: if any subgroup passes, the full group also passes.
+---Do not use when g contains monsters in the opponent's Monster Zone,
+---as excluding them may reduce the Monster Zone limit and break the monotonicity assumption (e.g. Kaiser Colosseum).
 ---@param g Group
 ---@param tp integer
 ---@param min? integer Defaults to 1.
