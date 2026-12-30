@@ -27,9 +27,57 @@ end
 function c28827503.lkfilter(c,mc)
 	return c:IsLinkSummonable(nil,mc)
 end
+function c28827503.as_negated_field_monster(mc,check)
+	local old=getmetatable(mc)
+	local disabled=mc:IsStatus(STATUS_DISABLED)
+	local mt={}
+	setmetatable(mt,Card)
+	mt.__index=function(_,key)
+		if key=="GetLocation" then
+			return function()
+				return LOCATION_MZONE
+			end
+		elseif key=="IsLocation" then
+			return function(_,loc)
+				return LOCATION_MZONE&loc~=0
+			end
+		elseif key=="IsOnField" then
+			return function()
+				return true
+			end
+		elseif key=="IsFaceup" then
+			return function()
+				return true
+			end
+		end
+		local index=old.__index
+		if type(index)=="table" and index[key]~=nil then
+			return index[key]
+		end
+		return Card[key]
+	end
+	Duel.SetMetatable(mc,mt)
+	if not disabled then
+		mc:SetStatus(STATUS_DISABLED,true)
+	end
+	local ok,ret=pcall(check)
+	if not disabled then
+		mc:SetStatus(STATUS_DISABLED,false)
+	end
+	Duel.SetMetatable(mc,old)
+	if not ok then
+		error(ret,0)
+	end
+	return ret
+end
+function c28827503.prelkfilter(c,mc)
+	return c28827503.as_negated_field_monster(mc,function()
+		return c:IsLinkSummonable(nil,mc)
+	end)
+end
 function c28827503.spfilter(c,e,tp)
 	return c:IsCanBeSpecialSummoned(e,0,tp,false,false)
-		and Duel.IsExistingMatchingCard(c28827503.lkfilter,tp,LOCATION_EXTRA,0,1,nil,c)
+		and Duel.IsExistingMatchingCard(c28827503.prelkfilter,tp,LOCATION_EXTRA,0,1,nil,c)
 end
 function c28827503.target(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return Duel.IsPlayerCanSpecialSummonCount(tp,2)
