@@ -16,6 +16,7 @@ end
 function c17092736.cfop(e,tp,eg,ep,ev,re,r,rp)
 	local p=Duel.GetChainInfo(0,CHAININFO_TARGET_PLAYER)
 	local ct=math.min(5,Duel.GetFieldGroupCount(p,0,LOCATION_DECK))
+	if ct==0 then return end
 	local t={}
 	for i=1,ct do
 		t[i]=i
