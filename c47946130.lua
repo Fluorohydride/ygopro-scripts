@@ -46,8 +46,19 @@ function c47946130.initial_effect(c)
 	c:RegisterEffect(e4)
 end
 function c47946130.immval(e,te)
-	return te:GetOwner()~=e:GetHandler() and te:IsActiveType(TYPE_MONSTER) and te:GetOwnerPlayer()~=e:GetHandlerPlayer()
-		and te:GetOwner():GetAttack()<=e:GetHandler():GetAttack() and te:IsActivated()
+	if te:GetHandlerPlayer()==e:GetHandlerPlayer() or not te:IsActiveType(TYPE_MONSTER) or not te:IsActivated() then return false end
+	local tc=te:GetHandler()
+	local atk=tc:GetTextAttack()
+	local ct=Duel.GetCurrentChain()
+	for ev=1,ct do
+		local ce=Duel.GetChainInfo(ev,CHAININFO_TRIGGERING_EFFECT)
+		if ce==te then
+			if tc:IsRelateToChain(ev) and not tc:IsFacedown() then
+				atk=tc:GetAttack()
+			end
+		end
+	end
+	return atk>=0 and atk<=e:GetHandler():GetAttack()
 end
 function c47946130.negfilter(c,g)
 	return g:IsContains(c)
