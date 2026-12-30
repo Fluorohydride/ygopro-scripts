@@ -55,10 +55,11 @@ end
 function c17751597.operation(e,tp,eg,ep,ev,re,r,rp)
 	local g1=Duel.GetMatchingGroup(c17751597.filter1,tp,LOCATION_MZONE,0,nil)
 	local g2=Duel.GetMatchingGroup(aux.NecroValleyFilter(c17751597.filter2),tp,LOCATION_GRAVE,0,nil)
-	if #g1==0 and #g2==0 then return end
+	if #g1==0 and #g2<2 then return end
 	g1:Merge(g2)
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TODECK)
 	local g=g1:SelectSubGroup(tp,c17751597.fselect,false,1,2)
+	if not g then return end
 	Duel.HintSelection(g)
 	Duel.SendtoDeck(g,nil,SEQ_DECKTOP,REASON_EFFECT)
 	local fg=g:Filter(Card.IsLocation,nil,LOCATION_EXTRA)

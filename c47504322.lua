@@ -35,6 +35,7 @@ function c47504322.atkcost(e,tp,eg,ep,ev,re,r,rp,chk)
 end
 function c47504322.atkop(e,tp,eg,ep,ev,re,r,rp)
 	local tc=Duel.GetBattleMonster(tp)
+	if not tc or not tc:IsRelateToBattle() then return end
 	local e1=Effect.CreateEffect(e:GetHandler())
 	e1:SetType(EFFECT_TYPE_SINGLE)
 	e1:SetCode(EFFECT_UPDATE_ATTACK)
