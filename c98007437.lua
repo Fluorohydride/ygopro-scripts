@@ -54,7 +54,7 @@ function s.spop(e,tp,eg,ep,ev,re,r,rp)
 	end
 end
 function s.raatfilter(c,ec)
-	return c:IsFaceupEx() and c:IsRace(RACE_DRAGON)
+	return c:IsFaceupEx() and c:IsRace(RACE_DRAGON) and c:IsLevelAbove(1)
 		and (not c:IsAttribute(ec:GetAttribute())
 		or not c:IsLevel(ec:GetLevel()))
 end

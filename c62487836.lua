@@ -55,7 +55,7 @@ function c62487836.distg(e,c)
 end
 function c62487836.disop(e,tp,eg,ep,ev,re,r,rp)
 	local loc,p=Duel.GetChainInfo(ev,CHAININFO_TRIGGERING_LOCATION,CHAININFO_TRIGGERING_PLAYER)
-	if loc==LOCATION_SZONE and p~=tp and re:IsActiveType(TYPE_SPELL) then
+	if bit.band(loc,LOCATION_SZONE)~=0 and p~=tp and re:IsActiveType(TYPE_SPELL) then
 		Duel.NegateEffect(ev)
 	end
 end

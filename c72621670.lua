@@ -17,7 +17,7 @@ function c72621670.cost(e,tp,eg,ep,ev,re,r,rp,chk)
 	return true
 end
 function c72621670.filter(c,check)
-	return c:IsFaceup() and c:IsAbleToChangeControler(check)
+	return c:IsFaceup() and c:IsControlerCanBeChanged(check)
 end
 function c72621670.fselect(g,tp)
 	return Duel.GetMZoneCount(tp,g,tp,LOCATION_REASON_CONTROL)>1

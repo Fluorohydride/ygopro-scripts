@@ -65,7 +65,7 @@ function s.activate(e,tp,eg,ep,ev,re,r,rp)
 end
 function s.tdfilter(c,e,tp)
 	return c:IsFaceup() and c:IsType(TYPE_MONSTER) and c:IsCanBeEffectTarget(e)
-		and (c:IsAbleToDeck() or c:IsAbleToHand(e,0,tp))
+		and (c:IsAbleToDeck() or c:IsAbleToHand())
 		and c:IsRace(RACE_MACHINE+RACE_PSYCHO)
 end
 function s.fselect(g,e,tp)
