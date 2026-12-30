@@ -47,7 +47,7 @@ function s.initial_effect(c)
 	c:RegisterEffect(e3)
 end
 function s.indct(e,re,r,rp)
-	if r&REASON_EFFECT>0 and e:GetOwnerPlayer()~=rp then
+	if r&REASON_EFFECT>0 and e:GetHandlerPlayer()~=rp then
 		return 1
 	else return 0 end
 end

@@ -55,11 +55,11 @@ function c19974890.activate(e,tp,eg,ep,ev,re,r,rp)
 	e2:SetCondition(c19974890.atkcon2)
 	Duel.RegisterEffect(e2,tp)
 end
-function c19974890.atkcon1(e,tp,eg,ep,ev,re,r,rp)
-	return Duel.IsExistingMatchingCard(Card.IsDefensePos,tp,LOCATION_MZONE,0,1,nil)
+function c19974890.atkcon1(e)
+	return Duel.IsExistingMatchingCard(Card.IsDefensePos,e:GetHandlerPlayer(),LOCATION_MZONE,0,1,nil)
 end
-function c19974890.atkcon2(e,tp,eg,ep,ev,re,r,rp)
-	return Duel.IsExistingMatchingCard(Card.IsDefensePos,tp,0,LOCATION_MZONE,1,nil)
+function c19974890.atkcon2(e)
+	return Duel.IsExistingMatchingCard(Card.IsDefensePos,e:GetHandlerPlayer(),0,LOCATION_MZONE,1,nil)
 end
 function c19974890.atkfilter(e,c)
 	return c:GetFlagEffect(19974890)~=0

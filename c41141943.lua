@@ -63,7 +63,7 @@ function c41141943.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
 end
 function c41141943.spop(e,tp,eg,ep,ev,re,r,rp)
 	local g=Duel.GetMatchingGroup(c41141943.spfilter,tp,LOCATION_HAND,0,nil,e,tp)
-	local ft=math.min((Duel.GetLocationCount(tp,LOCATION_MZONE)),2)
+	local ft=math.min((Duel.GetLocationCount(1-tp,LOCATION_MZONE)),2)
 	if g:GetCount()==0 or ft<=0 then return end
 	if Duel.IsPlayerAffectedByEffect(tp,59822133) then ft=1 end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)

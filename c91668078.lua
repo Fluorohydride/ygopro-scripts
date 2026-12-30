@@ -35,7 +35,7 @@ function s.activate(e,tp,eg,ep,ev,re,r,rp)
 			Duel.BreakEffect()
 			local ct=Duel.GetMatchingGroupCount(Card.IsAbleToRemove,tp,0,LOCATION_GRAVE,nil,POS_FACEDOWN)
 			if ct>5 then ct=5 end
-			Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_REMOVE)
+			Duel.Hint(HINT_SELECTMSG,1-tp,HINTMSG_REMOVE)
 			local rg=Duel.SelectMatchingCard(1-tp,Card.IsAbleToRemove,tp,0,LOCATION_GRAVE,ct,ct,nil,POS_FACEDOWN)
 			if rg:GetCount()>0 then
 				Duel.HintSelection(rg)
