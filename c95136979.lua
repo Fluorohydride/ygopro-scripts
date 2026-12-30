@@ -64,15 +64,16 @@ function s.spop(e,tp,eg,ep,ev,re,r,rp)
 		end
 	end
 end
-function s.cfilter(c,tp,se,re)
+function s.cfilter(c,se)
+	local re=c:GetReasonEffect()
 	return c:IsPreviousLocation(LOCATION_ONFIELD)
-		and (c:IsReason(REASON_BATTLE) or (c:IsReason(REASON_EFFECT) and not re:GetHandler():IsCode(id)))
-		and (se==nil or c:GetReasonEffect()~=se)
+		and (c:IsReason(REASON_BATTLE) or (c:IsReason(REASON_EFFECT) and re and not re:GetHandler():IsCode(id)))
+		and (se==nil or re~=se)
 end
 function s.thcon(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
 	local se=e:GetLabelObject():GetLabelObject()
-	return eg:IsExists(s.cfilter,1,c,tp,se,re)
+	return eg:IsExists(s.cfilter,1,c,se)
 end
 function s.thtg(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return e:GetHandler():IsAbleToHand()
