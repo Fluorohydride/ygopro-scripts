@@ -42,8 +42,7 @@ function c57421866.operation(e,tp,eg,ep,ev,re,r,rp)
 	e1:SetReset(RESET_EVENT+RESETS_STANDARD)
 	e1:SetValue(-1)
 	tc:RegisterEffect(e1)
-	if c:IsRelateToChain() and aux.NecroValleyFilter()(c) then
-		Duel.SpecialSummonStep(c,0,tp,tp,false,false,POS_FACEUP)
+	if c:IsRelateToChain() and aux.NecroValleyFilter()(c) and Duel.SpecialSummonStep(c,0,tp,tp,false,false,POS_FACEUP) then
 		local e2=Effect.CreateEffect(c)
 		e2:SetDescription(aux.Stringid(57421866,3))
 		e2:SetType(EFFECT_TYPE_FIELD)
@@ -54,8 +53,8 @@ function c57421866.operation(e,tp,eg,ep,ev,re,r,rp)
 		e2:SetTarget(c57421866.splimit)
 		e2:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_CONTROL)
 		c:RegisterEffect(e2,true)
-		Duel.SpecialSummonComplete()
 	end
+	Duel.SpecialSummonComplete()
 end
 function c57421866.splimit(e,c)
 	return not c:IsType(TYPE_SYNCHRO) and c:IsLocation(LOCATION_EXTRA)
