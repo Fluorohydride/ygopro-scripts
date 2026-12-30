@@ -44,7 +44,7 @@ function c53573406.spcost(e,tp,eg,ep,ev,re,r,rp,chk)
 	Duel.RegisterEffect(e1,tp)
 end
 function c53573406.sumlimit(e,c,sump,sumtype,sumpos,targetp,se)
-	return e:GetLabel()~=se:GetLabel() and not c:IsLocation(LOCATION_EXTRA)
+	return (se==nil or e:GetLabel()~=se:GetLabel()) and not c:IsLocation(LOCATION_EXTRA)
 end
 function c53573406.filter(c,e,tp)
 	return c:IsDefense(0) and c:IsCanBeSpecialSummoned(e,0,tp,false,false,POS_FACEUP_DEFENSE)

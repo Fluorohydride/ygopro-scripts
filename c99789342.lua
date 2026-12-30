@@ -35,7 +35,7 @@ function c99789342.cost(e,tp,eg,ep,ev,re,r,rp,chk)
 	Duel.RegisterEffect(e3,tp)
 end
 function c99789342.sumlimit(e,c,sump,sumtype,sumpos,targetp,se)
-	return e:GetHandler()~=se:GetHandler()
+	return se==nil or e:GetHandler()~=se:GetHandler()
 end
 function c99789342.filter(c,e,tp)
 	return c:IsCode(46986414) and c:IsCanBeSpecialSummoned(e,0,tp,false,false)

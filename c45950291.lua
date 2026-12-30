@@ -88,7 +88,7 @@ function c45950291.thcost(e,tp,eg,ep,ev,re,r,rp,chk)
 	aux.GiveUpNormalDraw(e,tp,EFFECT_FLAG_OATH)
 end
 function c45950291.splimit(e,c,sump,sumtype,sumpos,targetp,se)
-	return not se:GetHandler():IsCode(45950291)
+	return se==nil or not se:GetHandler():IsCode(45950291)
 end
 function c45950291.thtg(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return e:GetHandler():IsAbleToHand() end

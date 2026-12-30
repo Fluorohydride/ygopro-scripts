@@ -60,6 +60,7 @@ function c1490690.op(e,tp,eg,ep,ev,re,r,rp)
 	end
 end
 function c1490690.splimit(e,c,sump,sumtype,sumpos,targetp,se)
+	if not se then return false end
 	local sc=se:GetHandler()
 	return sc and sc:IsCode(1490690) and c:IsOriginalCodeRule(e:GetLabel())
 end
