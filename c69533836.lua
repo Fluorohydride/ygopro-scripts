@@ -98,7 +98,7 @@ function s.atkop(e,tp,eg,ep,ev,re,r,rp)
 end
 function s.atkcon2(e,tp,eg,ep,ev,re,r,rp)
 	local tc=e:GetHandler():GetEquipTarget()
-	return Duel.GetAttacker()==tc or Duel.GetAttackTarget()==tc
+	return tc and (Duel.GetAttacker()==tc or Duel.GetAttackTarget()==tc)
 end
 function s.rmfilter(c)
 	return c:IsType(TYPE_MONSTER) and c:IsAbleToRemove() and not c:IsAttack(0)
@@ -116,7 +116,7 @@ function s.atkop2(e,tp,eg,ep,ev,re,r,rp)
 	local qc=c:GetEquipTarget()
 	if tc:IsRelateToEffect(e) and Duel.Remove(tc,POS_FACEUP,REASON_EFFECT)~=0 then
 		local atk=tc:GetAttack()
-		if qc:IsFaceup() and c:IsRelateToEffect(e) and atk>0 then
+		if qc and qc:IsFaceup() and c:IsRelateToEffect(e) and atk>0 then
 			local e1=Effect.CreateEffect(c)
 			e1:SetType(EFFECT_TYPE_SINGLE)
 			e1:SetCode(EFFECT_UPDATE_ATTACK)

@@ -17,18 +17,18 @@ function c35577420.initial_effect(c)
 	e2:SetOperation(c35577420.rmop)
 	c:RegisterEffect(e2)
 end
-function c35577420.cfilter(c)
-	return c:IsPreviousLocation(LOCATION_DECK)
+function c35577420.cfilter(c,tp)
+	return c:IsPreviousLocation(LOCATION_DECK) and c:IsPreviousControler(tp)
 end
 function c35577420.rmcon(e,tp,eg,ep,ev,re,r,rp)
 	if not re then return false end
 	local rc=re:GetHandler()
-	return rp==tp and bit.band(r,REASON_EFFECT)~=0 and rc:IsSetCard(0x38) and rc:IsType(TYPE_MONSTER)
-		and eg:IsExists(c35577420.cfilter,1,nil)
+	return bit.band(r,REASON_EFFECT)~=0 and rc:IsSetCard(0x38) and rc:IsType(TYPE_MONSTER)
+		and eg:IsExists(c35577420.cfilter,1,nil,tp)
 end
 function c35577420.rmtg(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return true end
-	Duel.SetOperationInfo(0,CATEGORY_REMOVE,nil,1,tp,LOCATION_DECK)
+	Duel.SetOperationInfo(0,CATEGORY_REMOVE,nil,1,1-tp,LOCATION_DECK)
 end
 function c35577420.rmop(e,tp,eg,ep,ev,re,r,rp)
 	if Duel.GetFieldGroupCount(tp,0,LOCATION_DECK)==0 then return end

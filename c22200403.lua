@@ -93,7 +93,11 @@ function c22200403.drop(e,tp,eg,ep,ev,re,r,rp)
 	local p,d=Duel.GetChainInfo(0,CHAININFO_TARGET_PLAYER,CHAININFO_TARGET_PARAM)
 	Duel.Draw(p,d,REASON_EFFECT)
 end
+function c22200403.drfilter(c,ec)
+	local re=c:GetReasonEffect()
+	return c:IsReason(REASON_EFFECT) and re and re:GetHandler()==ec
+end
 function c22200403.drcon2(e,tp,eg,ep,ev,re,r,rp)
 	return c22200403.effcon(e)
-		and bit.band(r,REASON_EFFECT)~=0 and re:GetHandler()==e:GetHandler()
+		and eg:IsExists(c22200403.drfilter,1,nil,e:GetHandler())
 end
