@@ -5,7 +5,7 @@ function c95789089.initial_effect(c)
 	e1:SetDescription(aux.Stringid(95789089,0))
 	e1:SetCategory(CATEGORY_POSITION)
 	e1:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_F)
-	e1:SetCode(EVENT_DAMAGE_STEP_END)
+	e1:SetCode(EVENT_BATTLED)
 	e1:SetCondition(c95789089.cpcon)
 	e1:SetTarget(c95789089.cptg)
 	e1:SetOperation(c95789089.cpop)
@@ -14,7 +14,7 @@ end
 function c95789089.cpcon(e,tp,eg,ep,ev,re,r,rp)
 	local t=e:GetHandler():GetBattleTarget()
 	e:SetLabelObject(t)
-	return aux.dsercon(e,tp,eg,ep,ev,re,r,rp) and t and t:IsRelateToBattle()
+	return t and t:IsRelateToBattle()
 end
 function c95789089.cptg(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return true end
