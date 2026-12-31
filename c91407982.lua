@@ -38,8 +38,10 @@ function c91407982.activate(e,tp,eg,ep,ev,re,r,rp)
 		Duel.ConfirmCards(1-tp,sg)
 	end
 end
+--banished by an effect: one that banishes it, or one that banishes it instead (REASON_REDIRECT: マクロコスモス, a material
+--banished by ジャンク・アンカー's effect)
 function c91407982.cfilter(c,tp)
-	return c:IsPreviousLocation(LOCATION_ONFIELD) and c:IsPreviousControler(tp) and c:IsReason(REASON_EFFECT)
+	return c:IsPreviousLocation(LOCATION_ONFIELD) and c:IsPreviousControler(tp) and c:IsReason(REASON_EFFECT+REASON_REDIRECT)
 end
 function c91407982.indcon(e,tp,eg,ep,ev,re,r,rp)
 	return eg:IsExists(c91407982.cfilter,1,nil,tp)
