@@ -22,6 +22,7 @@ function c70307656.initial_effect(c)
 	c:RegisterEffect(e3)
 end
 function c70307656.regop(e,tp,eg,ep,ev,re,r,rp)
+	if ep==tp then return end
 	e:GetHandler():RegisterFlagEffect(70307656,RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_STANDBY+RESET_SELF_TURN,0,1)
 end
 function c70307656.atkcon(e,tp,eg,ep,ev,re,r,rp)
