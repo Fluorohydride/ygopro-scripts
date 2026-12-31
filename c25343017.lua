@@ -91,19 +91,18 @@ end
 function c25343017.sptg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 	local rg=e:GetLabelObject()
 	if chkc then return rg:IsContains(chkc) and c25343017.spfilter(chkc,e,tp) end
-	if chk==0 then
-		if rg:IsExists(c25343017.spfilter,1,nil,e,tp) then return true
-		else rg:Clear() return false end
-	end
+	if chk==0 then return true end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-	local sg=rg:FilterSelect(tp,c25343017.spfilter,1,1,nil,e,tp)
-	Duel.SetTargetCard(sg)
+	if rg:IsExists(c25343017.spfilter,1,nil,e,tp) then
+		local sg=rg:FilterSelect(tp,c25343017.spfilter,1,1,nil,e,tp)
+		Duel.SetTargetCard(sg)
+		Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,sg,1,0,0)
+	end
 	rg:Clear()
-	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,sg,1,0,0)
 end
 function c25343017.spop(e,tp,eg,ep,ev,re,r,rp)
 	local tc=Duel.GetFirstTarget()
-	if tc:IsRelateToEffect(e) then
+	if tc and tc:IsRelateToEffect(e) then
 		Duel.SpecialSummon(tc,0,tp,tp,false,false,POS_FACEUP)
 	end
 end
