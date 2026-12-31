@@ -32,6 +32,7 @@ function c3096468.synfilter(c,syncard,tuner,f)
 	return c:IsFaceupEx() and c:IsCanBeSynchroMaterial(syncard,tuner) and (f==nil or f(c,syncard))
 end
 function c3096468.syncheck(c,g,mg,tp,lv,syncard,minc,maxc)
+	if c:IsLocation(LOCATION_HAND) and g:IsExists(Card.IsLocation,1,nil,LOCATION_HAND) then return false end
 	g:AddCard(c)
 	local ct=g:GetCount()
 	local res=c3096468.syngoal(g,tp,lv,syncard,minc,ct)

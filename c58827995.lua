@@ -22,9 +22,11 @@ end
 function c58827995.spcost(e,tp,eg,ep,ev,re,r,rp,chk)
 	local g=Duel.GetFieldGroup(tp,LOCATION_MZONE+LOCATION_HAND,0)
 	local sg=g:Filter(c58827995.cfilter,nil)
-	if chk==0 then return sg:CheckSubGroup(c58827995.fselect,1,sg:GetCount(),tp) end
+	--All candidates have positive Levels. With five or more, removing one still leaves at least four.
+	local maxc=math.min(4,sg:GetCount())
+	if chk==0 then return sg:CheckSubGroup(c58827995.fselect,1,maxc,tp) end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_REMOVE)
-	local rg=sg:SelectSubGroup(tp,c58827995.fselect,false,1,sg:GetCount(),tp)
+	local rg=sg:SelectSubGroup(tp,c58827995.fselect,false,1,maxc,tp)
 	Duel.Remove(rg,POS_FACEUP,REASON_COST)
 end
 function c58827995.spfilter(c,e,tp)
