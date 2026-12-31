@@ -104,18 +104,16 @@ function s.spcon(e,c)
 	return Duel.IsExistingMatchingCard(s.rmfilter,tp,LOCATION_ONFIELD,0,1,nil,tp,c)
 end
 function s.sptg(e,tp,eg,ep,ev,re,r,rp,chk,c)
+	local g=Duel.GetMatchingGroup(s.rmfilter,tp,LOCATION_ONFIELD,0,nil,tp,c)
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_REMOVE)
-	local sg=Duel.SelectMatchingCard(tp,s.rmfilter,tp,LOCATION_ONFIELD,0,1,1,nil,tp,c)
-	if sg then
-		sg:KeepAlive()
-		e:SetLabelObject(sg)
+	local tc=g:SelectUnselect(nil,tp,false,true,1,1)
+	if tc then
+		e:SetLabelObject(tc)
 		return true
 	else return false end
 end
 function s.spop(e,tp,eg,ep,ev,re,r,rp,c)
-	local g=e:GetLabelObject()
-	Duel.Remove(g,POS_FACEUP,REASON_SPSUMMON)
-	g:DeleteGroup()
+	Duel.Remove(e:GetLabelObject(),POS_FACEUP,REASON_SPSUMMON)
 end
 function s.indcon(e)
 	return e:GetHandler():GetEquipCount()>0
