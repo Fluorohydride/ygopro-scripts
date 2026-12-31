@@ -61,12 +61,9 @@ function c92015800.indval1(e,c)
 end
 function c92015800.indval2(e,re,rp)
 	if not (rp==1-e:GetHandlerPlayer() and re:IsActivated() and re:IsActiveType(TYPE_MONSTER)) then return false end
-	local rc=re:GetHandler()
-	if rc:IsRelateToEffect(re) and rc:IsControler(rp) and (rc:IsFaceup() or not rc:IsLocation(LOCATION_MZONE)) then
-		return e:GetHandler():IsAttribute(rc:GetAttribute())
-	else
-		return e:GetHandler():IsAttribute(rc:GetOriginalAttribute())
-	end
+	local ce,attr=Duel.GetChainInfo(0,CHAININFO_TRIGGERING_EFFECT,CHAININFO_TRIGGERING_ATTRIBUTE)
+	if ce~=re then attr=re:GetHandler():GetAttribute() end
+	return e:GetHandler():IsAttribute(attr)
 end
 function c92015800.xyzfilter(c)
 	return c:IsType(TYPE_MONSTER) and c:IsCanOverlay()
