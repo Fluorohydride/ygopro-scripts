@@ -13,23 +13,6 @@ function c64631466.initial_effect(c)
 	e1:SetTarget(c64631466.eqtg)
 	e1:SetOperation(c64631466.eqop)
 	c:RegisterEffect(e1)
-	--atk/def
-	local e2=Effect.CreateEffect(c)
-	e2:SetType(EFFECT_TYPE_SINGLE)
-	e2:SetProperty(EFFECT_FLAG_SINGLE_RANGE)
-	e2:SetRange(LOCATION_MZONE)
-	e2:SetCode(EFFECT_SET_ATTACK)
-	e2:SetCondition(c64631466.adcon)
-	e2:SetValue(c64631466.atkval)
-	c:RegisterEffect(e2)
-	local e3=Effect.CreateEffect(c)
-	e3:SetType(EFFECT_TYPE_SINGLE)
-	e3:SetProperty(EFFECT_FLAG_SINGLE_RANGE)
-	e3:SetRange(LOCATION_MZONE)
-	e3:SetCode(EFFECT_SET_DEFENSE)
-	e3:SetCondition(c64631466.adcon)
-	e3:SetValue(c64631466.defval)
-	c:RegisterEffect(e3)
 	--damage
 	local e4=Effect.CreateEffect(c)
 	e4:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
@@ -74,6 +57,18 @@ function c64631466.equip_monster(c,tp,tc)
 	e1:SetReset(RESET_EVENT+RESETS_STANDARD)
 	e1:SetValue(c64631466.eqlimit)
 	tc:RegisterEffect(e1)
+	--atk/def
+	local atk=Effect.CreateEffect(c)
+	atk:SetType(EFFECT_TYPE_EQUIP)
+	atk:SetProperty(EFFECT_FLAG_OWNER_RELATE+EFFECT_FLAG_SET_AVAILABLE)
+	atk:SetCode(EFFECT_SET_ATTACK)
+	atk:SetReset(RESET_EVENT+RESETS_STANDARD)
+	atk:SetValue(c64631466.atkval)
+	tc:RegisterEffect(atk)
+	local def=atk:Clone()
+	def:SetCode(EFFECT_SET_DEFENSE)
+	def:SetValue(c64631466.defval)
+	tc:RegisterEffect(def)
 	--substitute
 	local e2=Effect.CreateEffect(c)
 	e2:SetType(EFFECT_TYPE_EQUIP)
@@ -102,28 +97,13 @@ end
 function c64631466.damop(e,tp,eg,ep,ev,re,r,rp)
 	Duel.Damage(1-tp,ev,REASON_EFFECT)
 end
-function c64631466.adcon(e)
-	local c=e:GetHandler()
-	local g=c:GetEquipGroup():Filter(c64631466.eqfilter,nil)
-	return g:GetCount()>0
-end
 function c64631466.atkval(e,c)
-	local c=e:GetHandler()
-	local g=c:GetEquipGroup():Filter(c64631466.eqfilter,nil)
-	local atk=g:GetFirst():GetTextAttack()
-	if g:GetFirst():IsFacedown() or bit.band(g:GetFirst():GetOriginalType(),TYPE_MONSTER)==0 or atk<0 then
-		return 0
-	else
-		return atk
-	end
+	local tc=e:GetHandler()
+	if tc:IsFacedown() or bit.band(tc:GetOriginalType(),TYPE_MONSTER)==0 then return 0 end
+	return math.max(0,tc:GetTextAttack())
 end
 function c64631466.defval(e,c)
-	local c=e:GetHandler()
-	local g=c:GetEquipGroup():Filter(c64631466.eqfilter,nil)
-	local def=g:GetFirst():GetTextDefense()
-	if g:GetFirst():IsFacedown() or bit.band(g:GetFirst():GetOriginalType(),TYPE_MONSTER)==0 or def<0 then
-		return 0
-	else
-		return def
-	end
+	local tc=e:GetHandler()
+	if tc:IsFacedown() or bit.band(tc:GetOriginalType(),TYPE_MONSTER)==0 then return 0 end
+	return math.max(0,tc:GetTextDefense())
 end
