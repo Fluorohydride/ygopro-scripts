@@ -41,6 +41,8 @@ function c95943058.operation(e,tp,eg,ep,ev,re,r,rp)
 		e1:SetValue(1)
 		tc:RegisterEffect(e1)
 	end
+	--banished by a 『banished when it leaves the field』 effect (REASON_REDIRECT) instead, it is not banished to activate this effect
+	if c:IsReason(REASON_REDIRECT) then return end
 	--sp summon
 	local e2=Effect.CreateEffect(c)
 	e2:SetDescription(aux.Stringid(95943058,1))

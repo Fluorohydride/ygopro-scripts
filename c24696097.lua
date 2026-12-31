@@ -110,7 +110,10 @@ function c24696097.daop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
 	if c:IsRelateToEffect(e) and Duel.Remove(c,POS_FACEUP,REASON_EFFECT)~=0 then
 		Duel.NegateAttack()
-		c:RegisterFlagEffect(24696097,RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END,0,0)
+		--banished by a 『banished when it leaves the field』 effect (REASON_REDIRECT) instead, it is not banished by this effect
+		if not c:IsReason(REASON_REDIRECT) then
+			c:RegisterFlagEffect(24696097,RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END,0,0)
+		end
 	end
 end
 function c24696097.sumcon(e,tp,eg,ep,ev,re,r,rp)
