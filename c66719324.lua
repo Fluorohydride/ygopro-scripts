@@ -14,6 +14,7 @@ function c66719324.target(e,tp,eg,ep,ev,re,r,rp,chk)
 	Duel.SetOperationInfo(0,CATEGORY_RECOVER,nil,0,PLAYER_ALL,1000)
 end
 function c66719324.operation(e,tp,eg,ep,ev,re,r,rp)
-	Duel.Recover(tp,1000,REASON_EFFECT)
-	Duel.Recover(1-tp,1000,REASON_EFFECT)
+	Duel.Recover(tp,1000,REASON_EFFECT,true)
+	Duel.Recover(1-tp,1000,REASON_EFFECT,true)
+	Duel.RDComplete()
 end

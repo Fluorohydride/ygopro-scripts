@@ -38,10 +38,11 @@ function c14989021.damop(e,tp,eg,ep,ev,re,r,rp)
 	if not e:GetHandler():IsRelateToEffect(e) then return end
 	local c1=Duel.GetMatchingGroupCount(c14989021.filter,tp,LOCATION_ONFIELD,0,nil)
 	if c1<2 then
-		Duel.Damage(tp,1000-c1*500,REASON_EFFECT)
+		Duel.Damage(tp,1000-c1*500,REASON_EFFECT,true)
 	end
 	local c2=Duel.GetMatchingGroupCount(c14989021.filter,1-tp,LOCATION_ONFIELD,0,nil)
 	if c2<2 then
-		Duel.Damage(1-tp,1000-c2*500,REASON_EFFECT)
+		Duel.Damage(1-tp,1000-c2*500,REASON_EFFECT,true)
 	end
+	Duel.RDComplete()
 end
