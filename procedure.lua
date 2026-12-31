@@ -1138,11 +1138,16 @@ function Auxiliary.FCheckMixRepTemplate(c,cond,tp,mg,sg,g,fc,sub,chkfnf,fun1,min
 	end
 	return false
 end
-function Auxiliary.FCheckMixRepSelectedCond(tp,mg,sg,g,...)
+function Auxiliary.FCheckMixRepSelectedCond(tp,mg,sg,g,fc,sub,...)
 	if g:GetCount()<sg:GetCount() then
-		return sg:IsExists(Auxiliary.FCheckMixRepSelected,1,g,tp,mg,sg,g,...)
+		if sub then
+			return sg:IsExists(Auxiliary.FCheckMixRepSelected,1,g,tp,mg,sg,g,fc,sub,...)
+		end
+		-- Once substitution is unavailable, a fixed card order covers every role assignment.
+		local tc=sg:SearchCard(function(c) return not g:IsContains(c) end)
+		return Auxiliary.FCheckMixRepSelected(tc,tp,mg,sg,g,fc,sub,...)
 	else
-		return Auxiliary.FCheckSelectMixRep(tp,mg,sg,g,...)
+		return Auxiliary.FCheckSelectMixRep(tp,mg,sg,g,fc,sub,...)
 	end
 end
 function Auxiliary.FCheckMixRepSelected(c,...)
@@ -1189,7 +1194,7 @@ function Auxiliary.FSelectMixRep(c,tp,mg,sg,fc,sub,chkfnf,...)
 		res=true
 	else
 		local g=Group.CreateGroup()
-		res=sg:IsExists(Auxiliary.FCheckMixRepSelected,1,nil,tp,mg,sg,g,fc,sub,chkfnf,...)
+		res=Auxiliary.FCheckMixRepSelectedCond(tp,mg,sg,g,fc,sub,chkfnf,...)
 	end
 	sg:RemoveCard(c)
 	return res
