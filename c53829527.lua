@@ -32,7 +32,17 @@ end
 function s.rmlimit(e,c,rp,r,re)
 	local tp=e:GetHandlerPlayer()
 	return c:IsControler(tp) and c:IsOnField() and c:IsSetCard(0xea) and c:IsFaceup()
-		and r&REASON_EFFECT~=0 and r&REASON_REDIRECT==0 and rp==1-tp
+		and r&REASON_EFFECT~=0 and r&REASON_REDIRECT==0 and rp==1-tp and not s.negated(c,re)
+end
+--A Spell/Trap Card whose activation is negated is no longer a card on the field when it is banished: negated already
+--(at resolution), or re negates the activation of this card, the chain link it is activated in response to.
+function s.negated(c,re)
+	if c:IsStatus(STATUS_ACTIVATE_DISABLED) then return true end
+	if not re or not re:IsHasCategory(CATEGORY_NEGATE) then return false end
+	local ct=Duel.GetCurrentChain()
+	if ct==0 then return false end
+	local te=Duel.GetChainInfo(ct,CHAININFO_TRIGGERING_EFFECT)
+	return te:IsHasType(EFFECT_TYPE_ACTIVATE) and te:GetHandler()==c
 end
 function s.cfilter(c)
 	return c:IsFaceup() and c:IsSetCard(0xea) and c:IsType(TYPE_SYNCHRO)
