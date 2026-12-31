@@ -8,7 +8,8 @@ function c52077741.initial_effect(c)
 	c:RegisterEffect(e1)
 end
 function c52077741.indes(e,c)
-	if c:IsDefensePos() and Duel.GetAttacker()==c then
+	local de=c:IsHasEffect(EFFECT_DEFENSE_ATTACK)
+	if c:IsDefensePos() and Duel.GetAttacker()==c and de and de:GetValue()==1 then
 		return c:IsDefenseAbove(1900)
 	else
 		return c:IsAttackAbove(1900)
