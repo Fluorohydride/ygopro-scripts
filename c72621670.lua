@@ -32,7 +32,8 @@ function c72621670.target(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 			local rg=Duel.GetReleaseGroup(tp)
 			return rg:CheckSubGroup(c72621670.fselect,2,2,tp)
 		else
-			return Duel.IsExistingTarget(c72621670.filter,tp,0,LOCATION_MZONE,2,nil,false)
+			return Duel.GetMZoneCount(tp,nil,tp,LOCATION_REASON_CONTROL)>1
+				and Duel.IsExistingTarget(c72621670.filter,tp,0,LOCATION_MZONE,2,nil,false)
 		end
 	end
 	if e:GetLabel()==1 then
@@ -47,11 +48,11 @@ function c72621670.target(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 	local g=Duel.SelectTarget(tp,c72621670.filter,tp,0,LOCATION_MZONE,2,2,nil,false)
 	Duel.SetOperationInfo(0,CATEGORY_CONTROL,g,2,0,0)
 end
-function c72621670.tfilter(c,e)
-	return c:IsRelateToEffect(e) and c:IsFaceup()
+function c72621670.tfilter(c,e,tp)
+	return c:IsRelateToEffect(e) and c:IsFaceup() and c:IsControler(1-tp) and c:IsControlerCanBeChanged(true)
 end
 function c72621670.activate(e,tp,eg,ep,ev,re,r,rp)
-	local g=Duel.GetChainInfo(0,CHAININFO_TARGET_CARDS):Filter(c72621670.tfilter,nil,e)
+	local g=Duel.GetChainInfo(0,CHAININFO_TARGET_CARDS):Filter(c72621670.tfilter,nil,e,tp)
 	if g:GetCount()<2 then return end
 	local rct=1
 	if Duel.GetTurnPlayer()~=tp then rct=2 end
