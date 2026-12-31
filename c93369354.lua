@@ -6,6 +6,7 @@ function c93369354.initial_effect(c)
 	e1:SetCategory(CATEGORY_SPECIAL_SUMMON)
 	e1:SetType(EFFECT_TYPE_IGNITION)
 	e1:SetRange(LOCATION_GRAVE)
+	e1:SetCountLimit(2,93369354)
 	e1:SetCondition(c93369354.spcon)
 	e1:SetCost(c93369354.spcost)
 	e1:SetTarget(c93369354.sptg)
@@ -37,8 +38,9 @@ function c93369354.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
 end
 function c93369354.spop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
-	if not c:IsRelateToEffect(e) then return end
-	Duel.SpecialSummon(c,0,tp,tp,false,false,POS_FACEUP)
+	if c:IsRelateToChain() and aux.NecroValleyFilter()(c) then
+		Duel.SpecialSummon(c,0,tp,tp,false,false,POS_FACEUP)
+	end
 end
 function c93369354.synlimit(e,c)
 	return c:IsAttribute(ATTRIBUTE_WATER)
