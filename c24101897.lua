@@ -21,6 +21,7 @@ function c24101897.initial_effect(c)
 	e3:SetCategory(CATEGORY_POSITION+CATEGORY_MSET)
 	e3:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_TRIGGER_F)
 	e3:SetCode(EVENT_SPSUMMON_SUCCESS)
+	e3:SetProperty(EFFECT_FLAG_ACTIVATE_CONDITION)
 	e3:SetRange(LOCATION_MZONE)
 	e3:SetCondition(c24101897.condition)
 	e3:SetTarget(c24101897.target)
@@ -49,7 +50,8 @@ function c24101897.posop(e,tp,eg,ep,ev,re,r,rp)
 	end
 end
 function c24101897.condition(e,tp,eg,ep,ev,re,r,rp)
-	return Duel.IsExistingMatchingCard(c24101897.sfilter,tp,LOCATION_MZONE,0,1,e:GetHandler())
+	return not eg:IsContains(e:GetHandler())
+		and Duel.IsExistingMatchingCard(c24101897.sfilter,tp,LOCATION_MZONE,0,1,e:GetHandler())
 end
 function c24101897.filter(c,e)
 	return c:IsFaceup() and c:IsLevelAbove(4) and c:IsCanTurnSet() and (not e or c:IsRelateToEffect(e))

@@ -13,17 +13,17 @@ function c51534754.initial_effect(c)
 end
 function c51534754.condition(e,tp,eg,ep,ev,re,r,rp)
 	return e:GetHandler():IsLocation(LOCATION_GRAVE) and e:GetHandler():IsReason(REASON_BATTLE)
-		and e:GetHandler():GetReasonCard():IsRelateToBattle()
 end
 function c51534754.target(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return true end
 	local rc=e:GetHandler():GetReasonCard()
+	if not rc or not rc:IsRelateToBattle() then return end
 	Duel.SetTargetCard(rc)
 	Duel.SetOperationInfo(0,CATEGORY_DESTROY,rc,1,0,0)
 end
 function c51534754.operation(e,tp,eg,ep,ev,re,r,rp)
 	local rc=Duel.GetFirstTarget()
-	if rc:IsRelateToEffect(e) then
+	if rc and rc:IsRelateToEffect(e) and rc:IsRelateToBattle() then
 		Duel.Destroy(rc,REASON_EFFECT)
 	end
 end

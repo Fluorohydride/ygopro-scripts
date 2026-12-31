@@ -45,7 +45,8 @@ function c18967507.eqtg(e,tp,eg,ep,ev,re,r,rp,chk)
 	local loc=Duel.IsPlayerAffectedByEffect(tp,64753988) and LOCATION_GRAVE or 0
 	if chk==0 then return Duel.GetLocationCount(tp,LOCATION_SZONE)>0
 		and Duel.IsExistingMatchingCard(c18967507.eqfilter,tp,LOCATION_GRAVE,loc,1,nil,tp) end
-	Duel.SetOperationInfo(0,CATEGORY_LEAVE_GRAVE,nil,1,tp,0)
+	local p=loc~=0 and PLAYER_ALL or tp
+	Duel.SetOperationInfo(0,CATEGORY_LEAVE_GRAVE,nil,1,p,LOCATION_GRAVE)
 end
 function c18967507.eqop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()

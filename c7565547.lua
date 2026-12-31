@@ -10,7 +10,7 @@ function c7565547.initial_effect(c)
 	c:RegisterEffect(e1)
 end
 function c7565547.eqfilter(c)
-	return c:IsFaceup() and c:IsType(TYPE_EQUIP)
+	return c:IsType(TYPE_EQUIP) and (c:IsFaceup() or c:GetEquipTarget()~=nil)
 end
 function c7565547.target(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 	if chkc then return chkc:IsLocation(LOCATION_MZONE) and chkc:IsFaceup() end

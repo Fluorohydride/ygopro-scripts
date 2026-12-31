@@ -23,7 +23,7 @@ function c19942835.initial_effect(c)
 	c:RegisterEffect(e2)
 end
 function c19942835.rmfilter(c,sc)
-	return c:GetCode()==sc:GetCode() and c:IsAbleToRemove()
+	return c:IsCode(sc:GetCode()) and c:IsAbleToRemove()
 end
 function c19942835.spfilter(c,e,tp)
 	return c:IsRace(RACE_ZOMBIE) and c:IsCanBeSpecialSummoned(e,0,tp,false,false)

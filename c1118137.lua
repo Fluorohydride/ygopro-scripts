@@ -63,7 +63,7 @@ function c1118137.operation(e,tp,eg,ep,ev,re,r,rp)
 end
 function c1118137.ctcon(e,tp,eg,ep,ev,re,r,rp)
 	local tc=e:GetHandler():GetEquipTarget()
-	return Duel.GetAttacker()==tc or Duel.GetAttackTarget()==tc
+	return tc and (Duel.GetAttacker()==tc or Duel.GetAttackTarget()==tc)
 end
 function c1118137.cttg(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return true end

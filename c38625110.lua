@@ -45,7 +45,7 @@ function s.activate(e,tp,eg,ep,ev,re,r,rp,chk)
 	local ct1=dg:GetCount()
 	local ct2=edg:GetCount()
 	if ct1+ct2<7 then return end
-	Duel.Hint(HINT_SELECTMSG,tp,aux.Stringid(id,1))
+	Duel.Hint(HINT_SELECTMSG,1-tp,aux.Stringid(id,1))
 	local sg=edg:CancelableSelect(1-tp,7-ct1,7,nil)
 	local rsg=Duel.GetDecktopGroup(1-tp,7)
 	if sg then

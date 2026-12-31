@@ -45,8 +45,8 @@ function s.eqfilter(c)
 	return c:IsPreviousLocation(LOCATION_HAND) and c:IsType(TYPE_MONSTER) and not c:IsForbidden()
 end
 function s.tstg(e,tp,eg,ep,ev,re,r,rp,chk)
-	local c=e:GetHandler()
-	local b1=eg:IsExists(s.eqfilter,1,nil) and Duel.GetLocationCount(tp,LOCATION_SZONE)>0
+	local g=eg:Filter(s.eqfilter,nil)
+	local b1=#g>0 and Duel.GetLocationCount(tp,LOCATION_SZONE)>0
 	local b2=Duel.IsPlayerCanDraw(tp,1)
 	if chk==0 then return b1 or b2 end
 	local op=0
@@ -60,7 +60,8 @@ function s.tstg(e,tp,eg,ep,ev,re,r,rp,chk)
 	e:SetLabel(op)
 	if op==0 then
 		e:SetCategory(0)
-		Duel.SetOperationInfo(0,CATEGORY_LEAVE_GRAVE,nil,1,0,0)
+		local p=g:GetClassCount(Card.GetControler)==1 and g:GetFirst():GetControler() or PLAYER_ALL
+		Duel.SetOperationInfo(0,CATEGORY_LEAVE_GRAVE,nil,1,p,LOCATION_GRAVE)
 	else
 		e:SetCategory(CATEGORY_DRAW)
 		Duel.SetOperationInfo(0,CATEGORY_DRAW,nil,0,tp,1)

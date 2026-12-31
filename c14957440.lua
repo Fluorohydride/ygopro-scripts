@@ -45,30 +45,31 @@ end
 function c14957440.tkop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
 	local ft=Duel.GetLocationCount(tp,LOCATION_MZONE)
-	if e:GetHandler():AddCounter(0x59,1)~=0 and ft>0
+	if c:AddCounter(0x59,1) and ft>0
 		and Duel.IsPlayerCanSpecialSummonMonster(tp,14957441,0,TYPES_TOKEN_MONSTER,0,0,1,RACE_BEAST,ATTRIBUTE_EARTH) then
 		Duel.BreakEffect()
-		local ct=c:GetCounter(0x59)
+		local n=c:GetCounter(0x59)
+		local atk=(n+1)*500
 		if Duel.IsPlayerAffectedByEffect(tp,59822133) then ft=1 end
-		if ct>ft then ct=ft end
+		local ct=math.min(n,ft)
 		while ct>0 do
 			local token=Duel.CreateToken(tp,14957441)
 			local e1=Effect.CreateEffect(c)
 			e1:SetType(EFFECT_TYPE_SINGLE)
 			e1:SetCode(EFFECT_UPDATE_LEVEL)
 			e1:SetReset(RESET_EVENT+RESETS_STANDARD-RESET_TOFIELD)
-			e1:SetValue(c:GetCounter(0x59))
+			e1:SetValue(n)
 			token:RegisterEffect(e1)
 			local e2=Effect.CreateEffect(c)
 			e2:SetType(EFFECT_TYPE_SINGLE)
 			e2:SetCode(EFFECT_SET_ATTACK)
-			e2:SetValue(c:GetCounter(0x59)*500)
+			e2:SetValue(atk)
 			e2:SetReset(RESET_EVENT+RESETS_STANDARD-RESET_TOFIELD)
 			token:RegisterEffect(e2)
 			local e3=Effect.CreateEffect(c)
 			e3:SetType(EFFECT_TYPE_SINGLE)
 			e3:SetCode(EFFECT_SET_DEFENSE)
-			e3:SetValue(c:GetCounter(0x59)*500)
+			e3:SetValue(atk)
 			e3:SetReset(RESET_EVENT+RESETS_STANDARD-RESET_TOFIELD)
 			token:RegisterEffect(e3)
 			Duel.SpecialSummonStep(token,0,tp,tp,false,false,POS_FACEUP)

@@ -15,7 +15,6 @@ function c95243515.initial_effect(c)
 	e2:SetProperty(EFFECT_FLAG_SINGLE_RANGE)
 	e2:SetCode(EFFECT_IMMUNE_EFFECT)
 	e2:SetRange(LOCATION_MZONE)
-	e2:SetCondition(c95243515.efcon2)
 	e2:SetValue(c95243515.immval)
 	c:RegisterEffect(e2)
 	--Effect 3
@@ -33,17 +32,19 @@ function c95243515.initial_effect(c)
 	e3:SetOperation(c95243515.disop)
 	c:RegisterEffect(e3)
 end
-function c95243515.efcon1(e)
-	local ct=Duel.GetMatchingGroupCount(aux.AND(Card.IsFaceup,Card.IsSetCard),e:GetHandlerPlayer(),LOCATION_ONFIELD,0,nil,0x114e)
-	return ct>=2
+function c95243515.gatefilter(c)
+	return c:IsFaceup() and c:IsSetCard(0x114e)
 end
-function c95243515.efcon2(e)
-	local ct=Duel.GetMatchingGroupCount(aux.AND(Card.IsFaceup,Card.IsSetCard),e:GetHandlerPlayer(),LOCATION_ONFIELD,0,nil,0x114e)
-	return ct==4
+function c95243515.gatecount(e)
+	return Duel.GetMatchingGroupCount(c95243515.gatefilter,e:GetHandlerPlayer(),LOCATION_ONFIELD,0,nil)
+end
+function c95243515.efcon1(e)
+	return c95243515.gatecount(e)>=2
 end
 function c95243515.immval(e,re)
-	local rc=re:GetHandler()
-	return re:IsActivated() and not rc:IsSetCard(0x14e)
+	--IsSetCard can re-enter immunity checks through EFFECT_ADD_SETCODE
+	return re:IsActivated() and not re:GetHandler():IsSetCard(0x14e)
+		and c95243515.gatecount(e)==4
 end
 function c95243515.discost(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return e:GetHandler():CheckRemoveOverlayCard(tp,1,REASON_COST) end

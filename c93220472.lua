@@ -9,7 +9,7 @@ function c93220472.initial_effect(c)
 	--atklimit
 	local e2=Effect.CreateEffect(c)
 	e2:SetType(EFFECT_TYPE_SINGLE)
-	e2:SetCode(EFFECT_CANNOT_ATTACK)
+	e2:SetCode(EFFECT_CANNOT_ATTACK_ANNOUNCE)
 	e2:SetCondition(c93220472.atkcon)
 	c:RegisterEffect(e2)
 end

@@ -44,7 +44,8 @@ end
 function s.codefilter(c,code)
 	return c:IsFaceupEx() and c:IsType(TYPE_MONSTER) and c:GetOriginalCode()==code
 end
-function s.indcon2(e,tp,eg,ep,ev,re,r,rp)
+function s.indcon2(e)
+	local tp=e:GetHandlerPlayer()
 	return not Duel.IsExistingMatchingCard(s.cfilter,tp,LOCATION_MZONE+LOCATION_GRAVE,0,1,nil,tp)
 end
 function s.cfilter1(c,tp)

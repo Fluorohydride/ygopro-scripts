@@ -52,7 +52,7 @@ function c22056710.hspop(e,tp,eg,ep,ev,re,r,rp,c)
 	Duel.Remove(g,POS_FACEUP,REASON_SPSUMMON)
 end
 function c22056710.cfilter(c,e,tp)
-	return c:IsRace(RACE_ZOMBIE) and c:IsDiscardable()
+	return c:IsRace(RACE_ZOMBIE) and c:IsDiscardable() and c:IsAbleToGraveAsCost()
 		and Duel.IsExistingTarget(c22056710.spfilter,tp,LOCATION_GRAVE,0,1,nil,e,tp,c:GetOriginalLevel())
 end
 function c22056710.spfilter(c,e,tp,lv)

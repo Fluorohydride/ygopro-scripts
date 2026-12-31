@@ -28,7 +28,7 @@ end
 function c82452993.target(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 	if chkc then return false end
 	local g=Duel.GetFieldGroup(tp,LOCATION_MZONE,0)
-	if chk==0 then return g:GetCount()==1 and c82452993.filter(g:GetFirst()) end
+	if chk==0 then return g:GetCount()==1 and c82452993.filter(g:GetFirst()) and g:GetFirst():IsCanBeEffectTarget(e) end
 	Duel.SetTargetCard(g)
 end
 function c82452993.operation(e,tp,eg,ep,ev,re,r,rp)
