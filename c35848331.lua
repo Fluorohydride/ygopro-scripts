@@ -75,7 +75,6 @@ function s.spop(e,tp,eg,ep,ev,re,r,rp)
 		if FusionSpell then
 			local fe=FusionSpell.CreateSummonEffect(e:GetHandler(),{fusfilter=s.fs_fusfilter})
 			if fe:GetTarget()(e,tp,eg,ep,ev,re,r,rp,0) and Duel.SelectYesNo(tp,aux.Stringid(id,2)) then
-				--"那之后": not at the same time as the Special Summon
 				Duel.BreakEffect()
 				fe:GetOperation()(e,tp,eg,ep,ev,re,r,rp)
 			end
@@ -93,7 +92,6 @@ function s.spop(e,tp,eg,ep,ev,re,r,rp)
 				end
 			end
 			if res and Duel.SelectYesNo(tp,aux.Stringid(id,2)) then
-				--"那之后": not at the same time as the Special Summon
 				Duel.BreakEffect()
 				local sg1=Duel.GetMatchingGroup(s.filter2,tp,LOCATION_EXTRA,0,nil,e,tp,mg1,nil,chkf)
 				local mg2=nil

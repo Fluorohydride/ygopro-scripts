@@ -3,7 +3,7 @@ local s,id,o=GetID()
 function s.initial_effect(c)
 	aux.AddCodeList(c,10000020)
 	c:SetUniqueOnField(1,0,id)
-	--add from GY when activated
+	--to hand
 	local e1=Effect.CreateEffect(c)
 	e1:SetDescription(aux.Stringid(id,1))
 	e1:SetCategory(CATEGORY_TOHAND+CATEGORY_GRAVE_ACTION)
@@ -12,7 +12,7 @@ function s.initial_effect(c)
 	e1:SetTarget(s.thtg)
 	e1:SetOperation(s.thop)
 	c:RegisterEffect(e1)
-	--opponent cannot chain monster effects to your Slifer
+	--chain limit
 	local e2=Effect.CreateEffect(c)
 	e2:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
 	e2:SetCode(EVENT_CHAINING)
@@ -39,7 +39,7 @@ function s.initial_effect(c)
 	e4:SetCondition(s.regcon)
 	e4:SetOperation(s.regop)
 	c:RegisterEffect(e4)
-	--an activation negated does not count
+	--exclude negated activations
 	local e5=Effect.CreateEffect(c)
 	e5:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
 	e5:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
@@ -90,7 +90,7 @@ function s.regop(e,tp,eg,ep,ev,re,r,rp)
 		e1:SetOperation(s.raiseop)
 		Duel.RegisterEffect(e1,tp)
 	end
-	--the activations of this chain, once at its end
+	--trigger once per chain
 	c:SetFlagEffectLabel(id,c:GetFlagEffectLabel(id)+1)
 end
 function s.negcon(e,tp,eg,ep,ev,re,r,rp)

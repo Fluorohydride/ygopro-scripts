@@ -11,13 +11,13 @@ function s.initial_effect(c)
 	e1:SetTarget(s.target)
 	e1:SetOperation(s.activate)
 	c:RegisterEffect(e1)
-	--the same activation when you take damage in the Damage Step, where free chains are not offered after the first chain
+	--no free chain after the first chain in the Damage Step
 	local e2=e1:Clone()
 	e2:SetCode(EVENT_DAMAGE)
 	c:RegisterEffect(e2)
 	if not s.global_check then
 		s.global_check=true
-		--each damage also as an event of its own player: Duel.CheckEvent returns only the first EVENT_DAMAGE
+		--Duel.CheckEvent only finds the first EVENT_DAMAGE
 		local ge1=Effect.CreateEffect(c)
 		ge1:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
 		ge1:SetCode(EVENT_DAMAGE)
@@ -32,20 +32,16 @@ function s.damagestep()
 	local ph=Duel.GetCurrentPhase()
 	return ph==PHASE_DAMAGE or ph==PHASE_DAMAGE_CAL
 end
---an effect that inflicts damage to you is activated: the chain link of it
 function s.chk1(e,tp)
 	if s.damagestep() then return false end
 	local res,teg,tep,tev=Duel.CheckEvent(EVENT_CHAINING,true)
 	return res and aux.damcon1(e,tp,teg,tep,tev)
 end
---damage calculation of a battle between your monster and an opponent's monster
 function s.chk2(tp)
 	if not Duel.CheckEvent(EVENT_PRE_DAMAGE_CALCULATE) then return false end
 	local a,d=Duel.GetBattleMonster(tp)
 	return a and d and a:IsFaceup() and d:IsFaceup() and d:GetAttack()>0
 end
---the battle or effect damage you took, 0 for none. In the Damage Step the EVENT_DAMAGE activation answers each damage
---itself; elsewhere the free chain one reads the event raised for your damage alone
 function s.dam3(e,tp,ep,ev)
 	if e:GetCode()==EVENT_DAMAGE then
 		if s.damagestep() and ep==tp then return ev end
@@ -103,7 +99,7 @@ function s.activate(e,tp,eg,ep,ev,re,r,rp)
 end
 function s.activate1(e,tp)
 	local c=e:GetHandler()
-	--labels: the chain id of that effect, and the damage it would have dealt
+	--change damage
 	local e1=Effect.CreateEffect(c)
 	e1:SetType(EFFECT_TYPE_FIELD)
 	e1:SetCode(EFFECT_CHANGE_DAMAGE)
@@ -113,8 +109,7 @@ function s.activate1(e,tp)
 	e1:SetValue(s.damval)
 	e1:SetReset(RESET_CHAIN)
 	Duel.RegisterEffect(e1,tp)
-	--the number is the damage before the effects that change it: becoming 0 comes before halving
-	--or "you take no damage of X or less", and after the damage is reversed or reflected
+	--count damage before reduction without reflecting it
 	local e3=Effect.CreateEffect(c)
 	e3:SetType(EFFECT_TYPE_FIELD)
 	e3:SetCode(EFFECT_REFLECT_DAMAGE)
@@ -124,7 +119,7 @@ function s.activate1(e,tp)
 	e3:SetValue(s.amountval)
 	e3:SetReset(RESET_CHAIN)
 	Duel.RegisterEffect(e3,tp)
-	--after that effect resolves, that damage becomes atk
+	--atk up
 	local e2=Effect.CreateEffect(c)
 	e2:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
 	e2:SetCode(EVENT_CHAIN_SOLVED)
@@ -137,7 +132,6 @@ end
 function s.byit(cid,r)
 	return Duel.GetCurrentChain()>0 and r&REASON_EFFECT>0 and Duel.GetChainInfo(0,CHAININFO_CHAIN_ID)==cid
 end
---never reflects; counts the damage
 function s.amountval(e,re,val,r,rp,rc)
 	local le=e:GetLabelObject()
 	local cid,sum=le:GetLabel()

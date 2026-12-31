@@ -79,7 +79,6 @@ function s.activate(e,tp,eg,ep,ev,re,r,rp)
 	local g=s.battlers(turn,ac,afid,dfid)
 	if g:GetCount()==0 then return end
 	--remove
-	--the return of a monster it banishes checks it: kept to the End Phase of the 4th turn from now, after the last return
 	local e1=Effect.CreateEffect(c)
 	e1:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
 	e1:SetCode(EVENT_BATTLED)
@@ -98,7 +97,6 @@ function s.activate(e,tp,eg,ep,ev,re,r,rp)
 		tc:RegisterEffect(e2)
 	end
 end
---whether the battle now is the one the turn, the attack count and the field ids name
 function s.isbattle(turn,ac,afid,dfid)
 	local a=Duel.GetAttacker()
 	local d=Duel.GetAttackTarget()
@@ -106,7 +104,6 @@ function s.isbattle(turn,ac,afid,dfid)
 	if dfid==0 then return not d end
 	return d~=nil and d:GetRealFieldID()==dfid
 end
---the monsters still in that battle; none in another
 function s.battlers(turn,ac,afid,dfid)
 	local g=Group.CreateGroup()
 	if not s.isbattle(turn,ac,afid,dfid) then return g end

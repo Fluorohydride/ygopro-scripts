@@ -46,7 +46,6 @@ function s.target(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 end
 function s.activate(e,tp,eg,ep,ev,re,r,rp)
 	local tc=e:GetLabelObject()
-	--both targets, related to the chain or not: with my monster gone, the opponent's monster still goes to the GY
 	local tg=Duel.GetChainInfo(0,CHAININFO_TARGET_CARDS)
 	local lc=tg:GetFirst()
 	if lc==tc then lc=tg:GetNext() end
@@ -90,7 +89,6 @@ end
 function s.tdop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
 	local tc=Duel.GetFirstTarget()
-	--"that monster and this card": if either cannot be returned, neither is (one unaffected, the other still goes)
 	if c:IsRelateToChain() and aux.NecroValleyFilter()(c) and c:IsAbleToDeck()
 		and tc:IsRelateToChain() and aux.NecroValleyFilter()(tc) and tc:IsAbleToDeck() then
 		local g=Group.FromCards(c,tc)
