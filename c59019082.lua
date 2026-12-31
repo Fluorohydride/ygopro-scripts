@@ -12,14 +12,14 @@ function c59019082.initial_effect(c)
 	e1:SetOperation(c59019082.operation)
 	c:RegisterEffect(e1)
 end
-function c59019082.cfilter(c)
-	return c:IsPreviousLocation(LOCATION_DECK)
+function c59019082.cfilter(c,tp)
+	return c:IsPreviousLocation(LOCATION_DECK) and c:IsPreviousControler(tp)
 end
 function c59019082.condtion(e,tp,eg,ep,ev,re,r,rp)
 	if not re then return false end
 	local rc=re:GetHandler()
 	return rp==tp and bit.band(r,REASON_EFFECT)~=0 and not rc:IsCode(59019082) and rc:IsSetCard(0x38) and rc:IsType(TYPE_MONSTER)
-		and re:GetActivateLocation()==LOCATION_MZONE and eg:IsExists(c59019082.cfilter,1,nil)
+		and re:GetActivateLocation()==LOCATION_MZONE and eg:IsExists(c59019082.cfilter,1,nil,tp)
 end
 function c59019082.target(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return true end
