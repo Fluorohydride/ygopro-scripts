@@ -13,7 +13,7 @@ function c14957440.initial_effect(c)
 	--sp token
 	local e2=Effect.CreateEffect(c)
 	e2:SetDescription(aux.Stringid(14957440,0))
-	e2:SetCategory(CATEGORY_COUNTER+CATEGORY_TOKEN)
+	e2:SetCategory(CATEGORY_COUNTER+CATEGORY_SPECIAL_SUMMON+CATEGORY_TOKEN)
 	e2:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_TRIGGER_F)
 	e2:SetCode(EVENT_TO_GRAVE)
 	e2:SetRange(LOCATION_MZONE)
@@ -39,13 +39,13 @@ function c14957440.tkcon(e,tp,eg,ep,ev,re,r,rp)
 	return eg:IsExists(c14957440.cfilter,1,nil,1-tp)
 end
 function c14957440.tktg(e,tp,eg,ep,ev,re,r,rp,chk)
-	if chk==0 then return e:GetHandler():IsCanAddCounter(0x59,1) end
+	if chk==0 then return true end
 	Duel.SetOperationInfo(0,CATEGORY_COUNTER,nil,1,0,0)
 end
 function c14957440.tkop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
 	local ft=Duel.GetLocationCount(tp,LOCATION_MZONE)
-	if c:AddCounter(0x59,1) and ft>0
+	if c:IsRelateToEffect(e) and c:AddCounter(0x59,1) and ft>0
 		and Duel.IsPlayerCanSpecialSummonMonster(tp,14957441,0,TYPES_TOKEN_MONSTER,0,0,1,RACE_BEAST,ATTRIBUTE_EARTH) then
 		Duel.BreakEffect()
 		local n=c:GetCounter(0x59)
