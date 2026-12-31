@@ -91,6 +91,7 @@ function s.target(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 	if op==1 then
 		if e:IsCostChecked() then
 			e:SetCategory(CATEGORY_SPECIAL_SUMMON)
+			e:SetProperty(EFFECT_FLAG_FUSION_SUMMON+EFFECT_FLAG_CARD_TARGET)
 			Duel.DiscardHand(tp,s.costfilter,1,1,REASON_COST)
 		end
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
@@ -99,12 +100,14 @@ function s.target(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 	elseif op==2 then
 		if e:IsCostChecked() then
 			e:SetCategory(CATEGORY_SPECIAL_SUMMON+CATEGORY_FUSION_SUMMON)
+			e:SetProperty(EFFECT_FLAG_FUSION_SUMMON)
 			Duel.DiscardHand(tp,s.fcostfilter,1,1,REASON_COST,nil,e,tp)
 		end
 		Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_EXTRA)
 	elseif op==3 then
 		if e:IsCostChecked() then
 			e:SetCategory(CATEGORY_SPECIAL_SUMMON)
+			e:SetProperty(EFFECT_FLAG_FUSION_SUMMON)
 			Duel.DiscardHand(tp,s.rcostfilter,1,1,REASON_COST,nil,e,tp)
 		end
 		Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_HAND)
