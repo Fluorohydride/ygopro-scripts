@@ -16,7 +16,7 @@ function c98792570.cost(e,tp,eg,ep,ev,re,r,rp,chk)
 	return true
 end
 function c98792570.cfilter(c,e,tp)
-	return c:GetTextAttack()>0 and Duel.IsExistingTarget(Card.IsFaceup,tp,LOCATION_MZONE,0,1,c)
+	return c:IsAbleToGraveAsCost() and c:GetTextAttack()>0 and Duel.IsExistingTarget(Card.IsFaceup,tp,LOCATION_MZONE,0,1,c)
 end
 function c98792570.target(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 	if chkc then return chkc:IsLocation(LOCATION_MZONE) and chkc:IsControler(tp) and chkc:IsFaceup() end
