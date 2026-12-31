@@ -108,7 +108,9 @@ function c49306994.disop(e,tp,eg,ep,ev,re,r,rp)
 	end
 end
 function c49306994.descon(e,tp,eg,ep,ev,re,r,rp)
-	return e:GetHandler():GetEquipTarget()==eg:GetFirst()
+	local ec=e:GetHandler():GetEquipTarget()
+	--"相手モンスター": the opponent of this card's controller, whoever controls the equipped monster
+	return ec and ec==eg:GetFirst() and ec:GetBattleTarget():IsPreviousControler(1-tp)
 end
 function c49306994.filter(c)
 	return c:IsType(TYPE_SPELL+TYPE_TRAP)
@@ -123,7 +125,8 @@ function c49306994.desop(e,tp,eg,ep,ev,re,r,rp)
 	Duel.Destroy(sg,REASON_EFFECT)
 end
 function c49306994.checkop(e,tp,eg,ep,ev,re,r,rp)
-	if e:GetHandler():IsDisabled() then
+	local c=e:GetHandler()
+	if c:IsDisabled() or not c:IsStatus(STATUS_EFFECT_ENABLED) then
 		e:SetLabel(1)
 	else e:SetLabel(0) end
 end
