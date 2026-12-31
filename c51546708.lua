@@ -95,7 +95,7 @@ function s.spop2(e,tp,eg,ep,ev,re,r,rp)
 	local tc=Duel.SelectMatchingCard(tp,s.rlfilter,tp,LOCATION_MZONE,0,1,1,e:GetHandler(),e,tp,e:GetHandler()):GetFirst()
 	if tc then
 		local lv=c:GetLevel()-tc:GetLevel()
-		if Duel.Release(Group.FromCards(c,tc),REASON_EFFECT)>0 then
+		if Duel.Release(Group.FromCards(c,tc),REASON_EFFECT)==2 then
 			Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
 			local g=Duel.SelectMatchingCard(tp,s.spfilter2,tp,LOCATION_EXTRA,0,1,1,nil,e,tp,lv,nil)
 			local sc=g:GetFirst()
