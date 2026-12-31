@@ -97,11 +97,39 @@ function s.tdop(e,tp,eg,ep,ev,re,r,rp)
 	local ct=e:GetLabel()
 	local tg=Duel.GetMatchingGroup(Card.IsAbleToDeck,tp,0,LOCATION_ONFIELD,nil)
 	if tg:GetCount()<ct then return end
-	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TODECK)
-	local g=tg:Select(tp,ct,ct,nil)
-	if g:GetCount()>0 then
-		Duel.HintSelection(g)
-		aux.PlaceCardsOnDeckBottom(tp,g)
+	local pool=tg:Clone()
+	local picked=Group.CreateGroup()
+	local order={}
+	while #order<ct do
+		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TODECK)
+		local tc=pool:SelectUnselect(picked,tp,false,false,ct,ct)
+		if not tc then return end
+		if picked:IsContains(tc) then
+			picked:RemoveCard(tc)
+			pool:AddCard(tc)
+			for i=#order,1,-1 do
+				if order[i]==tc then
+					table.remove(order,i)
+					break
+				end
+			end
+		else
+			pool:RemoveCard(tc)
+			picked:AddCard(tc)
+			table.insert(order,tc)
+		end
+	end
+	local g=Group.CreateGroup()
+	for i=1,#order do
+		g:AddCard(order[i])
+	end
+	Duel.HintSelection(g)
+	Duel.SendtoDeck(g,nil,SEQ_DECKBOTTOM,REASON_EFFECT)
+	for i=1,#order do
+		local tc=order[i]
+		if tc:IsLocation(LOCATION_DECK) then
+			Duel.MoveSequence(tc,SEQ_DECKBOTTOM)
+		end
 	end
 end
 function s.tdcon2(e,tp,eg,ep,ev,re,r,rp)
