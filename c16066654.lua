@@ -56,10 +56,13 @@ end
 function s.gcheck(g)
 	return g:GetSum(Card.GetBaseAttack)>0
 end
+function s.atkfilter(c)
+	return c:GetBaseAttack()>0
+end
 function s.thtg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 	local tg=Duel.GetMatchingGroup(s.thfilter,tp,LOCATION_MZONE,0,nil,e)
 	if chkc then return chkc:IsLocation(LOCATION_MZONE) and chkc:IsControler(tp) and s.thfilter(chkc,e) end
-	if chk==0 then return tg:CheckSubGroup(s.gcheck,1,99) end
+	if chk==0 then return tg:IsExists(s.atkfilter,1,nil) end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_RTOHAND)
 	local g=tg:SelectSubGroup(tp,s.gcheck,false,1,99)
 	Duel.SetOperationInfo(0,CATEGORY_TOHAND,g,#g,0,0)
