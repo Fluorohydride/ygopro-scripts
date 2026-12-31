@@ -43,7 +43,7 @@ function s.cost(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return b1 or b2 end
 	local op=aux.SelectFromOptions(tp,
 			{b1,aux.Stringid(id,2),1},
-			{b2,aux.Stringid(id,3),2})
+			{b2,aux.Stringid(id,1),2})
 	if op==2 then
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_RTOHAND)
 		local rg=Duel.SelectMatchingCard(tp,s.cfilter,tp,LOCATION_MZONE,0,1,1,e:GetHandler(),e:GetHandler(),tp)
@@ -64,7 +64,7 @@ function s.target(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 	else
 		op=aux.SelectFromOptions(tp,
 			{b1,aux.Stringid(id,2),1},
-			{b2,aux.Stringid(id,3),2})
+			{b2,aux.Stringid(id,1),2})
 	end
 	e:SetLabel(op)
 	if op==1 then
