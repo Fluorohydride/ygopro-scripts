@@ -11,7 +11,7 @@ function c31000575.initial_effect(c)
 end
 function c31000575.target(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return Duel.GetFieldGroupCount(tp,0,LOCATION_DECK)~=0
-		and Duel.GetLocationCount(tp,LOCATION_MZONE)>0
+		and Duel.GetLocationCount(tp,LOCATION_MZONE)>0 and Duel.IsPlayerCanSpecialSummon(tp)
 		and not Duel.IsPlayerAffectedByEffect(tp,63060238)
 		and not Duel.IsPlayerAffectedByEffect(tp,97148796) end
 end
