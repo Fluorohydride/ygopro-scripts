@@ -26,34 +26,9 @@ function c63519819.initial_effect(c)
 	e3:SetCode(EFFECT_CANNOT_CHANGE_POSITION)
 	e3:SetProperty(EFFECT_FLAG_SET_AVAILABLE)
 	c:RegisterEffect(e3)
-	--atk/def
-	local e4=Effect.CreateEffect(c)
-	e4:SetType(EFFECT_TYPE_SINGLE)
-	e4:SetProperty(EFFECT_FLAG_SINGLE_RANGE)
-	e4:SetRange(LOCATION_MZONE)
-	e4:SetCode(EFFECT_SET_ATTACK)
-	e4:SetCondition(c63519819.adcon)
-	e4:SetValue(c63519819.atkval)
-	c:RegisterEffect(e4)
-	local e5=Effect.CreateEffect(c)
-	e5:SetType(EFFECT_TYPE_SINGLE)
-	e5:SetProperty(EFFECT_FLAG_SINGLE_RANGE)
-	e5:SetRange(LOCATION_MZONE)
-	e5:SetCode(EFFECT_SET_DEFENSE)
-	e5:SetCondition(c63519819.adcon)
-	e5:SetValue(c63519819.defval)
-	c:RegisterEffect(e5)
 end
 function c63519819.eqcon(e,tp,eg,ep,ev,re,r,rp)
-	local c=e:GetHandler()
-	return c63519819.can_equip_monster(c)
-end
-function c63519819.eqfilter(c)
-	return c:GetFlagEffect(63519819)~=0
-end
-function c63519819.can_equip_monster(c)
-	local g=c:GetEquipGroup():Filter(c63519819.eqfilter,nil)
-	return g:GetCount()==0
+	return not aux.IsSelfEquip(e:GetHandler(),63519819)
 end
 function c63519819.eqtg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 	if chkc then return chkc:IsLocation(LOCATION_MZONE) and chkc:IsControler(1-tp) and chkc:IsAbleToChangeControler() end
@@ -66,7 +41,7 @@ function c63519819.eqlimit(e,c)
 	return e:GetOwner()==c
 end
 function c63519819.equip_monster(c,tp,tc)
-	if c:IsLocation(LOCATION_MZONE) and c:IsFaceup() and not c63519819.can_equip_monster(c) then
+	if c:IsLocation(LOCATION_MZONE) and c:IsFaceup() and aux.IsSelfEquip(c,63519819) then
 		Duel.SendtoGrave(tc,REASON_RULE)
 		return
 	end
@@ -80,6 +55,18 @@ function c63519819.equip_monster(c,tp,tc)
 	e1:SetReset(RESET_EVENT+RESETS_STANDARD)
 	e1:SetValue(c63519819.eqlimit)
 	tc:RegisterEffect(e1)
+	--atk/def
+	local atk=Effect.CreateEffect(c)
+	atk:SetType(EFFECT_TYPE_EQUIP)
+	atk:SetProperty(EFFECT_FLAG_OWNER_RELATE+EFFECT_FLAG_SET_AVAILABLE)
+	atk:SetCode(EFFECT_SET_ATTACK)
+	atk:SetReset(RESET_EVENT+RESETS_STANDARD)
+	atk:SetValue(c63519819.atkval)
+	tc:RegisterEffect(atk)
+	local def=atk:Clone()
+	def:SetCode(EFFECT_SET_DEFENSE)
+	def:SetValue(c63519819.defval)
+	tc:RegisterEffect(def)
 	--substitute
 	local e2=Effect.CreateEffect(c)
 	e2:SetType(EFFECT_TYPE_EQUIP)
@@ -102,28 +89,13 @@ end
 function c63519819.antarget(e,c)
 	return c~=e:GetHandler()
 end
-function c63519819.adcon(e,tp,eg,ep,ev,re,r,rp)
-	local c=e:GetHandler()
-	local g=c:GetEquipGroup():Filter(c63519819.eqfilter,nil)
-	return g:GetCount()>0
-end
 function c63519819.atkval(e,c)
-	local c=e:GetHandler()
-	local g=c:GetEquipGroup():Filter(c63519819.eqfilter,nil)
-	local atk=g:GetFirst():GetTextAttack()
-	if g:GetFirst():IsFacedown() or bit.band(g:GetFirst():GetOriginalType(),TYPE_MONSTER)==0 or atk<0 then
-		return 0
-	else
-		return atk
-	end
+	local tc=e:GetHandler()
+	if tc:IsFacedown() or bit.band(tc:GetOriginalType(),TYPE_MONSTER)==0 then return 0 end
+	return math.max(0,tc:GetTextAttack())
 end
 function c63519819.defval(e,c)
-	local c=e:GetHandler()
-	local g=c:GetEquipGroup():Filter(c63519819.eqfilter,nil)
-	local def=g:GetFirst():GetTextDefense()
-	if g:GetFirst():IsFacedown() or bit.band(g:GetFirst():GetOriginalType(),TYPE_MONSTER)==0 or def<0 then
-		return 0
-	else
-		return def
-	end
+	local tc=e:GetHandler()
+	if tc:IsFacedown() or bit.band(tc:GetOriginalType(),TYPE_MONSTER)==0 then return 0 end
+	return math.max(0,tc:GetTextDefense())
 end
