@@ -27,10 +27,14 @@ function c7986397.target(e,tp,eg,ep,ev,re,r,rp,chk)
 		local mg=Duel.GetRitualMaterial(tp)
 		local dg=Duel.GetMatchingGroup(c7986397.dfilter,tp,LOCATION_DECK,0,nil)
 		aux.RCheckAdditional=c7986397.rcheck
+		aux.RCheckClassifier=aux.FilterBoolFunction(Card.IsLocation,LOCATION_DECK)
 		aux.RGCheckAdditional=c7986397.rgcheck
+		aux.RGCheckClassifier=aux.RCheckClassifier
 		local res=Duel.IsExistingMatchingCard(aux.RitualUltimateFilter,tp,LOCATION_HAND+LOCATION_GRAVE,0,1,nil,c7986397.filter,e,tp,mg,dg,Card.GetLevel,"Equal")
 		aux.RCheckAdditional=nil
+		aux.RCheckClassifier=nil
 		aux.RGCheckAdditional=nil
+		aux.RGCheckClassifier=nil
 		return res
 	end
 	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_HAND+LOCATION_GRAVE)
@@ -41,7 +45,9 @@ function c7986397.activate(e,tp,eg,ep,ev,re,r,rp)
 	local dg=Duel.GetMatchingGroup(c7986397.dfilter,tp,LOCATION_DECK,0,nil)
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
 	aux.RCheckAdditional=c7986397.rcheck
+	aux.RCheckClassifier=aux.FilterBoolFunction(Card.IsLocation,LOCATION_DECK)
 	aux.RGCheckAdditional=c7986397.rgcheck
+	aux.RGCheckClassifier=aux.RCheckClassifier
 	local tg=Duel.SelectMatchingCard(tp,aux.NecroValleyFilter(aux.RitualUltimateFilter),tp,LOCATION_HAND+LOCATION_GRAVE,0,1,1,nil,c7986397.filter,e,tp,m,dg,Card.GetLevel,"Equal")
 	local tc=tg:GetFirst()
 	if tc then
@@ -53,12 +59,12 @@ function c7986397.activate(e,tp,eg,ep,ev,re,r,rp)
 			mg:RemoveCard(tc)
 		end
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_RELEASE)
-		aux.GCheckAdditional=aux.RitualCheckAdditional(tc,tc:GetLevel(),"Equal")
-		local mat=mg:SelectSubGroup(tp,aux.RitualCheck,true,1,tc:GetLevel(),tp,tc,tc:GetLevel(),"Equal")
-		aux.GCheckAdditional=nil
+		local mat=mg:SelectSubGroup(tp,aux.RitualChecks(tc,tc:GetLevel(),"Equal"),true,1,tc:GetLevel(),tp,tc,tc:GetLevel(),"Equal")
 		if not mat then
 			aux.RCheckAdditional=nil
+			aux.RCheckClassifier=nil
 			aux.RGCheckAdditional=nil
+			aux.RGCheckClassifier=nil
 			goto cancel
 		end
 		tc:SetMaterial(mat)
@@ -85,7 +91,9 @@ function c7986397.activate(e,tp,eg,ep,ev,re,r,rp)
 		Duel.RegisterEffect(e1,tp)
 	end
 	aux.RCheckAdditional=nil
+	aux.RCheckClassifier=nil
 	aux.RGCheckAdditional=nil
+	aux.RGCheckClassifier=nil
 end
 function c7986397.descon(e,tp,eg,ep,ev,re,r,rp)
 	local tc=e:GetLabelObject()

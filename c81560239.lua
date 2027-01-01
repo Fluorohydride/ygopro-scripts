@@ -28,10 +28,14 @@ function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
 	local mg2=Duel.GetMatchingGroup(s.mfilter,tp,LOCATION_DECK,0,nil)
 	local s1=Duel.IsExistingMatchingCard(aux.RitualUltimateFilter,tp,LOCATION_DECK,0,1,nil,s.filter,e,tp,mg1,nil,Card.GetLevel,"Equal")
 	aux.RCheckAdditional=s.rcheck
+	aux.RCheckClassifier=aux.TRUE
 	aux.RGCheckAdditional=s.rgcheck
+	aux.RGCheckClassifier=aux.RCheckClassifier
 	local s2=Duel.IsExistingMatchingCard(aux.RitualUltimateFilter,tp,LOCATION_HAND,0,1,nil,s.filter,e,tp,mg1,mg2,Card.GetLevel,"Equal")
 	aux.RCheckAdditional=nil
+	aux.RCheckClassifier=nil
 	aux.RGCheckAdditional=nil
+	aux.RGCheckClassifier=nil
 	local b1=s1 and (Duel.GetFlagEffect(tp,id)==0 or not e:IsCostChecked())
 	local b2=s2 and (Duel.GetFlagEffect(tp,id+o)==0 or not e:IsCostChecked())
 	if chk==0 then return b1 or b2 end
@@ -73,9 +77,7 @@ function s.spop1(e,tp,eg,ep,ev,re,r,rp)
 			mg:RemoveCard(tc)
 		end
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_RELEASE)
-		aux.GCheckAdditional=aux.RitualCheckAdditional(tc,tc:GetLevel(),"Equal")
-		local mat=mg:SelectSubGroup(tp,aux.RitualCheck,true,1,tc:GetLevel(),tp,tc,tc:GetLevel(),"Equal")
-		aux.GCheckAdditional=nil
+		local mat=mg:SelectSubGroup(tp,aux.RitualChecks(tc,tc:GetLevel(),"Equal"),true,1,tc:GetLevel(),tp,tc,tc:GetLevel(),"Equal")
 		if not mat then goto cancel1 end
 		tc:SetMaterial(mat)
 		Duel.ReleaseRitualMaterial(mat)
@@ -87,7 +89,9 @@ end
 function s.spop2(e,tp,eg,ep,ev,re,r,rp)
 	::cancel2::
 	aux.RCheckAdditional=s.rcheck
+	aux.RCheckClassifier=aux.TRUE
 	aux.RGCheckAdditional=s.rgcheck
+	aux.RGCheckClassifier=aux.RCheckClassifier
 	local mg1=Duel.GetRitualMaterial(tp):Filter(Card.IsRace,nil,RACE_REPTILE)
 	local mg2=Duel.GetMatchingGroup(s.mfilter,tp,LOCATION_DECK,0,nil)
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
@@ -102,12 +106,12 @@ function s.spop2(e,tp,eg,ep,ev,re,r,rp)
 			mg:RemoveCard(tc)
 		end
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_RELEASE)
-		aux.GCheckAdditional=aux.RitualCheckAdditional(tc,tc:GetLevel(),"Equal")
-		local mat=mg:SelectSubGroup(tp,aux.RitualCheck,true,1,tc:GetLevel(),tp,tc,tc:GetLevel(),"Equal")
-		aux.GCheckAdditional=nil
+		local mat=mg:SelectSubGroup(tp,aux.RitualChecks(tc,tc:GetLevel(),"Equal"),true,1,tc:GetLevel(),tp,tc,tc:GetLevel(),"Equal")
 		if not mat then
 			aux.RCheckAdditional=nil
+			aux.RCheckClassifier=nil
 			aux.RGCheckAdditional=nil
+			aux.RGCheckClassifier=nil
 			goto cancel2
 		end
 		tc:SetMaterial(mat)
@@ -117,5 +121,7 @@ function s.spop2(e,tp,eg,ep,ev,re,r,rp)
 		tc:CompleteProcedure()
 	end
 	aux.RCheckAdditional=nil
+	aux.RCheckClassifier=nil
 	aux.RGCheckAdditional=nil
+	aux.RGCheckClassifier=nil
 end

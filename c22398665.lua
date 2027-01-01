@@ -68,9 +68,8 @@ function c22398665.operation(e,tp,eg,ep,ev,re,r,rp)
 			mg:RemoveCard(tc)
 		end
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_RELEASE)
-		aux.GCheckAdditional=c22398665.RitualCheckAdditional(tc,tc:GetAttack(),"Greater")
-		local mat=mg:SelectSubGroup(tp,c22398665.RitualCheck,true,1,#mg,tp,tc,tc:GetAttack(),"Greater")
-		aux.GCheckAdditional=nil
+		local key=aux.RitualClassifier(tc,aux.GetCappedAttack)
+		local mat=mg:SelectSubGroup(tp,{check=c22398665.RitualCheckAdditional(tc,tc:GetAttack(),"Greater"),check_classifier=key,goal=c22398665.RitualCheck,goal_classifier=key},true,1,#mg,tp,tc,tc:GetAttack(),"Greater")
 		if not mat then goto cancel end
 		tc:SetMaterial(mat)
 		Duel.ReleaseRitualMaterial(mat)
@@ -120,8 +119,7 @@ function c22398665.RitualUltimateFilter(c,filter,e,tp,m1,m2,attack_function,grea
 		mg:RemoveCard(c)
 	end
 	local atk=attack_function(c)
-	aux.GCheckAdditional=c22398665.RitualCheckAdditional(c,atk,greater_or_equal)
-	local res=mg:CheckSubGroup(c22398665.RitualCheck,1,#mg,tp,c,atk,greater_or_equal)
-	aux.GCheckAdditional=nil
+	local key=aux.RitualClassifier(c,aux.GetCappedAttack)
+	local res=mg:CheckSubGroup({check=c22398665.RitualCheckAdditional(c,atk,greater_or_equal),check_classifier=key,goal=c22398665.RitualCheck,goal_classifier=key},1,#mg,tp,c,atk,greater_or_equal)
 	return res
 end

@@ -31,6 +31,7 @@ function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
 	local chkf=tp
 	local mg=Duel.GetMatchingGroup(s.filter1,tp,LOCATION_GRAVE,0,nil,tp)
 	aux.FCheckAdditional=s.fcheck
+	aux.FCheckClassifier=aux.FilterBoolFunction(Card.IsFusionSetCard,0x102)
 	local b1=Duel.IsExistingMatchingCard(s.fspfilter,tp,LOCATION_EXTRA,0,1,nil,e,tp,mg,nil,chkf)
 		and (not e:IsCostChecked() or Duel.GetFlagEffect(tp,id)==0)
 	if not b1 then
@@ -44,11 +45,14 @@ function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
 		end
 	end
 	aux.FCheckAdditional=nil
+	aux.FCheckClassifier=nil
 	aux.RCheckAdditional=s.rcheck
+	aux.RCheckClassifier=aux.FilterBoolFunction(Card.IsSetCard,0x102)
 	local rg=Duel.GetMatchingGroup(s.filter2,tp,LOCATION_GRAVE,0,nil,tp)
 	local b2=Duel.IsExistingMatchingCard(aux.RitualUltimateFilter,tp,LOCATION_HAND,0,1,nil,aux.TRUE,e,tp,Group.CreateGroup(),rg,Card.GetLevel,"Greater")
 		and (not e:IsCostChecked() or Duel.GetFlagEffect(tp,id+o)==0)
 	aux.RCheckAdditional=nil
+	aux.RCheckClassifier=nil
 	if chk==0 then return b1 or b2 end
 	local op=0
 	if b1 or b2 then
@@ -79,6 +83,7 @@ function s.activate(e,tp,eg,ep,ev,re,r,rp)
 		local chkf=tp
 		local mg1=Duel.GetMatchingGroup(aux.NecroValleyFilter(s.filter1),tp,LOCATION_GRAVE,0,nil,tp)
 		aux.FCheckAdditional=s.fcheck
+		aux.FCheckClassifier=aux.FilterBoolFunction(Card.IsFusionSetCard,0x102)
 		local sg1=Duel.GetMatchingGroup(s.fspfilter,tp,LOCATION_EXTRA,0,nil,e,tp,mg1,nil,chkf)
 		local mg2=nil
 		local sg2=nil
@@ -109,10 +114,12 @@ function s.activate(e,tp,eg,ep,ev,re,r,rp)
 			tc:CompleteProcedure()
 		end
 		aux.FCheckAdditional=nil
+		aux.FCheckClassifier=nil
 	elseif e:GetLabel()==2 then
 		::rcancel::
 		local mg=Duel.GetMatchingGroup(aux.NecroValleyFilter(s.filter2),tp,LOCATION_GRAVE,0,nil,tp)
 		aux.RCheckAdditional=s.rcheck
+		aux.RCheckClassifier=aux.FilterBoolFunction(Card.IsSetCard,0x102)
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
 		local tg=Duel.SelectMatchingCard(tp,aux.RitualUltimateFilter,tp,LOCATION_HAND,0,1,1,nil,aux.TRUE,e,tp,Group.CreateGroup(),mg,Card.GetLevel,"Greater")
 		local tc=tg:GetFirst()
@@ -121,12 +128,11 @@ function s.activate(e,tp,eg,ep,ev,re,r,rp)
 				mg=mg:Filter(tc.mat_filter,tc,tp)
 			end
 			local lv=tc:GetLevel()
-			aux.GCheckAdditional=aux.RitualCheckAdditional(tc,tc:GetLevel(),"Greater")
 			Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_REMOVE)
-			local mat=mg:SelectSubGroup(tp,aux.RitualCheck,true,1,tc:GetLevel(),tp,tc,tc:GetLevel(),"Greater")
-			aux.GCheckAdditional=nil
+			local mat=mg:SelectSubGroup(tp,aux.RitualChecks(tc,tc:GetLevel(),"Greater"),true,1,tc:GetLevel(),tp,tc,tc:GetLevel(),"Greater")
 			if not mat then
 				aux.RCheckAdditional=nil
+				aux.RCheckClassifier=nil
 				goto rcancel
 			end
 			tc:SetMaterial(mat)
@@ -136,5 +142,6 @@ function s.activate(e,tp,eg,ep,ev,re,r,rp)
 			tc:CompleteProcedure()
 		end
 		aux.RCheckAdditional=nil
+		aux.RCheckClassifier=nil
 	end
 end
