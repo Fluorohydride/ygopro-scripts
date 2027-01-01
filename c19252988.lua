@@ -11,8 +11,7 @@ function c19252988.initial_effect(c)
 	c:RegisterEffect(e1)
 end
 function c19252988.condition(e,tp,eg,ep,ev,re,r,rp)
-	local ph=Duel.GetCurrentPhase()
-	return ph>=PHASE_BATTLE_START and ph<=PHASE_BATTLE and tp~=ep and re:IsActiveType(TYPE_TRAP)
+	return Duel.IsBattlePhase() and tp~=ep and re:IsActiveType(TYPE_TRAP)
 		and re:IsHasType(EFFECT_TYPE_ACTIVATE) and Duel.IsChainNegatable(ev)
 end
 function c19252988.target(e,tp,eg,ep,ev,re,r,rp,chk)
