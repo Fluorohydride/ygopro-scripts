@@ -3,7 +3,8 @@ local s,id,o=GetID()
 function s.initial_effect(c)
 	c:EnableReviveLimit()
 	--material
-	aux.AddFusionProcFunRep(c,s.mfilter,2,true)
+	aux.AddFusionProc(c,{insf=true},
+		{match=s.mfilter,min=2,check=aux.DifferentFusionRaces,check_classifier=Card.GetRace})
 	--change name
 	aux.EnableChangeCode(c,4796100,LOCATION_GRAVE+LOCATION_MZONE)
 	--to grave
@@ -34,9 +35,8 @@ function s.initial_effect(c)
 	e2:SetOperation(s.spop)
 	c:RegisterEffect(e2)
 end
-function s.mfilter(c,fc,sub,mg,sg)
-	return c:IsRace(RACE_BEAST+RACE_FIEND+RACE_ILLUSION) and (not sg
-		or not sg:IsExists(Card.IsRace,1,c,c:GetRace()))
+function s.mfilter(c)
+	return c:IsRace(RACE_BEAST+RACE_FIEND+RACE_ILLUSION)
 end
 function s.tgcon(e,tp,eg,ep,ev,re,r,rp)
 	return e:GetHandler():IsSummonType(SUMMON_TYPE_FUSION)

@@ -2,7 +2,8 @@
 local s,id,o=GetID()
 function s.initial_effect(c)
 	c:EnableReviveLimit()
-	aux.AddFusionProcFunRep(c,s.ffilter,2,true)
+	aux.AddFusionProc(c,{insf=true},
+		{match=s.ffilter,min=2,check=aux.dlvcheck,check_classifier=Card.GetLevel,goal=s.matgoal,goal_classifier=s.matkey})
 	--Cannot be effect target
 	local e1=Effect.CreateEffect(c)
 	e1:SetType(EFFECT_TYPE_FIELD)
@@ -26,14 +27,14 @@ function s.initial_effect(c)
 	e2:SetOperation(s.spop)
 	c:RegisterEffect(e2)
 end
-function s.matchfilter(c,attr,race)
-	return c:IsFusionAttribute(attr) and c:IsRace(race)
+function s.ffilter(c)
+	return c:IsLevelAbove(1)
 end
-function s.ffilter(c,fc,sub,mg,sg)
-	return (not sg or sg:FilterCount(aux.TRUE,c)==0
-			or (sg:IsExists(s.matchfilter,#sg-1,c,c:GetFusionAttribute(),c:GetRace())
-				and not sg:IsExists(Card.IsLevel,1,c,c:GetLevel())))
-		and c:IsLevelAbove(1)
+function s.matgoal(g)
+	return aux.SameValueCheck(g,Card.GetFusionAttribute) and aux.SameValueCheck(g,Card.GetRace)
+end
+function s.matkey(c)
+	return c:GetFusionAttribute()..","..c:GetRace()
 end
 function s.efftg(e,c)
 	return c:IsType(TYPE_FUSION)

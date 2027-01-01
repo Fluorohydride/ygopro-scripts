@@ -2,7 +2,8 @@
 function c6182103.initial_effect(c)
 	--fusion summon
 	c:EnableReviveLimit()
-	aux.AddFusionProcFunRep(c,c6182103.ffilter,3,true)
+	aux.AddFusionProc(c,{insf=true},
+		{match=c6182103.ffilter,min=3})
 	--negate
 	local e1=Effect.CreateEffect(c)
 	e1:SetDescription(aux.Stringid(6182103,0))
@@ -30,7 +31,7 @@ function c6182103.initial_effect(c)
 	e2:SetOperation(c6182103.thop)
 	c:RegisterEffect(e2)
 end
-function c6182103.ffilter(c,fc,sub,mg,sg)
+function c6182103.ffilter(c)
 	return c:IsFusionSetCard(0x157) and c:IsLevelAbove(8)
 end
 function c6182103.negcon(e,tp,eg,ep,ev,re,r,rp)
@@ -74,7 +75,7 @@ function c6182103.thop(e,tp,eg,ep,ev,re,r,rp)
 	local g=Duel.GetMatchingGroup(c6182103.thfilter,tp,LOCATION_REMOVED,0,nil)
 	if #g>0 then
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATOHAND)
-		local sg=g:SelectSubGroup(tp,c6182103.gcheck,false,1,3)
+		local sg=g:SelectSubGroup(tp,{goal=c6182103.gcheck,goal_classifier=aux.CardTypeClassifier},false,1,3)
 		if sg then
 			Duel.SendtoHand(sg,nil,REASON_EFFECT)
 		end

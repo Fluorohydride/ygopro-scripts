@@ -2,7 +2,8 @@
 function c40680521.initial_effect(c)
 	--fusion summon
 	c:EnableReviveLimit()
-	aux.AddFusionProcFunRep(c,c40680521.ffilter,3,true)
+	aux.AddFusionProc(c,{insf=true},
+		{match=c40680521.ffilter,min=3})
 	--pendulum summon
 	aux.EnablePendulumAttribute(c,false)
 	--pzone effect
@@ -35,7 +36,7 @@ function c40680521.initial_effect(c)
 	e3:SetOperation(c40680521.penop)
 	c:RegisterEffect(e3)
 end
-function c40680521.ffilter(c,fc,sub,mg,sg)
+function c40680521.ffilter(c)
 	return c:IsFusionSetCard(0x17d)
 end
 function c40680521.pfilter(c)

@@ -2,7 +2,8 @@
 function c11321089.initial_effect(c)
 	aux.AddCodeList(c,24094653)
 	c:EnableReviveLimit()
-	aux.AddFusionProcFunRep(c,c11321089.ffilter,3,false)
+	aux.AddFusionProc(c,{insf=false},
+		{match=aux.TRUE,min=3,check=aux.DifferentFusionCodes,check_classifier=aux.FusionCodeKey,goal=c11321089.matgoal,goal_classifier=c11321089.matkey})
 	--material limit
 	local e0=Effect.CreateEffect(c)
 	e0:SetType(EFFECT_TYPE_SINGLE)
@@ -45,12 +46,11 @@ function c11321089.initial_effect(c)
 	e4:SetValue(aux.tgoval)
 	c:RegisterEffect(e4)
 end
-function c11321089.ffilter(c,fc,sub,mg,sg)
-	if not sg then return true end
-	local chkloc=LOCATION_HAND
-	if c:IsOnField() then chkloc=LOCATION_ONFIELD end
-	return not sg:IsExists(Card.IsFusionCode,1,c,c:GetFusionCode())
-		and (not c:IsLocation(LOCATION_HAND+LOCATION_ONFIELD) or #sg<2 or sg:IsExists(aux.NOT(Card.IsLocation),1,c,chkloc))
+function c11321089.matgoal(g)
+	return g:FilterCount(Card.IsLocation,nil,LOCATION_HAND)<#g and g:FilterCount(Card.IsOnField,nil)<#g
+end
+function c11321089.matkey(c)
+	return c:GetLocation()
 end
 function c11321089.matlimit(e,c,fc,st)
 	if st~=SUMMON_TYPE_FUSION then return true end

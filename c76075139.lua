@@ -2,7 +2,8 @@
 function c76075139.initial_effect(c)
 	--fusion summon
 	c:EnableReviveLimit()
-	aux.AddFusionProcFunRep(c,c76075139.ffilter,2,true)
+	aux.AddFusionProc(c,{insf=true},
+		{match=c76075139.ffilter,min=2})
 	--pendulum summon
 	aux.EnablePendulumAttribute(c,false)
 	--spsummon condition
@@ -40,7 +41,7 @@ function c76075139.initial_effect(c)
 	e4:SetOperation(c76075139.thop)
 	c:RegisterEffect(e4)
 end
-function c76075139.ffilter(c,fc,sub,mg,sg)
+function c76075139.ffilter(c)
 	return c:IsFusionSetCard(0x17d)
 end
 function c76075139.splimit(e,se,sp,st)

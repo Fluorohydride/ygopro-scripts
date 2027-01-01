@@ -3,7 +3,8 @@ local s,id,o=GetID()
 function s.initial_effect(c)
 	--fusion material
 	c:EnableReviveLimit()
-	aux.AddFusionProcFunRep(c,s.ffilter,2,true)
+	aux.AddFusionProc(c,{insf=true},
+		{match=aux.TRUE,min=2,check=aux.DifferentFusionRaces,check_classifier=Card.GetRace,goal=s.matgoal,goal_classifier=s.matkey})
 	--pierce
 	local e1=Effect.CreateEffect(c)
 	e1:SetType(EFFECT_TYPE_FIELD)
@@ -24,10 +25,11 @@ function s.initial_effect(c)
 	e2:SetOperation(s.tdop)
 	c:RegisterEffect(e2)
 end
-function s.ffilter(c,fc,sub,mg,sg)
-	return not sg or sg:FilterCount(aux.TRUE,c)==0
-		or (sg:IsExists(Card.IsFusionAttribute,1,c,c:GetFusionAttribute())
-			and not sg:IsExists(Card.IsRace,1,c,c:GetRace()))
+function s.matgoal(g)
+	return aux.SameValueCheck(g,Card.GetFusionAttribute)
+end
+function s.matkey(c)
+	return c:GetFusionAttribute()
 end
 function s.tdfilter(c)
 	return c:IsFaceupEx() and c:IsType(TYPE_FUSION) and c:IsAbleToDeck()

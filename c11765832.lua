@@ -1,7 +1,8 @@
 --共命の翼ガルーラ
 function c11765832.initial_effect(c)
 	c:EnableReviveLimit()
-	aux.AddFusionProcFunRep(c,c11765832.ffilter,2,true)
+	aux.AddFusionProc(c,{insf=true},
+		{match=aux.TRUE,min=2,check=aux.DifferentFusionCodes,check_classifier=aux.FusionCodeKey,goal=c11765832.matgoal,goal_classifier=c11765832.matkey})
 	--double damage
 	local e1=Effect.CreateEffect(c)
 	e1:SetType(EFFECT_TYPE_SINGLE)
@@ -20,13 +21,11 @@ function c11765832.initial_effect(c)
 	e2:SetOperation(c11765832.operation)
 	c:RegisterEffect(e2)
 end
-function c11765832.matchfilter(c,attr,race)
-	return c:IsFusionAttribute(attr) and c:IsRace(race)
+function c11765832.matgoal(g)
+	return aux.SameValueCheck(g,Card.GetFusionAttribute) and aux.SameValueCheck(g,Card.GetRace)
 end
-function c11765832.ffilter(c,fc,sub,mg,sg)
-	return not sg or sg:FilterCount(aux.TRUE,c)==0
-		or (sg:IsExists(c11765832.matchfilter,#sg-1,c,c:GetFusionAttribute(),c:GetRace())
-			and not sg:IsExists(Card.IsFusionCode,1,c,c:GetFusionCode()))
+function c11765832.matkey(c)
+	return c:GetFusionAttribute()..","..c:GetRace()
 end
 function c11765832.target(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return Duel.IsPlayerCanDraw(tp,1) end

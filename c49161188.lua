@@ -2,7 +2,8 @@
 function c49161188.initial_effect(c)
 	--fusion summon
 	c:EnableReviveLimit()
-	aux.AddFusionProcFunRep(c,c49161188.ffilter,2,true)
+	aux.AddFusionProc(c,{insf=true},
+		{match=c49161188.ffilter,min=2,check=aux.DifferentFusionAttributes,check_classifier=aux.FusionAttributeKey})
 	--disable
 	local e1=Effect.CreateEffect(c)
 	e1:SetDescription(aux.Stringid(49161188,0))
@@ -43,8 +44,8 @@ function c49161188.initial_effect(c)
 	e4:SetOperation(c49161188.atkop)
 	c:RegisterEffect(e4)
 end
-function c49161188.ffilter(c,fc,sub,mg,sg)
-	return c:IsRace(RACE_WARRIOR) and (not sg or not sg:IsExists(Card.IsFusionAttribute,1,c,c:GetFusionAttribute()))
+function c49161188.ffilter(c)
+	return c:IsRace(RACE_WARRIOR)
 end
 function c49161188.discon(e,tp,eg,ep,ev,re,r,rp)
 	if e:GetHandler():IsStatus(STATUS_BATTLE_DESTROYED) then return false end

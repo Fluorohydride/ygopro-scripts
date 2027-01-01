@@ -3,7 +3,8 @@ local s,id,o=GetID()
 function s.initial_effect(c)
 	--fusion material
 	c:EnableReviveLimit()
-	aux.AddFusionProcFunRep(c,s.ffilter,2,true)
+	aux.AddFusionProc(c,{insf=true},
+		{match=aux.TRUE,min=2,check=aux.DifferentFusionAttributes,check_classifier=aux.FusionAttributeKey,goal=s.matgoal,goal_classifier=s.matkey})
 	--atk up
 	local e1=Effect.CreateEffect(c)
 	e1:SetDescription(aux.Stringid(id,0))
@@ -48,10 +49,11 @@ function s.checkop(e,tp,eg,ep,ev,re,r,rp)
 		Duel.RegisterFlagEffect(1-tp,id,RESET_PHASE+PHASE_END,0,1)
 	end
 end
-function s.ffilter(c,fc,sub,mg,sg)
-	return not sg or sg:FilterCount(aux.TRUE,c)==0
-		or (sg:IsExists(Card.IsRace,1,c,c:GetRace())
-			and not sg:IsExists(Card.IsFusionAttribute,1,c,c:GetFusionAttribute()))
+function s.matgoal(g)
+	return aux.SameValueCheck(g,Card.GetRace)
+end
+function s.matkey(c)
+	return c:GetRace()
 end
 function s.atkcon(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()

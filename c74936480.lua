@@ -1,7 +1,8 @@
 --ダイノルフィア・ステルスベギア
 function c74936480.initial_effect(c)
 	c:EnableReviveLimit()
-	aux.AddFusionProcFunRep(c,c74936480.ffilter,2,true)
+	aux.AddFusionProc(c,{insf=true},
+		{match=c74936480.ffilter,min=2,check=aux.DifferentFusionCodes,check_classifier=aux.FusionCodeKey})
 	--cost change
 	local e1=Effect.CreateEffect(c)
 	e1:SetType(EFFECT_TYPE_FIELD)
@@ -34,8 +35,8 @@ function c74936480.initial_effect(c)
 	e3:SetOperation(c74936480.spop)
 	c:RegisterEffect(e3)
 end
-function c74936480.ffilter(c,fc,sub,mg,sg)
-	return c:IsFusionSetCard(0x173) and (not sg or not sg:IsExists(Card.IsFusionCode,1,c,c:GetFusionCode()))
+function c74936480.ffilter(c)
+	return c:IsFusionSetCard(0x173)
 end
 function c74936480.costchange(e,re,rp,val)
 	if Duel.GetLP(e:GetHandlerPlayer())<=2000 and re

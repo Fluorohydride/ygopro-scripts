@@ -2,7 +2,8 @@
 function c90050480.initial_effect(c)
 	--fusion material
 	c:EnableReviveLimit()
-	aux.AddFusionProcCodeFun(c,89943723,c90050480.ffilter,3,true,true)
+	aux.AddFusionProc(c,{sub=true,insf=true,check=c90050480.matcheck,check_classifier=c90050480.matkey},
+		89943723,{match=c90050480.ffilter,min=3})
 	aux.AddContactFusionProcedure(c,Card.IsAbleToDeckOrExtraAsCost,LOCATION_ONFIELD,0,aux.ContactFusionSendToDeck(c))
 	--special summon condition
 	local e1=Effect.CreateEffect(c)
@@ -25,8 +26,15 @@ function c90050480.initial_effect(c)
 	c:RegisterEffect(e5)
 end
 c90050480.material_setcode=0x8
-function c90050480.ffilter(c,fc,sub,mg,sg)
-	return c:IsType(TYPE_MONSTER) and c:IsFusionSetCard(0x1f) and (not sg or not sg:Filter(Card.IsFusionSetCard,nil,0x1f):IsExists(Card.IsFusionAttribute,1,c,c:GetFusionAttribute()))
+function c90050480.ffilter(c)
+	return c:IsType(TYPE_MONSTER) and c:IsFusionSetCard(0x1f)
+end
+function c90050480.matcheck(g,c)
+	return not c:IsFusionSetCard(0x1f) or aux.DifferentFusionAttributes(g:Filter(Card.IsFusionSetCard,nil,0x1f),c)
+end
+function c90050480.matkey(c)
+	if c:IsFusionSetCard(0x1f) then return c:GetFusionAttribute() end
+	return false
 end
 function c90050480.splimit(e,se,sp,st)
 	return not e:GetHandler():IsLocation(LOCATION_EXTRA)
