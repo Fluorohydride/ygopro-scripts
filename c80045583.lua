@@ -32,7 +32,7 @@ function c80045583.damop(e,tp,eg,ep,ev,re,r,rp)
 	Duel.RegisterEffect(e1,tp)
 end
 function c80045583.accon(e)
-	return bit.band(Duel.GetCurrentPhase(),0x38)~=0
+	return Duel.IsBattlePhase()
 end
 function c80045583.aclimit(e,re,tp)
 	return re:GetHandler():IsType(TYPE_TRAP) and re:IsHasType(EFFECT_TYPE_ACTIVATE)
