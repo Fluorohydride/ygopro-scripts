@@ -1096,7 +1096,10 @@ local function fusion_pool(proc,g,fc,sub,notfusion)
 				else
 					local f=part.resolved or part.filter
 					local plain=f(c,fc,false)
-					local repl=sub and f(c,fc,true)
+					-- A normal match never spends the substitute. An unmarked legacy
+					-- predicate may inspect groups only in its substitute branch.
+					local probe=proc.mode and part.build
+					local repl=sub and (plain and not probe or f(c,fc,true))
 					if part.build and proc.mode=="mix" then
 						if proc.invalid() then return end
 						-- A nil-group prefilter can differ from slot eligibility.
@@ -1174,9 +1177,9 @@ local function fusion_search(proc,mg,matrix,tp,fc,gc,sub,flags)
 	local spare
 	local function finish()
 		for j,part in ipairs(parts) do
-			if part.goal and not part.goal(groups[j]) then return false end
+			if part.goal and not part.goal(groups[j],fc) then return false end
 		end
-		if options.goal and not options.goal(all) then return false end
+		if options.goal and not options.goal(all,fc) then return false end
 		if ordered and #must>0 and #(must-all)>0 then return false end
 		if tune and all:IsExists(Auxiliary.TuneMagicianCheckX,1,nil,all,EFFECT_TUNE_MAGICIAN_F) then return false end
 		if zone and Duel.GetLocationCountFromEx(tp,tp,all,fc)<=0 then return false end
@@ -1194,8 +1197,8 @@ local function fusion_search(proc,mg,matrix,tp,fc,gc,sub,flags)
 		local group=groups[j]
 		if group then group:AddCard(c) end
 		all:AddCard(c)
-		local ok=(not part.check or part.check(group,c))
-			and (not options.check or options.check(all,c))
+		local ok=(not part.check or part.check(group,c,fc))
+			and (not options.check or options.check(all,c,fc))
 			and (not legacy or locked:IsContains(c) or legacy(all,c,mg))
 			and (not ordered or #all<#required or ordered(tp,all,fc))
 			and search(replacement and kind==1,first)
@@ -1408,9 +1411,9 @@ local function fusion_run(proc,e,g,gc,flags,tp)
 				sub=false
 			end
 			sg:AddCard(c)
-			if part.check and not part.check(sg,c) or proc.options.check and not proc.options.check(sg,c) then return false end
+			if part.check and not part.check(sg,c,fc) or proc.options.check and not proc.options.check(sg,c,fc) then return false end
 		end
-		return (not part.goal or part.goal(sg)) and (not proc.options.goal or proc.options.goal(sg))
+		return (not part.goal or part.goal(sg,fc)) and (not proc.options.goal or proc.options.goal(sg,fc))
 			and (flags&0xff==PLAYER_NONE or Duel.GetLocationCountFromEx(tp,tp,sg,fc)>0)
 			and Auxiliary.FCheckMixRepGoalCheck(tp,sg,fc,flags)
 	end
@@ -1552,7 +1555,7 @@ end
 
 ---Register a Fusion Monster. Each part is a code, a function(c,fc,sub), or
 ---{match=code|codes|filter,min=1,max=min}. Both options and parts accept
----check(g,c) after adding c to g and goal(g) for the final assignment, with
+---check(g,c,fc) after adding c to g and goal(g,fc) for the final assignment, with
 ---optional check_classifier(c,g) and goal_classifier(c,g) respectively.
 ---A part only sees materials assigned to it. Each card fills one part.
 ---A part may define build(mg,fc,sub,chkfnf,gc,tp,e) returning a matcher
