@@ -6,6 +6,78 @@ Auxiliary.FGoalCheckAdditional=nil
 Auxiliary.RCheckAdditional=nil
 Auxiliary.RGCheckAdditional=nil
 
+-- Checkers and classifiers always travel in pairs. A missing classifier
+-- means that the corresponding check may distinguish individual cards.
+Auxiliary.FCheckClassifier=nil
+Auxiliary.FGoalCheckClassifier=nil
+Auxiliary.RCheckClassifier=nil
+Auxiliary.RGCheckClassifier=nil
+
+local function with_checks(names,options,callback,...)
+	local old={}
+	for name,option in pairs(names) do
+		old[name]=Auxiliary[name]
+		Auxiliary[name]=options[option]
+	end
+	local result=table.pack(pcall(callback,...))
+	for name in pairs(names) do Auxiliary[name]=old[name] end
+	if not result[1] then error(result[2],0) end
+	return table.unpack(result,2,result.n)
+end
+local fusion_checks={
+	FCheckAdditional="fcheck",FCheckClassifier="fclassifier",
+	FGoalCheckAdditional="fgoalcheck",FGoalCheckClassifier="fgoalclassifier",
+	GCheckAdditional="gcheck"
+}
+local ritual_checks={
+	RCheckAdditional="rcheck",RCheckClassifier="rclassifier",
+	RGCheckAdditional="rgcheck",RGCheckClassifier="rgclassifier"
+}
+function Auxiliary.WithFusionChecks(options,callback,...)
+	return with_checks(fusion_checks,options,callback,...)
+end
+function Auxiliary.WithRitualChecks(options,callback,...)
+	return with_checks(ritual_checks,options,callback,...)
+end
+
+-- Intern a tuple of opaque Lua keys without coercing numbers or booleans.
+local function refine(key,classifier,c,g)
+	if not key or not classifier then return nil end
+	local value=classifier(c,g)
+	if value==nil then return nil end
+	key[value]=key[value] or {}
+	return key[value]
+end
+
+-- Remember the origin of standard additional checks, including direct calls
+-- from card scripts. Never infer a classifier for an unknown callback.
+local procedure_checks=setmetatable({},{__mode="k"})
+function Auxiliary.RitualClassifier(rc,value)
+	if rc.mat_group_check or Auxiliary.RCheckAdditional and not Auxiliary.RCheckClassifier
+		or Auxiliary.RGCheckAdditional and not Auxiliary.RGCheckClassifier then return nil end
+	local levels={}
+	return function(c,g)
+		if c:IsLocation(LOCATION_ONFIELD) then return nil end
+		local lv=value(c,rc)
+		if not Auxiliary.RCheckAdditional and not Auxiliary.RGCheckAdditional then return lv end
+		levels[lv]=levels[lv] or {}
+		local key=levels[lv]
+		if Auxiliary.RCheckAdditional then key=refine(key,Auxiliary.RCheckClassifier,c,g) end
+		if Auxiliary.RGCheckAdditional then key=refine(key,Auxiliary.RGCheckClassifier,c,g) end
+		return key
+	end
+end
+function Auxiliary.PendClassifier(c,g)
+	return c:IsLocation(LOCATION_EXTRA)
+end
+function Auxiliary.GetProcedureClassifier(f,additional,args)
+	if f==Auxiliary.RitualCheck and (not additional or procedure_checks[additional]==args[2]) then
+		return Auxiliary.RitualClassifier(args[2],Card.GetRitualLevel)
+	elseif f==Auxiliary.TRUE and procedure_checks[additional]==Auxiliary.PendClassifier then
+		return Auxiliary.PendClassifier
+	end
+end
+
 --Gemini Summon
 function Auxiliary.IsDualState(effect)
 	local c=effect:GetHandler()
@@ -683,10 +755,51 @@ function Auxiliary.Xyz2XMaterialOperation(tp,mg,xyzc,minct,maxct)
 		minct=minct-2
 	end
 end
+local function constraint_key(key,options,c,g)
+	if options.check then key=refine(key,options.check_classifier,c,g) end
+	if options.goal and (not options.check or options.goal_classifier~=options.check_classifier) then
+		key=refine(key,options.goal_classifier,c,g)
+	end
+	return key
+end
+
+-- Wrap the material-specific goal without sharing hooks across summons.
+-- Off-field classes are usable only if no card can inspect its partners.
+local function material_group(mg,fg,gf,link,lmat,goal)
+	if link and type(gf)~="table" then return goal end
+	local opt=type(gf)=="table" and gf or {goal=gf}
+	local check=opt.check
+	if not link then
+		check=function(sg,c)
+			return Auxiliary.TuneMagicianCheckAdditionalXyz(sg) and (not opt.check or opt.check(sg,c))
+		end
+	end
+	local settings={check=check,goal=goal}
+	local unsafe=link and mg:IsExists(Card.IsHasEffect,1,nil,EFFECT_EXTRA_LINK_MATERIAL)
+		or not link and mg:IsExists(Card.IsHasEffect,1,nil,EFFECT_TUNE_MAGICIAN_X)
+	if unsafe or opt.check and not opt.check_classifier or opt.goal and not opt.goal_classifier
+		or not mg:IsExists(Auxiliary.OffFieldClassifier,1,nil) then return settings end
+	local root={}
+	local function classify(c,g)
+		if c:IsLocation(LOCATION_ONFIELD) or c==lmat or fg:IsContains(c) then return nil end
+		if not link and c:IsHasEffect(EFFECT_XYZ_MIN_COUNT) then return nil end
+		local key=root
+		if link then
+			local count=Auxiliary.GetLinkCount(c)
+			root[count]=root[count] or {}
+			key=root[count]
+		end
+		return constraint_key(key,opt,c,g)
+	end
+	settings.check_classifier=classify
+	settings.goal_classifier=classify
+	return settings
+end
+
 ---Xyz monster, any condition(level free)
 ---@param c Card
 ---@param f function|nil
----@param gf function|nil
+---@param gf function|table|nil Optional goal or {check,check_classifier,goal,goal_classifier}
 ---@param minc integer
 ---@param maxc integer
 ---@param alterf? function
@@ -711,6 +824,7 @@ function Auxiliary.XyzLevelFreeFilter(c,xyzc,f)
 end
 function Auxiliary.XyzLevelFreeGoal(g,tp,xyzc,gf)
 	if Duel.GetLocationCountFromEx(tp,tp,g,xyzc)<=0 then return false end
+	if type(gf)=="table" then gf=gf.goal end
 	if gf and not gf(g,xyzc,tp) then return false end
 	local lg=g:Filter(Card.IsHasEffect,nil,EFFECT_XYZ_MIN_COUNT)
 	for c in Auxiliary.Next(lg) do
@@ -747,10 +861,7 @@ function Auxiliary.XyzLevelFreeCondition(f,gf,minct,maxct,alterf,alterdesc,alter
 				local sg=Duel.GetMustMaterial(tp,EFFECT_MUST_BE_XMATERIAL)
 				if sg:IsExists(Auxiliary.MustMaterialCounterFilter,1,nil,mg) then return false end
 				Duel.SetSelectedCard(sg)
-				Auxiliary.GCheckAdditional=Auxiliary.TuneMagicianCheckAdditionalXyz
-				local res=mg:CheckSubGroup(Auxiliary.XyzLevelFreeGoal,minc,maxc,tp,c,gf)
-				Auxiliary.GCheckAdditional=nil
-				return res
+				return mg:CheckSubGroup(material_group(mg,sg,gf,false,nil,Auxiliary.XyzLevelFreeGoal),minc,maxc,tp,c,gf)
 			end
 end
 function Auxiliary.XyzLevelFreeTarget(f,gf,minct,maxct,alterf,alterdesc,alterop)
@@ -778,9 +889,7 @@ function Auxiliary.XyzLevelFreeTarget(f,gf,minct,maxct,alterf,alterdesc,alterop)
 					altg=mg:Filter(Auxiliary.XyzAlterFilter,nil,alterf,c,e,tp,alterop)
 					mg=mg:Filter(Auxiliary.XyzLevelFreeFilter,nil,c,f)
 					Duel.SetSelectedCard(sg)
-					Auxiliary.GCheckAdditional=Auxiliary.TuneMagicianCheckAdditionalXyz
-					b1=mg:CheckSubGroup(Auxiliary.XyzLevelFreeGoal,minc,maxc,tp,c,gf)
-					Auxiliary.GCheckAdditional=nil
+					b1=mg:CheckSubGroup(material_group(mg,sg,gf,false,nil,Auxiliary.XyzLevelFreeGoal),minc,maxc,tp,c,gf)
 					b2=#altg>0
 				else
 					mg=mg:Filter(Auxiliary.XyzLevelFreeFilter,nil,c,f)
@@ -797,11 +906,9 @@ function Auxiliary.XyzLevelFreeTarget(f,gf,minct,maxct,alterf,alterdesc,alterop)
 					end
 				else
 					e:SetLabel(0)
-					Duel.SetSelectedCard(sg)
 					Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_XMATERIAL)
-					Auxiliary.GCheckAdditional=Auxiliary.TuneMagicianCheckAdditionalXyz
-					g=mg:SelectSubGroup(tp,Auxiliary.XyzLevelFreeGoal,cancel,minc,maxc,tp,c,gf)
-					Auxiliary.GCheckAdditional=nil
+					Duel.SetSelectedCard(sg)
+					g=mg:SelectSubGroup(tp,material_group(mg,sg,gf,false,nil,Auxiliary.XyzLevelFreeGoal),cancel,minc,maxc,tp,c,gf)
 				end
 				if g and g:GetCount()>0 then
 					g:KeepAlive()
@@ -1803,12 +1910,13 @@ function Auxiliary.RitualCheckAdditionalLevel(c,rc)
 	end
 end
 function Auxiliary.RitualCheckAdditional(c,lv,greater_or_equal)
+	local check
 	if greater_or_equal=="Equal" then
-		return	function(g)
+		check=function(g)
 					return (not Auxiliary.RGCheckAdditional or Auxiliary.RGCheckAdditional(g)) and g:GetSum(Auxiliary.RitualCheckAdditionalLevel,c)<=lv
 				end
 	else
-		return	function(g,ec)
+		check=function(g,ec)
 					if ec then
 						return (not Auxiliary.RGCheckAdditional or Auxiliary.RGCheckAdditional(g,ec)) and g:GetSum(Auxiliary.RitualCheckAdditionalLevel,c)-Auxiliary.RitualCheckAdditionalLevel(ec,c)<=lv
 					else
@@ -1816,6 +1924,13 @@ function Auxiliary.RitualCheckAdditional(c,lv,greater_or_equal)
 					end
 				end
 	end
+	procedure_checks[check]=c
+	return check
+end
+function Auxiliary.RitualChecks(rc,lv,kind)
+	local key=Auxiliary.RitualClassifier(rc,Card.GetRitualLevel)
+	return {check=Auxiliary.RitualCheckAdditional(rc,lv,kind),check_classifier=key,
+		goal=Auxiliary.RitualCheck,goal_classifier=key}
 end
 function Auxiliary.RitualUltimateFilter(c,filter,e,tp,m1,m2,level_function,greater_or_equal,chk)
 	if bit.band(c:GetType(),0x81)~=0x81 or (filter and not filter(c,e,tp,chk)) or not c:IsCanBeSpecialSummoned(e,SUMMON_TYPE_RITUAL,tp,false,true) then return false end
@@ -1829,10 +1944,7 @@ function Auxiliary.RitualUltimateFilter(c,filter,e,tp,m1,m2,level_function,great
 		mg:RemoveCard(c)
 	end
 	local lv=level_function(c)
-	Auxiliary.GCheckAdditional=Auxiliary.RitualCheckAdditional(c,lv,greater_or_equal)
-	local res=mg:CheckSubGroup(Auxiliary.RitualCheck,1,lv,tp,c,lv,greater_or_equal)
-	Auxiliary.GCheckAdditional=nil
-	return res
+	return mg:CheckSubGroup(Auxiliary.RitualChecks(c,lv,greater_or_equal),1,lv,tp,c,lv,greater_or_equal)
 end
 function Auxiliary.RitualExtraFilter(c,f)
 	return c:GetLevel()>0 and f(c) and c:IsType(TYPE_MONSTER) and c:IsAbleToRemove()
@@ -1882,9 +1994,7 @@ function Auxiliary.RitualUltimateOperation(filter,level_function,greater_or_equa
 					end
 					Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_RELEASE)
 					local lv=level_function(tc)
-					Auxiliary.GCheckAdditional=Auxiliary.RitualCheckAdditional(tc,lv,greater_or_equal)
-					mat=mg:SelectSubGroup(tp,Auxiliary.RitualCheck,true,1,lv,tp,tc,lv,greater_or_equal)
-					Auxiliary.GCheckAdditional=nil
+					mat=mg:SelectSubGroup(tp,Auxiliary.RitualChecks(tc,lv,greater_or_equal),true,1,lv,tp,tc,lv,greater_or_equal)
 					if not mat then goto RitualUltimateSelectStart end
 					tc:SetMaterial(mat)
 					Duel.ReleaseRitualMaterial(mat)
@@ -2019,11 +2129,13 @@ function Auxiliary.PendCondition(e,c,og)
 	return g:IsExists(Auxiliary.PConditionFilter,1,nil,e,tp,lscale,rscale,eset)
 end
 function Auxiliary.PendOperationCheck(ft1,ft2,ft)
-	return	function(g)
+	local check=function(g)
 				local exg=g:Filter(Card.IsLocation,nil,LOCATION_EXTRA)
 				local mg=g-exg
 				return #g<=ft and #exg<=ft2 and #mg<=ft1
 			end
+	procedure_checks[check]=Auxiliary.PendClassifier
+	return check
 end
 function Auxiliary.PendOperation(e,tp,eg,ep,ev,re,r,rp,c,sg,og)
 	local rpz=Duel.GetFieldCard(tp,LOCATION_PZONE,1)
@@ -2074,9 +2186,8 @@ function Auxiliary.PendOperation(e,tp,eg,ep,ev,re,r,rp,c,sg,og)
 		tg=tg:Filter(Auxiliary.PConditionExtraFilterSpecific,nil,e,tp,lscale,rscale,ce)
 	end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-	Auxiliary.GCheckAdditional=Auxiliary.PendOperationCheck(ft1,ft2,ft)
-	local g=tg:SelectSubGroup(tp,Auxiliary.TRUE,true,1,math.min(#tg,ft))
-	Auxiliary.GCheckAdditional=nil
+	local checks={check=Auxiliary.PendOperationCheck(ft1,ft2,ft),check_classifier=Auxiliary.PendClassifier}
+	local g=tg:SelectSubGroup(tp,checks,true,1,math.min(#tg,ft))
 	if not g then return end
 	if ce then
 		Duel.Hint(HINT_CARD,0,ce:GetOwner():GetOriginalCode())
@@ -2118,7 +2229,7 @@ end
 ---@param f function|nil
 ---@param min integer
 ---@param max? integer
----@param gf? function
+---@param gf? function|table Optional goal or {check,check_classifier,goal,goal_classifier}
 ---@return Effect
 function Auxiliary.AddLinkProcedure(c,f,min,max,gf)
 	if max==nil then max=c:GetLink() end
@@ -2178,6 +2289,7 @@ function Auxiliary.LUncompatibilityFilter(c,sg,lc,tp)
 	return not Auxiliary.LCheckOtherMaterial(c,mg,lc,tp)
 end
 function Auxiliary.LCheckGoal(sg,tp,lc,gf,lmat)
+	if type(gf)=="table" then gf=gf.goal end
 	return sg:CheckWithSumEqual(Auxiliary.GetLinkCount,lc:GetLink(),#sg,#sg)
 		and Duel.GetLocationCountFromEx(tp,tp,sg,lc)>0 and (not gf or gf(sg,lc,tp))
 		and not sg:IsExists(Auxiliary.LUncompatibilityFilter,1,nil,sg,lc,tp)
@@ -2221,7 +2333,7 @@ function Auxiliary.LinkCondition(f,minct,maxct,gf)
 				local fg=Duel.GetMustMaterial(tp,EFFECT_MUST_BE_LMATERIAL)
 				if fg:IsExists(Auxiliary.MustMaterialCounterFilter,1,nil,mg) then return false end
 				Duel.SetSelectedCard(fg)
-				return mg:CheckSubGroup(Auxiliary.LCheckGoal,minc,maxc,tp,c,gf,lmat)
+				return mg:CheckSubGroup(material_group(mg,fg,gf,true,lmat,Auxiliary.LCheckGoal),minc,maxc,tp,c,gf,lmat)
 			end
 end
 function Auxiliary.LinkTarget(f,minct,maxct,gf)
@@ -2244,10 +2356,10 @@ function Auxiliary.LinkTarget(f,minct,maxct,gf)
 					mg:AddCard(lmat)
 				end
 				local fg=Duel.GetMustMaterial(tp,EFFECT_MUST_BE_LMATERIAL)
-				Duel.SetSelectedCard(fg)
 				Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_LMATERIAL)
 				local cancel=Duel.IsSummonCancelable()
-				local sg=mg:SelectSubGroup(tp,Auxiliary.LCheckGoal,cancel,minc,maxc,tp,c,gf,lmat)
+				Duel.SetSelectedCard(fg)
+				local sg=mg:SelectSubGroup(tp,material_group(mg,fg,gf,true,lmat,Auxiliary.LCheckGoal),cancel,minc,maxc,tp,c,gf,lmat)
 				if sg then
 					sg:KeepAlive()
 					e:SetLabelObject(sg)
