@@ -12,8 +12,7 @@ function c62121.operation(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
 	local g=Duel.GetMatchingGroup(aux.AND(Card.IsFaceup,Card.IsRace),tp,LOCATION_MZONE,LOCATION_MZONE,nil,RACE_ZOMBIE)
 	local fid=c:GetFieldID()
-	local tc=g:GetFirst()
-	while tc do
+	for tc in aux.Next(g) do
 		local e1=Effect.CreateEffect(c)
 		e1:SetType(EFFECT_TYPE_SINGLE)
 		e1:SetCode(EFFECT_UPDATE_ATTACK)
@@ -26,7 +25,6 @@ function c62121.operation(e,tp,eg,ep,ev,re,r,rp)
 		if tc:RegisterEffect(e2) then
 			tc:RegisterFlagEffect(62121,RESET_EVENT+RESETS_STANDARD,0,1,fid)
 		end
-		tc=g:GetNext()
 	end
 	if c:IsRelateToChain() and c:IsFaceup() then
 		local e3=Effect.CreateEffect(c)
@@ -56,8 +54,7 @@ function c62121.atkop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
 	if not c:IsRelateToChain() or c:IsFacedown() then return end
 	local g=Duel.GetMatchingGroup(c62121.filter,tp,LOCATION_MZONE,LOCATION_MZONE,nil,e:GetLabel())
-	local tc=g:GetFirst()
-	while tc do
+	for tc in aux.Next(g) do
 		local e1=Effect.CreateEffect(c)
 		e1:SetType(EFFECT_TYPE_SINGLE)
 		e1:SetCode(EFFECT_UPDATE_ATTACK)
@@ -68,6 +65,5 @@ function c62121.atkop(e,tp,eg,ep,ev,re,r,rp)
 		local e2=e1:Clone()
 		e2:SetCode(EFFECT_UPDATE_DEFENSE)
 		tc:RegisterEffect(e2)
-		tc=g:GetNext()
 	end
 end
