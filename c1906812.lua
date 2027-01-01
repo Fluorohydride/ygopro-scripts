@@ -36,6 +36,9 @@ end
 function c1906812.branded_fusion_check(tp,sg,fc)
 	return aux.gffcheck(sg,Card.IsFusionCode,68468459,c1906812.mfilter,nil)
 end
+function c1906812.branded_fusion_classifier(c,g,fc)
+	return (c:IsFusionCode(68468459) and 1 or 0)+(c1906812.mfilter(c) and 2 or 0)
+end
 function c1906812.mfilter(c)
 	return c:IsStatus(STATUS_SPSUMMON_TURN) and c:IsFusionType(TYPE_EFFECT) and c:IsLocation(LOCATION_MZONE)
 end

@@ -61,7 +61,7 @@ function c81782101.spop(e,tp,eg,ep,ev,re,r,rp)
 	local g=Duel.GetMatchingGroup(c81782101.filter,tp,LOCATION_DECK+LOCATION_HAND,0,nil,e,tp)
 	if g:GetCount()>0 then
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-		local hg=g:SelectSubGroup(tp,c81782101.spcheck,false,1,ft)
+		local hg=g:SelectSubGroup(tp,{goal=c81782101.spcheck,goal_classifier=Card.GetCode},false,1,ft)
 		local fid=e:GetHandler():GetFieldID()
 		local tc=hg:GetFirst()
 		while tc do

@@ -89,7 +89,7 @@ end
 function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
 	local b1=Duel.IsExistingMatchingCard(s.filter,tp,LOCATION_DECK,0,1,nil)
 	local g=Duel.GetMatchingGroup(s.mfilter,tp,LOCATION_GRAVE,0,nil)
-	local b2=Duel.GetLocationCount(tp,LOCATION_MZONE)>0 and g:CheckSubGroup(s.chk,1,99,e,tp)
+	local b2=Duel.GetLocationCount(tp,LOCATION_MZONE)>0 and g:CheckSubGroup({goal=s.chk,goal_classifier=aux.TRUE},1,99,e,tp)
 	if chk==0 then return b1 or b2 end
 	local op=aux.SelectFromOptions(tp,{b1,aux.Stringid(id,3)},{b2,aux.Stringid(id,4)})
 	if op==1 then
@@ -113,7 +113,7 @@ function s.psrsum(e,tp,eg,ep,ev,re,r,rp)
 	if Duel.GetLocationCount(tp,LOCATION_MZONE)<=0 then return end
 	local g=Duel.GetMatchingGroup(s.mfilter,tp,LOCATION_GRAVE,0,nil)
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_REMOVE)
-	local mg=g:SelectSubGroup(tp,s.chk,false,1,99,e,tp)
+	local mg=g:SelectSubGroup(tp,{goal=s.chk,goal_classifier=aux.TRUE},false,1,99,e,tp)
 	if not mg then return end
 	local ct=Duel.Remove(mg,POS_FACEUP,REASON_EFFECT)
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)

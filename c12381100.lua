@@ -1,7 +1,6 @@
 --究極竜魔導師
 local s,id,o=GetID()
 function s.initial_effect(c)
-	aux.AddMaterialCodeList(c,23995346)
 	c:EnableReviveLimit()
 	--summon procedure
 	local e0=Effect.CreateEffect(c)
@@ -10,13 +9,11 @@ function s.initial_effect(c)
 	e0:SetCode(EFFECT_SPSUMMON_CONDITION)
 	e0:SetValue(aux.fuslimit)
 	c:RegisterEffect(e0)
-	local e1=Effect.CreateEffect(c)
-	e1:SetType(EFFECT_TYPE_SINGLE)
-	e1:SetProperty(EFFECT_FLAG_CANNOT_DISABLE+EFFECT_FLAG_UNCOPYABLE)
-	e1:SetCode(EFFECT_FUSION_MATERIAL)
-	e1:SetCondition(s.fcondition)
-	e1:SetOperation(s.foperation)
-	c:RegisterEffect(e1)
+	-- One Ultimate Dragon or three Blue-Eyes, plus a separate Chaos Ritual.
+	aux.AddFusionProc(c,{sub=true,insf=true,min=2,max=4},
+		{match=23995346,min=0,max=1},
+		{match=s.ffilter2,min=0,max=3,goal=s.bluegroup,goal_classifier=aux.TRUE},
+		s.ffilter3)
 	--negate
 	local e2=Effect.CreateEffect(c)
 	e2:SetDescription(aux.Stringid(id,1))
@@ -41,8 +38,8 @@ function s.initial_effect(c)
 	e3:SetOperation(s.spop)
 	c:RegisterEffect(e3)
 end
-function s.ffilter1(c,fc)
-	return c:IsFusionCode(23995346) or c:CheckFusionSubstitute(fc)
+function s.bluegroup(g)
+	return #g==0 or #g==3
 end
 function s.ffilter2(c)
 	return c:IsFusionSetCard(0xdd) and c:IsType(TYPE_MONSTER)
@@ -50,44 +47,11 @@ end
 function s.ffilter3(c)
 	return c:IsFusionSetCard(0xcf) and c:IsAllTypes(TYPE_MONSTER+TYPE_RITUAL)
 end
-function s.ffilter(c,fc)
-	return c:IsCanBeFusionMaterial(fc) and (s.ffilter1(c,fc) or s.ffilter2(c) or s.ffilter3(c))
-end
-function s.f2filter3(c,sg)
-	return s.ffilter3(c) and sg:IsExists(s.ffilter2,3,c)
-end
-function s.fcheck(sg,fc,tp,gc,chkf)
-	local ct=#sg
-	if ct~=2 and ct~=4 then return false end
-	if gc and not sg:IsContains(gc) then return false end
-	if sg:IsExists(aux.TuneMagicianCheckX,1,nil,sg,EFFECT_TUNE_MAGICIAN_F) then return false end
-	if not aux.MustMaterialCheck(sg,tp,EFFECT_MUST_BE_FMATERIAL) then return false end
-	if not (chkf==PLAYER_NONE or Duel.GetLocationCountFromEx(tp,tp,sg,fc)>0) then return false end
-	if aux.FCheckAdditional and not aux.FCheckAdditional(tp,sg,fc)
-		or aux.FGoalCheckAdditional and not aux.FGoalCheckAdditional(tp,sg,fc) then return false end
-	if ct==2 then
-		return aux.gffcheck(sg,s.ffilter1,fc,s.ffilter3,nil)
-	else
-		return sg:IsExists(s.f2filter3,1,nil,sg)
-	end
-end
-function s.fcondition(e,g,gc,chkf)
-	local tp=e:GetHandlerPlayer()
-	if g==nil then return aux.MustMaterialCheck(nil,tp,EFFECT_MUST_BE_FMATERIAL) end
-	local c=e:GetHandler()
-	local mg=g:Filter(s.ffilter,nil,c)
-	if gc and not mg:IsContains(gc) then return false end
-	return mg:CheckSubGroup(s.fcheck,2,4,c,tp,gc,chkf)
-end
-function s.foperation(e,tp,eg,ep,ev,re,r,rp,gc,chkf)
-	local c=e:GetHandler()
-	local mg=eg:Filter(s.ffilter,nil,c)
-	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_FMATERIAL)
-	local g=mg:SelectSubGroup(tp,s.fcheck,false,2,4,c,tp,gc,chkf)
-	Duel.SetFusionMaterial(g)
-end
 function s.ultimate_fusion_check(tp,sg,fc)
 	return #sg==2 and aux.gffcheck(sg,Card.IsFusionCode,23995346,s.ffilter3,nil)
+end
+function s.ultimate_fusion_classifier(c,g,fc)
+	return (c:IsFusionCode(23995346) and 1 or 0)+(s.ffilter3(c) and 2 or 0)
 end
 function s.discon(e,tp,eg,ep,ev,re,r,rp)
 	return rp==1-tp and not e:GetHandler():IsStatus(STATUS_BATTLE_DESTROYED) and Duel.IsChainNegatable(ev)

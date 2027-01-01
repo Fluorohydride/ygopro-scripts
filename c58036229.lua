@@ -55,9 +55,9 @@ end
 function c58036229.spcost(e,tp,eg,ep,ev,re,r,rp,chk)
 	local c=e:GetHandler()
 	local g=Duel.GetMatchingGroup(c58036229.rmfilter,tp,LOCATION_GRAVE,0,c)
-	if chk==0 then return g:CheckSubGroup(c58036229.fselect,1,#g) end
+	if chk==0 then return g:CheckSubGroup({goal=c58036229.fselect,goal_classifier=Card.GetLink},1,#g) end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_REMOVE)
-	local sg=g:SelectSubGroup(tp,c58036229.fselect,false,1,#g)
+	local sg=g:SelectSubGroup(tp,{goal=c58036229.fselect,goal_classifier=Card.GetLink},false,1,#g)
 	Duel.Remove(sg,POS_FACEUP,REASON_COST)
 end
 function c58036229.sptg(e,tp,eg,ep,ev,re,r,rp,chk)

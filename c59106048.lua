@@ -69,7 +69,7 @@ function s.drop(e,tp,eg,ep,ev,re,r,rp)
 	local p=Duel.GetChainInfo(0,CHAININFO_TARGET_PLAYER)
 	local g=Duel.GetMatchingGroup(s.tdfilter,p,LOCATION_HAND,0,nil)
 	Duel.Hint(HINT_SELECTMSG,p,HINTMSG_TODECK)
-	local sg=g:SelectSubGroup(p,s.gcheck,false,1,g:GetCount())
+	local sg=g:SelectSubGroup(p,{goal=s.gcheck,goal_classifier=s.ctdfilter},false,1,g:GetCount())
 	if not sg then return end
 	Duel.ConfirmCards(1-p,sg)
 	Duel.SendtoDeck(sg,nil,SEQ_DECKSHUFFLE,REASON_EFFECT)

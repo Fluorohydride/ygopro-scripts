@@ -3,7 +3,8 @@ local s,id,o=GetID()
 function s.initial_effect(c)
 	c:SetUniqueOnField(1,0,id)
 	c:EnableReviveLimit()
-	aux.AddFusionProcFunFun(c,s.ffilter1,s.ffilter2,1,true)
+	aux.AddFusionProc(c,{insf=true},
+		s.ffilter1,{match=s.ffilter2,min=1})
 	aux.AddContactFusionProcedure(c,Card.IsAbleToGraveAsCost,LOCATION_ONFIELD+LOCATION_HAND,0,Duel.SendtoGrave,REASON_COST)
 	--special summon condition
 	local e1=Effect.CreateEffect(c)
@@ -27,10 +28,10 @@ end
 function s.eqilter(c)
 	return c:GetOriginalType()&TYPE_MONSTER~=0
 end
-function s.ffilter1(c,fc,sub,mg,sg)
+function s.ffilter1(c,fc)
 	return c:GetEquipGroup():IsExists(s.eqilter,1,nil)
 end
-function s.ffilter2(c,fc,sub,mg,sg)
+function s.ffilter2(c,fc)
 	return c:GetOriginalType()&TYPE_MONSTER~=0 and c:IsRace(RACE_FIEND)
 end
 function s.tgfilter(c)

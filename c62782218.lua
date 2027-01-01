@@ -48,7 +48,7 @@ function c62782218.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
 		if ft<=0 then return false end
 		if Duel.IsPlayerAffectedByEffect(tp,59822133) then ft=1 end
 		local g=Duel.GetMatchingGroup(c62782218.spfilter,tp,LOCATION_HAND,0,e:GetHandler(),e,tp)
-		return g:CheckSubGroup(c62782218.fselect,1,ft)
+		return g:CheckSubGroup({goal=c62782218.fselect,goal_classifier=Card.GetAttack},1,ft)
 	end
 	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_HAND)
 end
@@ -57,9 +57,9 @@ function c62782218.spop(e,tp,eg,ep,ev,re,r,rp)
 	if ft<=0 then return end
 	if Duel.IsPlayerAffectedByEffect(tp,59822133) then ft=1 end
 	local g=Duel.GetMatchingGroup(c62782218.spfilter,tp,LOCATION_HAND,0,nil,e,tp)
-	if g:CheckSubGroup(c62782218.fselect,1,ft) then
+	if g:CheckSubGroup({goal=c62782218.fselect,goal_classifier=Card.GetAttack},1,ft) then
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-		local sg=g:SelectSubGroup(tp,c62782218.fselect,false,1,ft)
+		local sg=g:SelectSubGroup(tp,{goal=c62782218.fselect,goal_classifier=Card.GetAttack},false,1,ft)
 		Duel.SpecialSummon(sg,0,tp,tp,false,false,POS_FACEUP)
 	end
 end

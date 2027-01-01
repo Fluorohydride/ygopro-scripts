@@ -51,8 +51,10 @@ function c90444325.rstg(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then
 		local mg=Duel.GetRitualMaterial(tp)
 		aux.RCheckAdditional=c90444325.rcheck(c)
+		aux.RCheckClassifier=function(mc) return mc==c end
 		local res=mg:IsContains(c) and Duel.IsExistingMatchingCard(aux.RitualUltimateFilter,tp,LOCATION_HAND,0,1,nil,aux.TRUE,e,tp,mg,nil,Card.GetLevel,"Greater")
 		aux.RCheckAdditional=nil
+		aux.RCheckClassifier=nil
 		return res
 	end
 	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_HAND)
@@ -64,6 +66,7 @@ function c90444325.rsop(e,tp,eg,ep,ev,re,r,rp)
 	if c:IsControler(1-tp) or not c:IsRelateToEffect(e) or not mg:IsContains(c) then return end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
 	aux.RCheckAdditional=c90444325.rcheck(c)
+	aux.RCheckClassifier=function(mc) return mc==c end
 	local tg=Duel.SelectMatchingCard(tp,aux.RitualUltimateFilter,tp,LOCATION_HAND,0,1,1,nil,aux.TRUE,e,tp,mg,nil,Card.GetLevel,"Greater")
 	local tc=tg:GetFirst()
 	if tc then
@@ -76,11 +79,10 @@ function c90444325.rsop(e,tp,eg,ep,ev,re,r,rp)
 		if not mg:IsContains(c) then return end
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_RELEASE)
 		Duel.SetSelectedCard(c)
-		aux.GCheckAdditional=aux.RitualCheckAdditional(tc,tc:GetLevel(),"Greater")
-		local mat=mg:SelectSubGroup(tp,aux.RitualCheck,true,1,tc:GetLevel(),tp,tc,tc:GetLevel(),"Greater")
-		aux.GCheckAdditional=nil
+		local mat=mg:SelectSubGroup(tp,aux.RitualChecks(tc,tc:GetLevel(),"Greater"),true,1,tc:GetLevel(),tp,tc,tc:GetLevel(),"Greater")
 		if not mat then
 			aux.RCheckAdditional=nil
+			aux.RCheckClassifier=nil
 			goto cancel
 		end
 		tc:SetMaterial(mat)
@@ -90,4 +92,5 @@ function c90444325.rsop(e,tp,eg,ep,ev,re,r,rp)
 		tc:CompleteProcedure()
 	end
 	aux.RCheckAdditional=nil
+	aux.RCheckClassifier=nil
 end

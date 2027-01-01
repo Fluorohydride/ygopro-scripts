@@ -2,7 +2,8 @@
 function c54757758.initial_effect(c)
 	--fusion material
 	c:EnableReviveLimit()
-	aux.AddFusionProcFunRep(c,c54757758.ffilter,2,true)
+	aux.AddFusionProc(c,{insf=true},
+		{match=aux.TRUE,min=2,check=aux.DifferentFusionRaces,check_classifier=Card.GetRace,goal=c54757758.matgoal,goal_classifier=c54757758.matkey})
 	--cannot be target
 	local e1=Effect.CreateEffect(c)
 	e1:SetType(EFFECT_TYPE_SINGLE)
@@ -31,10 +32,11 @@ function c54757758.initial_effect(c)
 	e3:SetOperation(c54757758.attop)
 	c:RegisterEffect(e3)
 end
-function c54757758.ffilter(c,fc,sub,mg,sg)
-	return not sg or sg:FilterCount(aux.TRUE,c)==0
-		or (sg:IsExists(Card.IsFusionAttribute,1,c,c:GetFusionAttribute())
-			and not sg:IsExists(Card.IsRace,1,c,c:GetRace()))
+function c54757758.matgoal(g)
+	return aux.SameValueCheck(g,Card.GetFusionAttribute)
+end
+function c54757758.matkey(c)
+	return c:GetFusionAttribute()
 end
 function c54757758.tglimit(e,c)
 	return c:IsAttribute(e:GetHandler():GetAttribute())

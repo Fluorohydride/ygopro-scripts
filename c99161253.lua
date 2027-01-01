@@ -39,8 +39,10 @@ function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
 		local chkf=tp
 		local mg=Duel.GetMatchingGroup(s.filter1,tp,LOCATION_ONFIELD+LOCATION_GRAVE+LOCATION_REMOVED,0,nil,e)
 		aux.FCheckAdditional=s.fcheck
+		aux.FCheckClassifier=aux.FilterBoolFunction(Card.IsType,TYPE_NORMAL)
 		local res=Duel.IsExistingMatchingCard(s.filter2,tp,LOCATION_EXTRA,0,1,nil,e,tp,mg,nil,chkf)
 		aux.FCheckAdditional=nil
+		aux.FCheckClassifier=nil
 		if not res then
 			local ce=Duel.GetChainMaterial(tp)
 			if ce~=nil then
@@ -59,6 +61,7 @@ function s.activate(e,tp,eg,ep,ev,re,r,rp)
 	local chkf=tp
 	local mg=Duel.GetMatchingGroup(aux.NecroValleyFilter(s.filter1),tp,LOCATION_ONFIELD+LOCATION_GRAVE+LOCATION_REMOVED,0,nil,e)
 	aux.FCheckAdditional=s.fcheck
+	aux.FCheckClassifier=aux.FilterBoolFunction(Card.IsType,TYPE_NORMAL)
 	local sg1=Duel.GetMatchingGroup(s.filter2,tp,LOCATION_EXTRA,0,nil,e,tp,mg,nil,chkf)
 	local mg3=nil
 	local sg2=nil
@@ -100,6 +103,7 @@ function s.activate(e,tp,eg,ep,ev,re,r,rp)
 		tc:CompleteProcedure()
 	end
 	aux.FCheckAdditional=nil
+	aux.FCheckClassifier=nil
 end
 function s.cfilter(c)
 	return c:IsLocation(LOCATION_GRAVE+LOCATION_REMOVED) or (c:IsLocation(LOCATION_MZONE) and c:IsFaceup())

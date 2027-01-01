@@ -52,7 +52,7 @@ function c54040484.countop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
 	local g=Duel.GetMatchingGroup(c54040484.tgfilter,tp,LOCATION_HAND+LOCATION_DECK,0,nil)
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TOGRAVE)
-	local sg=g:SelectSubGroup(tp,c54040484.fselect,false,1,g:GetCount(),c)
+	local sg=g:SelectSubGroup(tp,{goal=c54040484.fselect,goal_classifier=Card.GetCode},false,1,g:GetCount(),c)
 	if sg and sg:GetCount()>0 and Duel.SendtoGrave(sg,REASON_EFFECT)~=0 then
 		if c:IsFacedown() or not c:IsRelateToEffect(e) then return end
 		local og=Duel.GetOperatedGroup()

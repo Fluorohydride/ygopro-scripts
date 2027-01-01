@@ -21,6 +21,9 @@ function c83962752.initial_effect(c)
 	e2:SetTarget(c83962752.splimit)
 	c:RegisterEffect(e2)
 end
+function c83962752.classifier(c,g)
+	return c:GetLevel()*2+(c:IsType(TYPE_TUNER) and 1 or 0)
+end
 function c83962752.spcfilter(c,e,tp)
 	return c:IsCanBeSpecialSummoned(e,0,tp,false,false) and c:IsLevelAbove(1)
 end
@@ -33,7 +36,7 @@ function c83962752.gcheck(g,tp,ec)
 end
 function c83962752.tgfilter(c,e,tp,ct)
 	local g=Duel.GetMatchingGroup(c83962752.spcfilter,tp,LOCATION_GRAVE,0,nil,e,tp)
-	return c:IsCanBeEffectTarget(e) and c:IsLevelAbove(1) and g:CheckSubGroup(c83962752.gcheck,2,ct,tp,c)
+	return c:IsCanBeEffectTarget(e) and c:IsLevelAbove(1) and g:CheckSubGroup({goal=c83962752.gcheck,goal_classifier=c83962752.classifier},2,ct,tp,c)
 end
 function c83962752.condition(e,tp,eg,ep,ev,re,r,rp)
 	return eg:IsExists(c83962752.cfilter,1,nil,tp)
@@ -69,9 +72,9 @@ function c83962752.activate(e,tp,eg,ep,ev,re,r,rp)
 	local g=Duel.GetMatchingGroup(c83962752.spcfilter,tp,LOCATION_GRAVE,0,nil,e,tp)
 	if Duel.IsPlayerAffectedByEffect(tp,59822133) then return end
 	if Duel.GetLocationCount(tp,LOCATION_MZONE)<2 then return end
-	if tc:IsRelateToEffect(e) and g:CheckSubGroup(c83962752.gcheck,2,ct,tp,tc) then
+	if tc:IsRelateToEffect(e) and g:CheckSubGroup({goal=c83962752.gcheck,goal_classifier=c83962752.classifier},2,ct,tp,tc) then
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-		local sg=g:SelectSubGroup(tp,c83962752.gcheck,false,2,ct,tp,tc)
+		local sg=g:SelectSubGroup(tp,{goal=c83962752.gcheck,goal_classifier=c83962752.classifier},false,2,ct,tp,tc)
 		local sc=sg:GetFirst()
 		while sc do
 			Duel.SpecialSummonStep(sc,0,tp,tp,false,false,POS_FACEUP)

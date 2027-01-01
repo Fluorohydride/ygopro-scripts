@@ -41,7 +41,7 @@ function c50699850.tdtg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 	local max=3
 	if Duel.IsPlayerCanDraw(tp,2) then max=6 end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TODECK)
-	local sg=g:SelectSubGroup(tp,c50699850.fselect,false,3,max)
+	local sg=g:SelectSubGroup(tp,{goal=c50699850.fselect,goal_classifier=aux.TRUE},false,3,max)
 	Duel.SetTargetCard(sg)
 	Duel.SetOperationInfo(0,CATEGORY_TODECK,sg,sg:GetCount(),0,0)
 	Duel.SetOperationInfo(0,CATEGORY_DRAW,nil,0,tp,sg:GetCount()//3)

@@ -64,7 +64,7 @@ function s.thtg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 	if chkc then return chkc:IsLocation(LOCATION_MZONE) and chkc:IsControler(tp) and s.thfilter(chkc,e) end
 	if chk==0 then return tg:IsExists(s.atkfilter,1,nil) end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_RTOHAND)
-	local g=tg:SelectSubGroup(tp,s.gcheck,false,1,99)
+	local g=tg:SelectSubGroup(tp,{goal=s.gcheck,goal_classifier=Card.GetBaseAttack},false,1,99)
 	Duel.SetOperationInfo(0,CATEGORY_TOHAND,g,#g,0,0)
 	Duel.SetTargetCard(g)
 	Duel.SetTargetParam(g:GetSum(Card.GetBaseAttack))

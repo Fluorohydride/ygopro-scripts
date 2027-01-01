@@ -63,10 +63,10 @@ function c50810455.sptg1(e,tp,eg,ep,ev,re,r,rp,chk)
 		if e:GetLabel()~=100 then return false end
 		e:SetLabel(0)
 		if #tg==0 then return false end
-		return cg:CheckSubGroup(c50810455.fselect,1,maxlink,tg)
+		return cg:CheckSubGroup({goal=c50810455.fselect,goal_classifier=aux.TRUE},1,maxlink,tg)
 	end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_REMOVE)
-	local rg=cg:SelectSubGroup(tp,c50810455.fselect,false,1,maxlink,tg)
+	local rg=cg:SelectSubGroup(tp,{goal=c50810455.fselect,goal_classifier=aux.TRUE},false,1,maxlink,tg)
 	Duel.Remove(rg,POS_FACEUP,REASON_COST)
 	e:SetLabel(rg:GetCount())
 	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_EXTRA)

@@ -56,9 +56,7 @@ end
 function s.tgop(e,tp,eg,ep,ev,re,r,rp)
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TOGRAVE)
 	local g=Duel.GetMatchingGroup(s.tgfilter,tp,LOCATION_EXTRA+LOCATION_DECK,0,nil)
-	aux.GCheckAdditional=s.lncheck
-	local sg=g:SelectSubGroup(tp,aux.TRUE,false,1,2)
-	aux.GCheckAdditional=nil
+	local sg=g:SelectSubGroup(tp,{check=s.lncheck,check_classifier=Card.GetLocation},false,1,2)
 	if sg then
 		Duel.SendtoGrave(sg,REASON_EFFECT)
 	end

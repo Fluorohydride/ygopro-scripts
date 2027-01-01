@@ -34,7 +34,7 @@ function s.spcost(e,tp,eg,ep,ev,re,r,rp,chk)
 	local ct=4
 	if Duel.IsExistingMatchingCard(aux.TRUE,tp,0,LOCATION_MZONE,1,nil) then ct=5 end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_CONFIRM)
-	local sg=g:SelectSubGroup(tp,s.scheck,false,1,ct)
+	local sg=g:SelectSubGroup(tp,{goal=s.scheck,goal_classifier=function(c) return c:IsAbleToGrave() end},false,1,ct)
 	Duel.ConfirmCards(1-tp,sg)
 	Duel.ShuffleExtra(tp)
 	e:SetLabel(sg:GetCount()+1)

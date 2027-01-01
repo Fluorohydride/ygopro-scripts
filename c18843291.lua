@@ -54,7 +54,7 @@ function s.tgop(e,tp,eg,ep,ev,re,r,rp)
 	local g=Duel.GetMatchingGroup(s.tgfilter,tp,LOCATION_DECK,0,nil)
 	if g:GetCount()>0 and mc>0 then
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TOGRAVE)
-		Duel.SendtoGrave(g:SelectSubGroup(tp,s.fselect,false,1,mc),REASON_EFFECT)
+		Duel.SendtoGrave(g:SelectSubGroup(tp,{goal=s.fselect,goal_classifier=Card.GetRace},false,1,mc),REASON_EFFECT)
 	end
 end
 function s.efilter(e,c,rp,r,re)

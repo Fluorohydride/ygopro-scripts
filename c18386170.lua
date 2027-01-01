@@ -1,7 +1,8 @@
 --彼岸の巡礼者 ダンテ
 function c18386170.initial_effect(c)
 	c:EnableReviveLimit()
-	aux.AddFusionProcFunRep(c,c18386170.ffilter,3,true)
+	aux.AddFusionProc(c,{insf=true},
+		{match=c18386170.ffilter,min=3,check=aux.DifferentFusionCodes,check_classifier=aux.FusionCodeKey})
 	--special summon condition
 	local e1=Effect.CreateEffect(c)
 	e1:SetType(EFFECT_TYPE_SINGLE)
@@ -40,8 +41,8 @@ function c18386170.initial_effect(c)
 	e4:SetOperation(c18386170.hdop)
 	c:RegisterEffect(e4)
 end
-function c18386170.ffilter(c,fc,sub,mg,sg)
-	return c:IsFusionSetCard(0xb1) and (not sg or not sg:IsExists(Card.IsFusionCode,1,c,c:GetFusionCode()))
+function c18386170.ffilter(c)
+	return c:IsFusionSetCard(0xb1)
 end
 function c18386170.cfilter(c)
 	return c:IsSetCard(0xb1) and c:IsAbleToGraveAsCost()

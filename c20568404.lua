@@ -50,9 +50,9 @@ function s.spop(e,tp,eg,ep,ev,re,r,rp)
 			local lv=gc:GetLevel()
 			if ft>1 and Duel.IsPlayerAffectedByEffect(tp,59822133) then ft=1 end
 			local tg=Duel.GetMatchingGroup(s.spfilter,tp,LOCATION_HAND+LOCATION_DECK,0,nil,e,tp)
-			if tg:CheckSubGroup(s.gcheck,1,ft,lv) and Duel.SelectYesNo(tp,aux.Stringid(id,2)) then
+			if tg:CheckSubGroup({goal=s.gcheck,goal_classifier=Card.GetLevel},1,ft,lv) and Duel.SelectYesNo(tp,aux.Stringid(id,2)) then
 				Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-				local ssg=tg:SelectSubGroup(tp,s.gcheck,false,1,ft,lv)
+				local ssg=tg:SelectSubGroup(tp,{goal=s.gcheck,goal_classifier=Card.GetLevel},false,1,ft,lv)
 				if ssg then
 					Duel.BreakEffect()
 					Duel.SpecialSummon(ssg,0,tp,tp,true,false,POS_FACEUP)

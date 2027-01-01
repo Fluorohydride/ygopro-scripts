@@ -6,6 +6,78 @@ Auxiliary.FGoalCheckAdditional=nil
 Auxiliary.RCheckAdditional=nil
 Auxiliary.RGCheckAdditional=nil
 
+-- Checkers and classifiers always travel in pairs. A missing classifier
+-- means that the corresponding check may distinguish individual cards.
+Auxiliary.FCheckClassifier=nil
+Auxiliary.FGoalCheckClassifier=nil
+Auxiliary.RCheckClassifier=nil
+Auxiliary.RGCheckClassifier=nil
+
+local function with_checks(names,options,callback,...)
+	local old={}
+	for name,option in pairs(names) do
+		old[name]=Auxiliary[name]
+		Auxiliary[name]=options[option]
+	end
+	local result=table.pack(pcall(callback,...))
+	for name in pairs(names) do Auxiliary[name]=old[name] end
+	if not result[1] then error(result[2],0) end
+	return table.unpack(result,2,result.n)
+end
+local fusion_checks={
+	FCheckAdditional="fcheck",FCheckClassifier="fclassifier",
+	FGoalCheckAdditional="fgoalcheck",FGoalCheckClassifier="fgoalclassifier",
+	GCheckAdditional="gcheck"
+}
+local ritual_checks={
+	RCheckAdditional="rcheck",RCheckClassifier="rclassifier",
+	RGCheckAdditional="rgcheck",RGCheckClassifier="rgclassifier"
+}
+function Auxiliary.WithFusionChecks(options,callback,...)
+	return with_checks(fusion_checks,options,callback,...)
+end
+function Auxiliary.WithRitualChecks(options,callback,...)
+	return with_checks(ritual_checks,options,callback,...)
+end
+
+-- Intern a tuple of opaque Lua keys without coercing numbers or booleans.
+local function refine(key,classifier,c,g)
+	if not key or not classifier then return nil end
+	local value=classifier(c,g)
+	if value==nil then return nil end
+	key[value]=key[value] or {}
+	return key[value]
+end
+
+-- Remember the origin of standard additional checks, including direct calls
+-- from card scripts. Never infer a classifier for an unknown callback.
+local procedure_checks=setmetatable({},{__mode="k"})
+function Auxiliary.RitualClassifier(rc,value)
+	if rc.mat_group_check or Auxiliary.RCheckAdditional and not Auxiliary.RCheckClassifier
+		or Auxiliary.RGCheckAdditional and not Auxiliary.RGCheckClassifier then return nil end
+	local levels={}
+	return function(c,g)
+		if c:IsLocation(LOCATION_ONFIELD) then return nil end
+		local lv=value(c,rc)
+		if not Auxiliary.RCheckAdditional and not Auxiliary.RGCheckAdditional then return lv end
+		levels[lv]=levels[lv] or {}
+		local key=levels[lv]
+		if Auxiliary.RCheckAdditional then key=refine(key,Auxiliary.RCheckClassifier,c,g) end
+		if Auxiliary.RGCheckAdditional then key=refine(key,Auxiliary.RGCheckClassifier,c,g) end
+		return key
+	end
+end
+function Auxiliary.PendClassifier(c,g)
+	return c:IsLocation(LOCATION_EXTRA)
+end
+function Auxiliary.GetProcedureClassifier(f,additional,args)
+	if f==Auxiliary.RitualCheck and (not additional or procedure_checks[additional]==args[2]) then
+		return Auxiliary.RitualClassifier(args[2],Card.GetRitualLevel)
+	elseif f==Auxiliary.TRUE and procedure_checks[additional]==Auxiliary.PendClassifier then
+		return Auxiliary.PendClassifier
+	end
+end
+
 --Gemini Summon
 function Auxiliary.IsDualState(effect)
 	local c=effect:GetHandler()
@@ -683,10 +755,51 @@ function Auxiliary.Xyz2XMaterialOperation(tp,mg,xyzc,minct,maxct)
 		minct=minct-2
 	end
 end
+local function constraint_key(key,options,c,g)
+	if options.check then key=refine(key,options.check_classifier,c,g) end
+	if options.goal and (not options.check or options.goal_classifier~=options.check_classifier) then
+		key=refine(key,options.goal_classifier,c,g)
+	end
+	return key
+end
+
+-- Wrap the material-specific goal without sharing hooks across summons.
+-- Off-field classes are usable only if no card can inspect its partners.
+local function material_group(mg,fg,gf,link,lmat,goal)
+	if link and type(gf)~="table" then return goal end
+	local opt=type(gf)=="table" and gf or {goal=gf}
+	local check=opt.check
+	if not link then
+		check=function(sg,c)
+			return Auxiliary.TuneMagicianCheckAdditionalXyz(sg) and (not opt.check or opt.check(sg,c))
+		end
+	end
+	local settings={check=check,goal=goal}
+	local unsafe=link and mg:IsExists(Card.IsHasEffect,1,nil,EFFECT_EXTRA_LINK_MATERIAL)
+		or not link and mg:IsExists(Card.IsHasEffect,1,nil,EFFECT_TUNE_MAGICIAN_X)
+	if unsafe or opt.check and not opt.check_classifier or opt.goal and not opt.goal_classifier
+		or not mg:IsExists(Auxiliary.OffFieldClassifier,1,nil) then return settings end
+	local root={}
+	local function classify(c,g)
+		if c:IsLocation(LOCATION_ONFIELD) or c==lmat or fg:IsContains(c) then return nil end
+		if not link and c:IsHasEffect(EFFECT_XYZ_MIN_COUNT) then return nil end
+		local key=root
+		if link then
+			local count=Auxiliary.GetLinkCount(c)
+			root[count]=root[count] or {}
+			key=root[count]
+		end
+		return constraint_key(key,opt,c,g)
+	end
+	settings.check_classifier=classify
+	settings.goal_classifier=classify
+	return settings
+end
+
 ---Xyz monster, any condition(level free)
 ---@param c Card
 ---@param f function|nil
----@param gf function|nil
+---@param gf function|table|nil Optional goal or {check,check_classifier,goal,goal_classifier}
 ---@param minc integer
 ---@param maxc integer
 ---@param alterf? function
@@ -711,6 +824,7 @@ function Auxiliary.XyzLevelFreeFilter(c,xyzc,f)
 end
 function Auxiliary.XyzLevelFreeGoal(g,tp,xyzc,gf)
 	if Duel.GetLocationCountFromEx(tp,tp,g,xyzc)<=0 then return false end
+	if type(gf)=="table" then gf=gf.goal end
 	if gf and not gf(g,xyzc,tp) then return false end
 	local lg=g:Filter(Card.IsHasEffect,nil,EFFECT_XYZ_MIN_COUNT)
 	for c in Auxiliary.Next(lg) do
@@ -747,10 +861,7 @@ function Auxiliary.XyzLevelFreeCondition(f,gf,minct,maxct,alterf,alterdesc,alter
 				local sg=Duel.GetMustMaterial(tp,EFFECT_MUST_BE_XMATERIAL)
 				if sg:IsExists(Auxiliary.MustMaterialCounterFilter,1,nil,mg) then return false end
 				Duel.SetSelectedCard(sg)
-				Auxiliary.GCheckAdditional=Auxiliary.TuneMagicianCheckAdditionalXyz
-				local res=mg:CheckSubGroup(Auxiliary.XyzLevelFreeGoal,minc,maxc,tp,c,gf)
-				Auxiliary.GCheckAdditional=nil
-				return res
+				return mg:CheckSubGroup(material_group(mg,sg,gf,false,nil,Auxiliary.XyzLevelFreeGoal),minc,maxc,tp,c,gf)
 			end
 end
 function Auxiliary.XyzLevelFreeTarget(f,gf,minct,maxct,alterf,alterdesc,alterop)
@@ -778,9 +889,7 @@ function Auxiliary.XyzLevelFreeTarget(f,gf,minct,maxct,alterf,alterdesc,alterop)
 					altg=mg:Filter(Auxiliary.XyzAlterFilter,nil,alterf,c,e,tp,alterop)
 					mg=mg:Filter(Auxiliary.XyzLevelFreeFilter,nil,c,f)
 					Duel.SetSelectedCard(sg)
-					Auxiliary.GCheckAdditional=Auxiliary.TuneMagicianCheckAdditionalXyz
-					b1=mg:CheckSubGroup(Auxiliary.XyzLevelFreeGoal,minc,maxc,tp,c,gf)
-					Auxiliary.GCheckAdditional=nil
+					b1=mg:CheckSubGroup(material_group(mg,sg,gf,false,nil,Auxiliary.XyzLevelFreeGoal),minc,maxc,tp,c,gf)
 					b2=#altg>0
 				else
 					mg=mg:Filter(Auxiliary.XyzLevelFreeFilter,nil,c,f)
@@ -797,11 +906,9 @@ function Auxiliary.XyzLevelFreeTarget(f,gf,minct,maxct,alterf,alterdesc,alterop)
 					end
 				else
 					e:SetLabel(0)
-					Duel.SetSelectedCard(sg)
 					Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_XMATERIAL)
-					Auxiliary.GCheckAdditional=Auxiliary.TuneMagicianCheckAdditionalXyz
-					g=mg:SelectSubGroup(tp,Auxiliary.XyzLevelFreeGoal,cancel,minc,maxc,tp,c,gf)
-					Auxiliary.GCheckAdditional=nil
+					Duel.SetSelectedCard(sg)
+					g=mg:SelectSubGroup(tp,material_group(mg,sg,gf,false,nil,Auxiliary.XyzLevelFreeGoal),cancel,minc,maxc,tp,c,gf)
 				end
 				if g and g:GetCount()>0 then
 					g:KeepAlive()
@@ -849,96 +956,697 @@ end
 
 --Fusion Summon
 
+-- Fusion names may have multiple values. Attributes and races are masks.
+-- Monster-specific overrides replace both members of the pair.
+function Auxiliary.FusionCheckPair(fc,name,check,classifier)
+	local override=fc[name.."_check"]
+	if not override then return check,classifier end
+	local key=fc[name.."_classifier"]
+	if not key then return override,nil end
+	return override,function(c,g) return key(c,g,fc) end
+end
+function Auxiliary.FusionCodeKey(c)
+	return table.concat({c:GetFusionCode()},",")
+end
+function Auxiliary.FusionAttributeKey(c)
+	return c:GetFusionAttribute()
+end
+function Auxiliary.DifferentFusionCodes(g,c)
+	return not g:IsExists(Card.IsFusionCode,1,c,c:GetFusionCode())
+end
+function Auxiliary.DifferentFusionAttributes(g,c)
+	return not g:IsExists(Card.IsFusionAttribute,1,c,c:GetFusionAttribute())
+end
+function Auxiliary.DifferentFusionRaces(g,c)
+	return not g:IsExists(Card.IsRace,1,c,c:GetRace())
+end
+
+local function any_material(filters)
+	return function(...)
+		for _,f in ipairs(filters) do
+			if f(...) then return true end
+		end
+		return false
+	end
+end
+
+-- Keep named alternatives static, even when sharing a slot with a function.
+-- The second return value is a factory only for legacy function predicates.
+local function material_filter(match,mode,codes)
+	if type(match)=="number" then
+		codes[match]=true
+		return function(c,fc,sub)
+			return c:IsFusionCode(match) or sub and c:CheckFusionSubstitute(fc)
+		end
+	elseif type(match)=="function" then
+		local filter
+		if mode=="mix" and not Auxiliary.SimpleCardFilters[match] then
+			filter=function(c,fc,sub,mg,sg)
+				return match(c,fc,sub,mg,sg) and not c:IsHasEffect(6205579)
+			end
+		else
+			filter=function(c,fc,sub)
+				return match(c,fc,sub) and not c:IsHasEffect(6205579)
+			end
+		end
+		if not mode or Auxiliary.SimpleCardFilters[match] then return filter end
+		return filter,function(resolve) return resolve(filter) end
+	end
+	assert(type(match)=="table" and #match>0,"Expected a Fusion Material")
+	local filters,builders={},{}
+	for i,v in ipairs(match) do
+		assert(type(v)=="number" or mode and type(v)=="function","Expected a material code")
+		filters[i],builders[i]=material_filter(v,mode,codes)
+	end
+	if not next(builders) then return any_material(filters) end
+	return any_material(filters),function(resolve)
+		local current={}
+		for i,f in ipairs(filters) do
+			current[i]=builders[i] and builders[i](resolve) or f
+		end
+		return any_material(current)
+	end
+end
+
+-- Probe only old Mix callbacks. A single access to either group invalidates
+-- classification for the entire pool, including other cards the filter sees.
+local function build_parts(proc,mg,fc,sub,chkfnf,gc,tp,e)
+	local touched,probe1,probe2
+	local function trap()
+		touched=true
+		error("Fusion Material group accessed",0)
+	end
+	local function resolve(f)
+		if proc.mode=="rep" then return f end
+		if not probe1 then
+			local mt={__index=trap,__len=trap,__add=trap,__sub=trap,__newindex=trap}
+			probe1,probe2=setmetatable({},mt),setmetatable({},mt)
+		end
+		return function(c,fc,sub)
+			if touched then return false end
+			local ok,res=pcall(f,c,fc,sub,probe1,probe2)
+			if not ok then touched=true end
+			return ok and res
+		end
+	end
+	local current={}
+	for k,v in pairs(proc) do current[k]=v end
+	current.parts={}
+	for i,part in ipairs(proc.parts) do
+		if not part.build then
+			current.parts[i]=part
+		else
+			local built={}
+			for k,v in pairs(part) do built[k]=v end
+			if proc.mode then
+				built.resolved=part.build(resolve)
+			else
+				local spec=part.build(mg,fc,sub,chkfnf,gc,tp,e)
+				if type(spec)~="table" or spec[1]~=nil then spec={match=spec} end
+				assert(spec.min==nil and spec.max==nil,"Material counts must be fixed at registration")
+				for _,key in ipairs({"match","check","check_classifier","goal","goal_classifier"}) do
+					if spec[key]~=nil then built[key]=spec[key] end
+				end
+				built.filter=material_filter(built.match,nil,{})
+			end
+			current.parts[i]=built
+		end
+	end
+	current.invalid=function() return touched end
+	return current
+end
+
+local function fusion_pool(proc,g,fc,sub,notfusion)
+	local summon=notfusion and SUMMON_TYPE_SPECIAL or SUMMON_TYPE_FUSION
+	local matrix={}
+	if proc.mode=="rep" and #proc.parts==1 and not sub then
+		local part=proc.parts[1]
+		local pool=g:Filter(Auxiliary.FConditionFilterMix,fc,fc,false,notfusion,part.resolved or part.filter)
+		local row={1}
+		for c in Auxiliary.Next(pool) do matrix[c]=row end
+		return pool,matrix
+	end
+	local mg=Group.CreateGroup()
+	for c in Auxiliary.Next(g:Clone()) do
+		if c~=fc and c:IsCanBeFusionMaterial(fc,summon) then
+			local row,valid={},false
+			for i,part in ipairs(proc.parts) do
+				if part.same then
+					row[i]=row[part.same]
+				else
+					local f=part.resolved or part.filter
+					local plain=f(c,fc,false)
+					-- Allowing substitutes cannot invalidate a normal match.
+					local repl=not plain and sub and f(c,fc,true)
+					if part.build and proc.mode=="mix" then
+						if proc.invalid() then return end
+						-- Preserve the old nil-group eligibility test.
+						local eligible=part.filter(c,fc,sub and not plain)
+						if (not eligible)~=(not (plain or repl)) then return end
+					end
+					row[i]=plain and 1 or repl and 2 or 0
+				end
+				if row[i]>0 then valid=true end
+			end
+			if valid then
+				matrix[c]=row
+				mg:AddCard(c)
+			end
+		end
+	end
+	return mg,matrix
+end
+
+local function fusion_classes(proc,mg,matrix,must,gc,zone,tune)
+	local root={}
+	local function classify(c,g)
+		if proc.mode=="mix" and Auxiliary.HasGCheckAdditional() then return nil end
+		if tune or c==gc or must:IsContains(c) or zone and c:IsLocation(LOCATION_ONFIELD) then return nil end
+		local key=constraint_key(root,proc.options,c,g)
+		if Auxiliary.FCheckAdditional then key=refine(key,Auxiliary.FCheckClassifier,c,g) end
+		if Auxiliary.FGoalCheckAdditional then key=refine(key,Auxiliary.FGoalCheckClassifier,c,g) end
+		for i,part in ipairs(proc.parts) do
+			if not key then return nil end
+			local state=matrix[c][i]
+			key[state]=key[state] or {}
+			key=key[state]
+			if state>0 then key=constraint_key(key,part,c,g) end
+		end
+		return key
+	end
+	return Auxiliary.GroupClasses(mg,classify)
+end
+
+-- Solve a partial selection by assigning each physical card to exactly one
+-- part. A subsequent click may admit a different assignment of the same cards.
+local function fusion_search(proc,mg,matrix,tp,fc,gc,sub,flags)
+	local options,parts=proc.options,proc.parts
+	local zone=flags&0xff~=PLAYER_NONE
+	local tune=flags&0x300==0 and mg:IsExists(Card.IsHasEffect,1,nil,EFFECT_TUNE_MAGICIAN_F)
+	local must=Duel.GetMustMaterial(tp,EFFECT_MUST_BE_FMATERIAL)
+	if #(must-mg)>0 then return end
+	local classes=fusion_classes(proc,mg,matrix,must,gc,zone,tune)
+	-- The legacy repeat contract checks the whole player-selected prefix,
+	-- then each extension. Some old effects rely on fixed slots going first.
+	local ordered=proc.mode=="rep" and Auxiliary.FCheckAdditional
+	local legacy=proc.mode=="mix" and Auxiliary.HasGCheckAdditional() and Auxiliary.GCheckAdditional
+	local locked
+	local blocked=zone and not ordered and not legacy and Duel.GetLocationCountFromEx(tp,tp,nil,fc)<=0
+	local owner,available,used,groups,assigned={},{},{},{},{}
+	for i,class in ipairs(classes) do
+		available[i]=#class
+		for _,c in ipairs(class) do owner[c]=i end
+	end
+	for j,part in ipairs(parts) do
+		used[j]=0
+		if part.check or part.goal then groups[j]=Group.CreateGroup() end
+		-- Distinct names or attributes bound the number of usable cards even
+		-- when the same name occurs in multiple classes (e.g. substitutes).
+		local distinct=part.check==Auxiliary.DifferentFusionCodes and Card.GetFusionCode
+			or part.check==Auxiliary.dabcheck and Card.GetAttribute
+		local seen=distinct and {}
+		local count=0
+		for i,class in ipairs(classes) do
+			assigned[(j-1)*#classes+i]=0
+			if matrix[class[1]][j]>0 then
+				if distinct then
+					for _,c in ipairs(class) do
+						local key=distinct(c)
+						if not seen[key] then seen[key]=true count=count+1 end
+					end
+				else
+					count=count+#class
+				end
+			end
+		end
+		if count<part.min then return end
+	end
+	local all=Group.CreateGroup()
+	local required,exact,memo
+	local limit=math.min(8192,262144//#assigned)
+	local extend=proc.mode=="rep" and not Auxiliary.FCheckAdditional and not Auxiliary.FGoalCheckAdditional and not tune
+	local spare,distinct,others
+	if not options.check and not options.goal and not legacy and not tune
+		and not Auxiliary.FCheckAdditional and not Auxiliary.FGoalCheckAdditional then
+		for j,part in ipairs(parts) do
+			if part.check==Auxiliary.DifferentFusionCodes and not part.goal then distinct=j break end
+		end
+	end
+	local function finish()
+		for j,part in ipairs(parts) do
+			if part.goal and not part.goal(groups[j],fc) then return false end
+		end
+		if options.goal and not options.goal(all,fc) then return false end
+		if ordered and #must>0 and #(must-all)>0 then return false end
+		if tune and all:IsExists(Auxiliary.TuneMagicianCheckX,1,nil,all,EFFECT_TUNE_MAGICIAN_F) then return false end
+		if zone and Duel.GetLocationCountFromEx(tp,tp,all,fc)<=0 then return false end
+		if Auxiliary.FCheckAdditional and not Auxiliary.FCheckAdditional(tp,all,fc) then return false end
+		if Auxiliary.FGoalCheckAdditional and not Auxiliary.FGoalCheckAdditional(tp,all,fc) then return false end
+		-- One witness can certify several next clicks. Remove one unlocked,
+		-- optional off-field material from a distinct-name part. An off-field
+		-- replacement with a fresh name leaves all other requirements intact.
+		if distinct and not exact and not others then
+			local group=groups[distinct]
+			local free=(group-locked-must):SearchCard(Auxiliary.OffFieldClassifier)
+			if free then others=group-free end
+		end
+		return true
+	end
+	local search
+	local function put(c,i,j,replacement,first)
+		local part=parts[j]
+		local kind=matrix[c][j]
+		if kind==0 or kind==2 and not replacement or used[j]>=part.max then return false end
+		local k=(j-1)*#classes+i
+		used[j]=used[j]+1
+		assigned[k]=assigned[k]+1
+		local group=groups[j]
+		if group then group:AddCard(c) end
+		all:AddCard(c)
+		local ok=(not part.check or part.check(group,c,fc))
+			and (not options.check or options.check(all,c,fc))
+			and (not legacy or locked:IsContains(c) or legacy(all,c,mg))
+			and (not ordered or #all<#required or ordered(tp,all,fc))
+			and search(replacement and kind==1,first)
+		all:RemoveCard(c)
+		if group then group:RemoveCard(c) end
+		assigned[k]=assigned[k]-1
+		used[j]=used[j]-1
+		return ok
+	end
+	local function expand(replacement,first)
+		local needed,best,choices=0,nil,math.huge
+		for j,part in ipairs(parts) do
+			local shortage=part.min-used[j]
+			if shortage>0 then
+				needed=needed+shortage
+				-- For one part the whole remaining pool is already eligible.
+				-- put() still enforces the one-use substitute rule.
+				local n=#mg-#all
+				if #parts>1 then
+					n=0
+					for i,class in ipairs(classes) do
+						local kind=matrix[class[1]][j]
+						if kind==1 or kind==2 and replacement then n=n+available[i] end
+					end
+				end
+				if n<shortage then return false end
+				if ordered then
+					if not best or best==1 then best=j end
+				elseif n<choices then
+					best,choices=j,n
+				end
+			end
+		end
+		if not best and #all>=proc.min and finish() then
+			if exact and extend and used[1]<parts[1].max then spare=replacement and 2 or 1 end
+			return true
+		end
+		if exact or #all>=proc.max or #all+needed>#mg then return false end
+		-- If no zone is open, an off-field extension alone cannot help.
+		-- Try a field card in any role first, then restart optional enumeration
+		-- so that earlier classes remain eligible. Always recheck at finish.
+		local free_zone=(blocked or ordered and zone) and Duel.GetLocationCountFromEx(tp,tp,all,fc)<=0
+		if free_zone then best=nil first=1 end
+		for i=first,#classes do
+			local c0=classes[i][1]
+			if available[i]>0 and (not free_zone or not ordered and c0:IsLocation(LOCATION_ONFIELD)
+				or ordered and c0:IsControler(tp) and c0:IsLocation(LOCATION_MZONE)) then
+				local c
+				for _,tc in ipairs(classes[i]) do
+					if not all:IsContains(tc) then c=tc break end
+				end
+				available[i]=available[i]-1
+				local ok=false
+				if best then
+					ok=put(c,i,best,replacement,1)
+				else
+					for j=1,#parts do
+						if put(c,i,j,replacement,(free_zone or ordered) and 1 or i) then ok=true break end
+					end
+				end
+				available[i]=available[i]+1
+				if ok then return true end
+			end
+		end
+		return false
+	end
+	local function step(replacement,first)
+		if #all<#required then
+			local c=required[#all+1]
+			local i=owner[c]
+			if not i then return false end
+			available[i]=available[i]-1
+			for j=1,#parts do
+				if put(c,i,j,replacement,1) then
+					available[i]=available[i]+1
+					return true
+				end
+			end
+			available[i]=available[i]+1
+			return false
+		end
+		return expand(replacement,first)
+	end
+	search=function(replacement,first)
+		if not memo then return step(replacement,first) end
+		local key=first..(replacement and "+" or "-")..table.concat(assigned,",")
+		if memo[key]~=nil then return memo[key] end
+		local ok=step(replacement,first)
+		if memo.size<limit then memo[key]=ok memo.size=memo.size+1 end
+		return ok
+	end
+	local function solve(sg,c,final)
+		locked=sg
+		-- A complete assignment with a spare repeat slot proves this extension.
+		-- On a miss, search again: earlier cards may need to change roles.
+		if final then spare,others=nil,nil end
+		if others and c and matrix[c][distinct]==1 and Auxiliary.OffFieldClassifier(c)
+			and Auxiliary.DifferentFusionCodes(others,c) then return true end
+		if spare and c and matrix[c][1]>0 and matrix[c][1]<=spare then
+			if not zone or not c:IsLocation(LOCATION_ONFIELD) or Duel.GetLocationCountFromEx(tp,tp,sg+c,fc)>0 then return true end
+		end
+		if final and (#sg<proc.min or #(must-sg)>0) then return false end
+		exact=final
+		required={}
+		for tc in Auxiliary.Next(sg) do required[#required+1]=tc end
+		if c then required[#required+1]=c end
+		if not ordered then
+			for tc in Auxiliary.Next(must) do
+				if tc~=c and not sg:IsContains(tc) then required[#required+1]=tc end
+			end
+		end
+		if #required>proc.max then return false end
+		memo=#classes<#mg and (proc.min>=3 or #parts==1 and parts[1].check and proc.max>2) and {size=0} or nil
+		return search(sub,1)
+	end
+	return solve,classes
+end
+
+-- Legacy Mix predicates see the assigned prefix including the candidate,
+-- except on the last slot. Step a counter rather than expanding repeats.
+local function ordered_match(c,mg,sg,fc,sub,parts,index,left)
+	local f=parts[index].filter
+	if left==1 and index==#parts then return f(c,fc,sub,mg,sg) end
+	sg:AddCard(c)
+	local plain=f(c,fc,false,mg,sg)
+	local ok=false
+	if plain or sub and f(c,fc,true,mg,sg) then
+		if left==1 then
+			index=index+1
+			left=parts[index].min
+		else
+			left=left-1
+		end
+		ok=mg:IsExists(ordered_match,1,sg,mg,sg,fc,sub and plain,parts,index,left)
+	end
+	sg:RemoveCard(c)
+	return ok
+end
+local function ordered_goal(parts,sg,fc,sub)
+	return sg:IsExists(ordered_match,1,nil,sg,Group.CreateGroup(),fc,sub,parts,1,parts[1].min)
+end
+
+-- A group-sensitive legacy filter may observe materials in other slots.
+-- Keep one unclassified part and validate the original slot order on the
+-- entire assignment. The original nil-group prefilter still defines the pool.
+local function ordered_mix(proc,g,fc,sub,notfusion)
+	local filters=proc.filters
+	local function goal(sg)
+		return ordered_goal(proc.parts,sg,fc,sub)
+	end
+	local part={min=proc.min,max=proc.max}
+	local pool=g:Filter(Auxiliary.FConditionFilterMix,fc,fc,sub,notfusion,table.unpack(filters))
+	local matrix={}
+	for c in Auxiliary.Next(pool) do matrix[c]={1} end
+	return {mode="mix",options={goal=goal},min=part.min,max=part.max,parts={part}},pool,matrix
+end
+
+local function fusion_run(proc,e,g,gc,flags,tp)
+	local fc=e:GetHandler()
+	local selecting=tp~=nil
+	tp=tp or fc:GetControler()
+	if not g then return not not proc.options.insf and Auxiliary.MustMaterialCheck(nil,tp,EFFECT_MUST_BE_FMATERIAL) end
+	local notfusion=flags&0x200~=0
+	local sub=(proc.options.sub or flags&0x100~=0) and not notfusion
+	local rep=proc.mode=="rep"
+	local ordered=proc.mode=="mix" and Auxiliary.HasGCheckAdditional()
+	-- A fixed slot absent from the pool is a proof of failure. Conversely
+	-- a legal minimum-size group proves success without building the matrix.
+	if not selecting and rep and #proc.parts>=2 and #proc.parts<=4 and not gc
+		and not Auxiliary.FCheckAdditional and not Auxiliary.FGoalCheckAdditional then
+		local repeated,fixed=proc.parts[1],proc.parts[2].filter
+		local pool=g:Filter(Auxiliary.FConditionFilterMix,fc,fc,sub,notfusion,table.unpack(proc.filters))
+		local c=pool:SearchCard(fixed,fc,sub)
+		if not c or #pool<proc.min then return false end
+		local trial=Group.FromCards(c)
+		for tc in Auxiliary.Next(pool) do
+			trial:AddCard(tc)
+			if #trial==proc.min then break end
+		end
+		if Auxiliary.FCheckMixRepGoal(tp,trial,fc,sub,flags,repeated.filter,repeated.min,repeated.max,table.unpack(proc.filters,2)) then return true end
+	end
+	-- A cheap positive witness avoids building the entire matrix in the
+	-- common case. Only the original fixed-slot goal can certify this group.
+	if not selecting and proc.mode=="mix" and proc.min<=5 and not ordered and not gc then
+		local trial=Group.CreateGroup()
+		for c in Auxiliary.Next(g:Clone()) do
+			if c~=fc and Auxiliary.FConditionFilterMix(c,fc,sub,notfusion,table.unpack(proc.filters)) then
+				trial:AddCard(c)
+				if #trial==proc.min then
+					if ordered_goal(proc.parts,trial,fc,sub)
+						and (flags&0xff==PLAYER_NONE or Duel.GetLocationCountFromEx(tp,tp,trial,fc)>0)
+						and (not Auxiliary.FCheckAdditional or Auxiliary.FCheckAdditional(tp,trial,fc))
+						and Auxiliary.FCheckMixRepGoalCheck(tp,trial,fc,flags) then return true end
+					break
+				end
+			end
+		end
+		if #trial<proc.min then return false end
+	end
+	local mg,matrix
+	if not ordered then
+		if proc.dynamic then proc=build_parts(proc,g,fc,sub,flags,gc,tp,e) end
+		mg,matrix=fusion_pool(proc,g,fc,sub,notfusion)
+	end
+	if not mg then
+		proc,mg,matrix=ordered_mix(proc,g,fc,sub,notfusion)
+	end
+	if not selecting and not proc.mode and #proc.parts==1 and not gc and #mg==proc.min
+		and not Auxiliary.FCheckAdditional then
+		local part=proc.parts[1]
+		local sg=Group.CreateGroup()
+		for c in Auxiliary.Next(mg) do
+			if matrix[c][1]==2 then
+				if not sub then return false end
+				sub=false
+			end
+			sg:AddCard(c)
+			if part.check and not part.check(sg,c,fc) or proc.options.check and not proc.options.check(sg,c,fc) then return false end
+		end
+		return (not part.goal or part.goal(sg,fc)) and (not proc.options.goal or proc.options.goal(sg,fc))
+			and (flags&0xff==PLAYER_NONE or Duel.GetLocationCountFromEx(tp,tp,sg,fc)>0)
+			and Auxiliary.FCheckMixRepGoalCheck(tp,sg,fc,flags)
+	end
+	local solve,classes
+	if #mg>=proc.min and (not gc or mg:IsContains(gc)) then
+		solve,classes=fusion_search(proc,mg,matrix,tp,fc,gc,sub,flags)
+	end
+	local sg=Group.CreateGroup()
+	if gc then sg:AddCard(gc) end
+	if not selecting then
+		if not solve then return false end
+		if rep and not gc and Auxiliary.FCheckAdditional then
+			for _,class in ipairs(classes) do
+				if solve(sg,class[1],false) then return true end
+			end
+			return false
+		end
+		return solve(sg,nil,false)
+	end
+	local cancel=notfusion and Duel.GetCurrentChain()==0
+	if not solve then Duel.SetFusionMaterial(Group.CreateGroup()) return end
+	if not rep then
+		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_FMATERIAL)
+		if gc then sg:SelectUnselect(Group.CreateGroup(),tp,false,false,proc.min,proc.max) end
+	end
+	local finish=false
+	while #sg<proc.max do
+		finish=solve(sg,nil,true)
+		local cg=Group.CreateGroup()
+		for _,class in ipairs(classes) do
+			for _,c in ipairs(class) do
+				if not sg:IsContains(c) then
+					if solve(sg,c,false) then
+						for _,tc in ipairs(class) do
+							if not sg:IsContains(tc) then cg:AddCard(tc) end
+						end
+					end
+					break
+				end
+			end
+		end
+		if #cg==0 then break end
+		if rep then Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_FMATERIAL) end
+		local undo=rep and gc and sg-gc or sg
+		local tc=cg:SelectUnselect(undo,tp,finish,cancel and (rep or not finish),proc.min,proc.max)
+		if not tc then break end
+		if tc==gc then
+			if cancel then sg:Clear() break end
+		elseif sg:IsContains(tc) then
+			sg:RemoveCard(tc)
+		else
+			sg:AddCard(tc)
+		end
+	end
+	if #sg<proc.max and not finish then sg:Clear() end
+	Duel.SetFusionMaterial(sg)
+end
+
+local function compile_fusion(options,parts,mode)
+	assert(type(options)=="table","Expected Fusion options")
+	local codes,filters,seen={},{},{}
+	local proc={options=options,parts=parts,filters=filters,mode=mode,min=0,max=0}
+	for i,part in ipairs(parts) do
+		local lo,hi=part.min,part.max
+		if lo==nil then lo=1 end
+		if hi==nil then hi=lo end
+		assert(math.type(lo)=="integer" and math.type(hi)=="integer" and lo>=0 and hi>=lo,"Invalid Fusion Material count")
+		part.min,part.max=lo,hi
+		-- Repeated slots share a match result but keep independent quotas,
+		-- partial checks and goals.
+		if part.build then
+			assert(type(part.build)=="function","Expected a Fusion Material builder")
+			if part.match then part.filter=material_filter(part.match,nil,codes) end
+		else
+			part.same=seen[part.match]
+			if part.same then
+				part.filter=filters[part.same]
+			else
+				part.filter,part.build=material_filter(part.match,mode,codes)
+				seen[part.match]=i
+			end
+		end
+		if part.build then proc.dynamic=true end
+		filters[i]=part.filter
+		proc.min,proc.max=proc.min+lo,proc.max+hi
+	end
+	-- A total range can restrict combinations of optional material parts.
+	local lo,hi=options.min,options.max
+	assert((lo==nil or math.type(lo)=="integer" and lo>=0)
+		and (hi==nil or math.type(hi)=="integer" and hi>=0),"Invalid total Fusion Material count")
+	if lo then proc.min=math.max(proc.min,lo) end
+	if hi then proc.max=math.min(proc.max,hi) end
+	assert(proc.min>0 and proc.min<=proc.max,"Invalid total Fusion Material count")
+	return proc,codes
+end
+
+local function fusion_parts(...)
+	local parts={}
+	for i=1,select("#",...) do
+		local spec=select(i,...)
+		if type(spec)=="table" then
+			local part={}
+			for k,v in pairs(spec) do part[k]=v end
+			parts[i]=part
+		else
+			parts[i]={match=spec}
+		end
+	end
+	return parts
+end
+
+-- Material names and counts are properties of the card, not of a particular
+-- duel. Never call build at registration or store its results on the card.
+local function register_fusion(fc,options,parts,mode)
+	if fc:IsStatus(STATUS_COPYING_EFFECT) then return end
+	local mt=getmetatable(fc)
+	local proc,codes=compile_fusion(options,parts,mode)
+	-- Old Mix and MixRep provide their names and count bounds statically.
+	local metadata=options.metadata or {}
+	if metadata.material then
+		codes={}
+		for k,v in pairs(metadata.material) do
+			local code=v==true and k or v
+			assert(math.type(code)=="integer" and code>0,"Expected a Fusion Material code")
+			codes[code]=true
+		end
+		mt.material=codes
+	elseif mt.material==nil then
+		mt.material=codes
+	end
+	if metadata.material_count then
+		mt.material_count=metadata.material_count
+	elseif mt.material_count==nil then
+		mt.material_count={proc.min,proc.max}
+	end
+	for code in pairs(codes) do Auxiliary.AddCodeList(fc,code) end
+	local e1=Effect.CreateEffect(fc)
+	e1:SetType(EFFECT_TYPE_SINGLE)
+	e1:SetProperty(EFFECT_FLAG_CANNOT_DISABLE+EFFECT_FLAG_UNCOPYABLE)
+	e1:SetCode(EFFECT_FUSION_MATERIAL)
+	e1:SetCondition(function(e,g,gc,flags) return fusion_run(proc,e,g,gc,flags) end)
+	e1:SetOperation(function(e,tp,eg,ep,ev,re,r,rp,gc,flags) fusion_run(proc,e,eg,gc,flags,tp) end)
+	fc:RegisterEffect(e1)
+end
+
+---Register a Fusion Monster. Each part is a code, a function(c,fc,sub), or
+---{match=code|codes|filter,min=1,max=min}. Both options and parts accept
+---check(g,c,fc) after adding c to g and goal(g,fc) for the final assignment, with
+---optional check_classifier(c,g) and goal_classifier(c,g) respectively.
+---options.min and options.max can narrow the total count across all parts.
+---A part only sees materials assigned to it. Each card fills one part.
+---A normal match must remain valid when substitutes are allowed. Filters
+---must not introduce a group dependency only in that skipped branch.
+---A part may define build(mg,fc,sub,chkfnf,gc,tp,e) returning a matcher
+---or overrides for match and the four constraint fields. Counts stay fixed.
+---Optional options.metadata.material and material_count override inferred values.
+function Auxiliary.AddFusionProc(fc,options,...)
+	register_fusion(fc,options,fusion_parts(...))
+end
+
 ---Fusion monster, mixed materials (fixed count)
 ---@param fcard Card
 ---@param sub boolean Can be fusion summoned with substitute material
 ---@param insf boolean Can be fusion summoned with no material (Instant Fusion)
 ---@param ... number|function|table
 function Auxiliary.AddFusionProcMix(fcard,sub,insf,...)
-	if fcard:IsStatus(STATUS_COPYING_EFFECT) then return end
-	local val={...}
-	local fun={}
-	local mat={}
-	for i=1,#val do
-		if type(val[i])=='function' then
-			fun[i]=function(c,fc,subm,mg,sg) return val[i](c,fc,subm,mg,sg) and not c:IsHasEffect(6205579) end
-		elseif type(val[i])=='table' then
-			fun[i]=function(c,fc,subm,mg,sg)
-					for _,fcode in ipairs(val[i]) do
-						if type(fcode)=='function' then
-							if fcode(c,fc,subm,mg,sg) and not c:IsHasEffect(6205579) then return true end
-						elseif type(fcode)=='number' then
-							if c:IsFusionCode(fcode) or (subm and c:CheckFusionSubstitute(fc)) then return true end
-						end
-					end
-					return false
-			end
-			for _,fcode in ipairs(val[i]) do
-				if type(fcode)=='number' then mat[fcode]=true end
-			end
-		elseif type(val[i])=='number' then
-			fun[i]=function(c,fc,subm) return c:IsFusionCode(val[i]) or (subm and c:CheckFusionSubstitute(fc)) end
-			mat[val[i]]=true
+	local parts={}
+	for _,match in ipairs({...}) do
+		local last=parts[#parts]
+		if last and last.match==match then
+			last.min=last.min+1
+		else
+			parts[#parts+1]={match=match,min=1}
 		end
 	end
-	local mt=getmetatable(fcard)
-	if mt.material==nil then
-		mt.material=mat
+	register_fusion(fcard,{sub=sub,insf=insf},parts,"mix")
+end
+-- Compatibility factories receive filters that have already been wrapped.
+local function prepared_fusion(insf,sub,mode,filters,lo,hi)
+	local parts,distinct,dynamic={},{},false
+	for i,f in ipairs(filters) do
+		local last=parts[#parts]
+		if mode=="mix" and last and last.filter==f then
+			last.min,last.max=last.min+1,last.max+1
+		else
+			local part={filter=f,min=i==1 and lo or 1,max=i==1 and hi or 1}
+			if mode=="mix" and not Auxiliary.SimpleCardFilters[f] then part.build=function(resolve) return resolve(f) end end
+			if part.build then dynamic=true end
+			parts[#parts+1]=part
+			distinct[#distinct+1]=f
+		end
 	end
-	if mt.material_count==nil then
-		mt.material_count={#fun,#fun}
-	end
-	for index,_ in pairs(mat) do
-		Auxiliary.AddCodeList(fcard,index)
-	end
-	local e1=Effect.CreateEffect(fcard)
-	e1:SetType(EFFECT_TYPE_SINGLE)
-	e1:SetProperty(EFFECT_FLAG_CANNOT_DISABLE+EFFECT_FLAG_UNCOPYABLE)
-	e1:SetCode(EFFECT_FUSION_MATERIAL)
-	e1:SetCondition(Auxiliary.FConditionMix(insf,sub,table.unpack(fun)))
-	e1:SetOperation(Auxiliary.FOperationMix(insf,sub,table.unpack(fun)))
-	fcard:RegisterEffect(e1)
+	return {mode=mode,options={insf=insf,sub=sub},parts=parts,filters=distinct,
+		dynamic=dynamic,min=#filters-1+lo,max=#filters-1+hi}
 end
 function Auxiliary.FConditionMix(insf,sub,...)
-	--g:Material group(nil for Instant Fusion)
-	--gc:Material already used
-	--chkf: check field, default:PLAYER_NONE
-	--chkf&0x100: Not fusion summon, can use substitute (Hex-Sealed Fusion)
-	--chkf&0x200: Not fusion summon, can't use substitute ("Contact Fusion", Neos Fusion)
-	local funs={...}
-	return	function(e,g,gc,chkfnf)
-				if g==nil then return insf and Auxiliary.MustMaterialCheck(nil,e:GetHandlerPlayer(),EFFECT_MUST_BE_FMATERIAL) end
-				local c=e:GetHandler()
-				local tp=c:GetControler()
-				local hexsealed=chkfnf&0x100>0
-				local notfusion=chkfnf&0x200>0
-				local sub2=(sub or hexsealed) and not notfusion
-				local mg=g:Filter(Auxiliary.FConditionFilterMix,c,c,sub2,notfusion,table.unpack(funs))
-				if gc then
-					if not mg:IsContains(gc) then return false end
-					Duel.SetSelectedCard(gc)
-				end
-				return mg:CheckSubGroup(Auxiliary.FCheckMixGoal,#funs,#funs,tp,c,sub2,chkfnf,table.unpack(funs))
-			end
+	local proc=prepared_fusion(insf,sub,"mix",{...},1,1)
+	return function(e,g,gc,flags) return fusion_run(proc,e,g,gc,flags) end
 end
 function Auxiliary.FOperationMix(insf,sub,...)
-	local funs={...}
-	return	function(e,tp,eg,ep,ev,re,r,rp,gc,chkfnf)
-				local c=e:GetHandler()
-				local hexsealed=chkfnf&0x100>0
-				local notfusion=chkfnf&0x200>0
-				local sub2=(sub or hexsealed) and not notfusion
-				local cancel=notfusion and Duel.GetCurrentChain()==0
-				local mg=eg:Filter(Auxiliary.FConditionFilterMix,c,c,sub2,notfusion,table.unpack(funs))
-				if gc then Duel.SetSelectedCard(gc) end
-				Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_FMATERIAL)
-				local sg=mg:SelectSubGroup(tp,Auxiliary.FCheckMixGoal,cancel,#funs,#funs,tp,c,sub2,chkfnf,table.unpack(funs))
-				if sg then
-					Duel.SetFusionMaterial(sg)
-				else
-					Duel.SetFusionMaterial(Group.CreateGroup())
-				end
-			end
+	local proc=prepared_fusion(insf,sub,"mix",{...},1,1)
+	return function(e,tp,eg,ep,ev,re,r,rp,gc,flags) fusion_run(proc,e,eg,gc,flags,tp) end
 end
 function Auxiliary.FConditionFilterMix(c,fc,sub,notfusion,...)
 	local check_type=notfusion and SUMMON_TYPE_SPECIAL or SUMMON_TYPE_FUSION
@@ -984,101 +1692,17 @@ end
 ---@param maxc integer
 ---@param ... number|function|table
 function Auxiliary.AddFusionProcMixRep(fcard,sub,insf,fun1,minc,maxc,...)
-	if fcard:IsStatus(STATUS_COPYING_EFFECT) then return end
-	local val={fun1,...}
-	local fun={}
-	local mat={}
-	for i=1,#val do
-		if type(val[i])=='function' then
-			fun[i]=function(c,fc,subm) return val[i](c,fc,subm) and not c:IsHasEffect(6205579) end
-		elseif type(val[i])=='table' then
-			fun[i]=function(c,fc,subm)
-					for _,fcode in ipairs(val[i]) do
-						if type(fcode)=='function' then
-							if fcode(c,fc,subm) and not c:IsHasEffect(6205579) then return true end
-						elseif type(fcode)=='number' then
-							if c:IsFusionCode(fcode) or (subm and c:CheckFusionSubstitute(fc)) then return true end
-						end
-					end
-					return false
-			end
-			for _,fcode in ipairs(val[i]) do
-				if type(fcode)=='number' then mat[fcode]=true end
-			end
-		elseif type(val[i])=='number' then
-			fun[i]=function(c,fc,subm) return c:IsFusionCode(val[i]) or (subm and c:CheckFusionSubstitute(fc)) end
-			mat[val[i]]=true
-		end
-	end
-	local mt=getmetatable(fcard)
-	if mt.material==nil then
-		mt.material=mat
-	end
-	if mt.material_count==nil then
-		mt.material_count={#fun+minc-1,#fun+maxc-1}
-	end
-	for index,_ in pairs(mat) do
-		Auxiliary.AddCodeList(fcard,index)
-	end
-	local e1=Effect.CreateEffect(fcard)
-	e1:SetType(EFFECT_TYPE_SINGLE)
-	e1:SetProperty(EFFECT_FLAG_CANNOT_DISABLE+EFFECT_FLAG_UNCOPYABLE)
-	e1:SetCode(EFFECT_FUSION_MATERIAL)
-	e1:SetCondition(Auxiliary.FConditionMixRep(insf,sub,fun[1],minc,maxc,table.unpack(fun,2)))
-	e1:SetOperation(Auxiliary.FOperationMixRep(insf,sub,fun[1],minc,maxc,table.unpack(fun,2)))
-	fcard:RegisterEffect(e1)
+	local parts={{match=fun1,min=minc,max=maxc}}
+	for i,match in ipairs({...}) do parts[i+1]={match=match} end
+	register_fusion(fcard,{sub=sub,insf=insf},parts,"rep")
 end
 function Auxiliary.FConditionMixRep(insf,sub,fun1,minc,maxc,...)
-	local funs={...}
-	return	function(e,g,gc,chkfnf)
-				if g==nil then return insf and Auxiliary.MustMaterialCheck(nil,e:GetHandlerPlayer(),EFFECT_MUST_BE_FMATERIAL) end
-				local c=e:GetHandler()
-				local tp=c:GetControler()
-				local hexsealed=chkfnf&0x100>0
-				local notfusion=chkfnf&0x200>0
-				local sub2=(sub or hexsealed) and not notfusion
-				local mg=g:Filter(Auxiliary.FConditionFilterMix,c,c,sub2,notfusion,fun1,table.unpack(funs))
-				if gc then
-					if not mg:IsContains(gc) then return false end
-					local sg=Group.CreateGroup()
-					return Auxiliary.FSelectMixRep(gc,tp,mg,sg,c,sub2,chkfnf,fun1,minc,maxc,table.unpack(funs))
-				end
-				local sg=Group.CreateGroup()
-				return mg:IsExists(Auxiliary.FSelectMixRep,1,nil,tp,mg,sg,c,sub2,chkfnf,fun1,minc,maxc,table.unpack(funs))
-			end
+	local proc=prepared_fusion(insf,sub,"rep",{fun1,...},minc,maxc)
+	return function(e,g,gc,flags) return fusion_run(proc,e,g,gc,flags) end
 end
 function Auxiliary.FOperationMixRep(insf,sub,fun1,minc,maxc,...)
-	local funs={...}
-	return	function(e,tp,eg,ep,ev,re,r,rp,gc,chkfnf)
-				local c=e:GetHandler()
-				local tp=c:GetControler()
-				local hexsealed=chkfnf&0x100>0
-				local notfusion=chkfnf&0x200>0
-				local sub2=(sub or hexsealed) and not notfusion
-				local cancel=notfusion and Duel.GetCurrentChain()==0
-				local mg=eg:Filter(Auxiliary.FConditionFilterMix,c,c,sub2,notfusion,fun1,table.unpack(funs))
-				local sg=Group.CreateGroup()
-				if gc then sg:AddCard(gc) end
-				while sg:GetCount()<maxc+#funs do
-					local cg=mg:Filter(Auxiliary.FSelectMixRep,sg,tp,mg,sg,c,sub2,chkfnf,fun1,minc,maxc,table.unpack(funs))
-					if cg:GetCount()==0 then break end
-					local finish=Auxiliary.FCheckMixRepGoal(tp,sg,c,sub2,chkfnf,fun1,minc,maxc,table.unpack(funs))
-					local cancel_group=sg:Clone()
-					if gc then cancel_group:RemoveCard(gc) end
-					Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_FMATERIAL)
-					local tc=cg:SelectUnselect(cancel_group,tp,finish,cancel,minc+#funs,maxc+#funs)
-					if not tc then
-						if not finish then sg:Clear() end
-						break
-					end
-					if sg:IsContains(tc) then
-						sg:RemoveCard(tc)
-					else
-						sg:AddCard(tc)
-					end
-				end
-				Duel.SetFusionMaterial(sg)
-			end
+	local proc=prepared_fusion(insf,sub,"rep",{fun1,...},minc,maxc)
+	return function(e,tp,eg,ep,ev,re,r,rp,gc,flags) fusion_run(proc,e,eg,gc,flags,tp) end
 end
 function Auxiliary.FCheckMixRep(sg,g,fc,sub,chkf,fun1,minc,maxc,fun2,...)
 	if fun2 then
@@ -1148,15 +1772,19 @@ end
 function Auxiliary.FCheckMixRepSelected(c,...)
 	return Auxiliary.FCheckMixRepTemplate(c,Auxiliary.FCheckMixRepSelectedCond,...)
 end
-function Auxiliary.FCheckSelectMixRep(tp,mg,sg,g,fc,sub,chkfnf,fun1,minc,maxc,...)
-	local chkf=chkfnf&0xff
-	if Auxiliary.FCheckAdditional and not Auxiliary.FCheckAdditional(tp,g,fc) then return false end
-	if chkf==PLAYER_NONE or Duel.GetLocationCountFromEx(tp,tp,g,fc)>0 then
-		if minc<=0 and #{...}==0 and Auxiliary.FCheckMixRepGoalCheck(tp,g,fc,chkfnf) then return true end
-		return mg:IsExists(Auxiliary.FCheckSelectMixRepAll,1,g,tp,mg,sg,g,fc,sub,chkfnf,fun1,minc,maxc,...)
-	else
-		return mg:IsExists(Auxiliary.FCheckSelectMixRepM,1,g,tp,mg,sg,g,fc,sub,chkfnf,fun1,minc,maxc,...)
+function Auxiliary.FCheckSelectMixRep(tp,mg,sg,g,fc,sub,flags,fun1,minc,maxc,...)
+	-- g has already been assigned by the caller. Keep those cards in one
+	-- fixed part and solve only the remaining capacities.
+	local proc=prepared_fusion(false,sub,"rep",{fun1,...},math.max(minc,0),maxc)
+	if #g>0 then
+		local function fixed(c) return g:IsContains(c) end
+		proc.parts[#proc.parts+1]={filter=fixed,min=#g,max=#g}
+		proc.min,proc.max=proc.min+#g,proc.max+#g
 	end
+	local pool,matrix=fusion_pool(proc,mg,fc,sub,flags&0x200~=0)
+	if #pool==0 then return false end
+	local solve=fusion_search(proc,pool,matrix,tp,fc,nil,sub,flags)
+	return solve~=nil and solve(g,nil,false)
 end
 function Auxiliary.FCheckSelectMixRepAll(c,tp,mg,sg,g,fc,sub,chkf,fun1,minc,maxc,fun2,...)
 	if fun2 then
@@ -1180,19 +1808,12 @@ function Auxiliary.FCheckSelectMixRepM(c,tp,...)
 	return c:IsControler(tp) and c:IsLocation(LOCATION_MZONE)
 		and Auxiliary.FCheckMixRepTemplate(c,Auxiliary.FCheckSelectMixRep,tp,...)
 end
-function Auxiliary.FSelectMixRep(c,tp,mg,sg,fc,sub,chkfnf,...)
-	sg:AddCard(c)
-	local res=false
-	if Auxiliary.FCheckAdditional and not Auxiliary.FCheckAdditional(tp,sg,fc) then
-		res=false
-	elseif Auxiliary.FCheckMixRepGoal(tp,sg,fc,sub,chkfnf,...) then
-		res=true
-	else
-		local g=Group.CreateGroup()
-		res=sg:IsExists(Auxiliary.FCheckMixRepSelected,1,nil,tp,mg,sg,g,fc,sub,chkfnf,...)
-	end
-	sg:RemoveCard(c)
-	return res
+function Auxiliary.FSelectMixRep(c,tp,mg,sg,fc,sub,flags,fun1,minc,maxc,...)
+	local proc=prepared_fusion(false,sub,"rep",{fun1,...},minc,maxc)
+	local pool,matrix=fusion_pool(proc,mg,fc,sub,flags&0x200~=0)
+	if not pool:IsContains(c) then return false end
+	local solve=fusion_search(proc,pool,matrix,tp,fc,nil,sub,flags)
+	return solve~=nil and solve(sg,c,false)
 end
 
 ---Fusion monster, name + name
@@ -1232,11 +1853,7 @@ end
 ---@param sub boolean
 ---@param insf boolean
 function Auxiliary.AddFusionProcCodeRep(c,code1,cc,sub,insf)
-	local code={}
-	for i=1,cc do
-		code[i]=code1
-	end
-	Auxiliary.AddFusionProcMix(c,sub,insf,table.unpack(code))
+	register_fusion(c,{sub=sub,insf=insf},{{match=code1,min=cc}},"mix")
 end
 ---Fusion monster, name * minc to maxc
 ---@param c Card
@@ -1256,11 +1873,7 @@ end
 ---@param sub boolean
 ---@param insf boolean
 function Auxiliary.AddFusionProcCodeFun(c,code1,f,cc,sub,insf)
-	local fun={}
-	for i=1,cc do
-		fun[i]=f
-	end
-	Auxiliary.AddFusionProcMix(c,sub,insf,code1,table.unpack(fun))
+	register_fusion(c,{sub=sub,insf=insf},{{match=code1},{match=f,min=cc}},"mix")
 end
 ---Fusion monster, condition + condition
 ---@param c Card
@@ -1276,11 +1889,7 @@ end
 ---@param cc integer
 ---@param insf boolean
 function Auxiliary.AddFusionProcFunRep(c,f,cc,insf)
-	local fun={}
-	for i=1,cc do
-		fun[i]=f
-	end
-	Auxiliary.AddFusionProcMix(c,false,insf,table.unpack(fun))
+	register_fusion(c,{sub=false,insf=insf},{{match=f,min=cc}},"mix")
 end
 ---Fusion monster, condition * minc to maxc
 ---@param c Card
@@ -1298,11 +1907,7 @@ end
 ---@param cc integer
 ---@param insf boolean
 function Auxiliary.AddFusionProcFunFun(c,f1,f2,cc,insf)
-	local fun={}
-	for i=1,cc do
-		fun[i]=f2
-	end
-	Auxiliary.AddFusionProcMix(c,false,insf,f1,table.unpack(fun))
+	register_fusion(c,{sub=false,insf=insf},{{match=f1},{match=f2,min=cc}},"mix")
 end
 --Fusion monster, condition1 + condition2 * minc to maxc
 function Auxiliary.AddFusionProcFunFunRep(c,f1,f2,minc,maxc,insf)
@@ -1474,16 +2079,45 @@ function Auxiliary.AddFusionEffectProcUltimate(c,params)
 	return e1
 end
 Auxiliary.FMaterialBase=nil
+-- Resolve dynamic keys in the same scope as the check they describe.
+local function fusion_effect_checks(params,e,tp,fc,checking)
+	local t={fcheck=params.fcheck,fclassifier=params.fclassifier,
+		fgoalcheck=params.fgoalcheck,fgoalclassifier=params.fgoalclassifier,
+		gcheck=params.gcheck}
+	local target=fc
+	if checking then target=nil end
+	if params.get_gcheck then
+		t.gcheck=params.get_gcheck(e,tp,target)
+	end
+	if params.get_fcheck then
+		t.fcheck=params.get_fcheck(fc,e,tp)
+		t.fclassifier=nil
+	end
+	if params.get_fclassifier then t.fclassifier=params.get_fclassifier(fc,e,tp) end
+	if params.get_fgoalcheck then
+		t.fgoalcheck=params.get_fgoalcheck(fc,e,tp)
+		t.fgoalclassifier=nil
+	end
+	if params.get_fgoalclassifier then t.fgoalclassifier=params.get_fgoalclassifier(fc,e,tp) end
+	return t
+end
 function Auxiliary.FusionEffectUltimateFilter(c,e,tp,mg,chkf,params)
 	--mg,gc,f1,f2,get_fcheck,spsummon_nocheck
 	if not c:IsType(TYPE_FUSION) then return false end
 	if not c:IsCanBeSpecialSummoned(e,SUMMON_TYPE_FUSION,tp,params.spsummon_nocheck,false) then return false end
 	if params.filter1 and not params.filter1(c) then return false end
 	if params.filter2 and not params.filter2(c) then return false end
-	if params.get_fcheck then Auxiliary.FCheckAdditional=params.get_fcheck(c,e,tp) end
-	local res=c:CheckFusionMaterial(mg,params.gc,chkf)
-	if params.get_fcheck then Auxiliary.FCheckAdditional=nil end
-	return res
+	local config=params.checks or params
+	if params.chain then
+		-- Chain Material historically checks the dynamic Fusion condition
+		-- and the goal, without the ordinary material-pool restrictions.
+		local chain=params.chain
+		config={get_fcheck=chain.get_fcheck,get_fclassifier=chain.get_fclassifier,
+			fgoalcheck=chain.fgoalcheck,fgoalclassifier=chain.fgoalclassifier,
+			get_fgoalcheck=chain.get_fgoalcheck,get_fgoalclassifier=chain.get_fgoalclassifier}
+	end
+	local t=fusion_effect_checks(config,e,tp,c,true)
+	return Auxiliary.WithFusionChecks(t,Card.CheckFusionMaterial,c,mg,params.gc,chkf)
 end
 function Auxiliary.FusionEffectUltimateMatFilter(c,e,tp,f)
 	return not c:IsImmuneToEffect(e) and (not f or f(c,e,tp))
@@ -1511,20 +2145,12 @@ function Auxiliary.FusionEffectUltimateTarget(params)
 						:Filter(Auxiliary.FusionEffectUltimateMatLocFilter,nil,e,tp,LOCATION_EXTRA,params.extra_filter)
 					if gc then mg1:AddCard(gc) end
 					Auxiliary.FMaterialBase=mgbase:Filter(Auxiliary.IsInGroup,nil,mg1)
-					Auxiliary.FCheckAdditional=params.fcheck
-					Auxiliary.GCheckAdditional=params.gcheck
-					if params.get_gcheck then
-						Auxiliary.GCheckAdditional=params.get_gcheck(e,tp,nil)
-					end
-					Auxiliary.FGoalCheckAdditional=params.fgoalcheck
 					local res=Duel.IsExistingMatchingCard(Auxiliary.FusionEffectUltimateFilter,tp,LOCATION_EXTRA,0,1,nil,e,tp,mg1,chkf,{
 						filter1=params.filter,
 						gc=gc,
-						get_fcheck=params.get_fcheck,
+						checks=params,
 						spsummon_nocheck=params.spsummon_nocheck
 					})
-					Auxiliary.FCheckAdditional=nil
-					Auxiliary.GCheckAdditional=nil
 					if not res then
 						local ce=Duel.GetChainMaterial(tp)
 						if ce~=nil then
@@ -1535,12 +2161,11 @@ function Auxiliary.FusionEffectUltimateTarget(params)
 								filter1=params.filter,
 								filter2=mf,
 								gc=gc,
-								get_fcheck=params.get_fcheck
+								chain=params
 							})
 						end
 					end
 					Auxiliary.FMaterialBase=nil
-					Auxiliary.FGoalCheckAdditional=nil
 					return res
 				end
 				Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_EXTRA)
@@ -1587,20 +2212,12 @@ function Auxiliary.FusionEffectUltimateOperation(params)
 					:Filter(Auxiliary.FusionEffectUltimateMatLocFilter,nil,e,tp,LOCATION_EXTRA,params.extra_filter)
 				if gc then mg1:AddCard(gc) end
 				Auxiliary.FMaterialBase=mgbase:Filter(Auxiliary.IsInGroup,nil,mg1)
-				Auxiliary.FCheckAdditional=params.fcheck
-				Auxiliary.GCheckAdditional=params.gcheck
-				if params.get_gcheck then
-					Auxiliary.GCheckAdditional=params.get_gcheck(e,tp,nil)
-				end
-				Auxiliary.FGoalCheckAdditional=params.fgoalcheck
 				local sg1=Duel.GetMatchingGroup(Auxiliary.FusionEffectUltimateFilter,tp,LOCATION_EXTRA,0,nil,e,tp,mg1,chkf,{
 					filter1=params.filter,
 					gc=gc,
-					get_fcheck=params.get_fcheck,
+					checks=params,
 					spsummon_nocheck=params.spsummon_nocheck
 				})
-				Auxiliary.FCheckAdditional=nil
-				Auxiliary.GCheckAdditional=nil
 				local mg2=nil
 				local sg2=nil
 				local ce=Duel.GetChainMaterial(tp)
@@ -1612,7 +2229,7 @@ function Auxiliary.FusionEffectUltimateOperation(params)
 						filter1=params.filter,
 						filter2=mf,
 						gc=gc,
-						get_fcheck=params.get_fcheck
+						chain=params
 					})
 				end
 				if sg1:GetCount()>0 or (sg2~=nil and sg2:GetCount()>0) then
@@ -1621,14 +2238,9 @@ function Auxiliary.FusionEffectUltimateOperation(params)
 					Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
 					local tg=sg:Select(tp,1,1,nil)
 					local tc=tg:GetFirst()
-					Auxiliary.FCheckAdditional=params.fcheck
-					Auxiliary.GCheckAdditional=params.gcheck
-					if params.get_gcheck then
-						Auxiliary.GCheckAdditional=params.get_gcheck(e,tp,tc)
-					end
-					if params.get_fcheck then Auxiliary.FCheckAdditional=params.get_fcheck(tc,e,tp) end
+					local checks=fusion_effect_checks(params,e,tp,tc)
 					if sg1:IsContains(tc) and (sg2==nil or not sg2:IsContains(tc) or ce and not Duel.SelectYesNo(tp,ce:GetDescription())) then
-						local mat1=Duel.SelectFusionMaterial(tp,tc,mg1,gc,chkf)
+						local mat1=Auxiliary.WithFusionChecks(checks,Duel.SelectFusionMaterial,tp,tc,mg1,gc,chkf)
 						tc:SetMaterial(mat1)
 						if params.mat_operation2 then params.mat_operation2(e,tp,mat1) end
 						if params.grave_operation~=params.mat_operation then
@@ -1655,16 +2267,13 @@ function Auxiliary.FusionEffectUltimateOperation(params)
 						Duel.BreakEffect()
 						Duel.SpecialSummon(tc,SUMMON_TYPE_FUSION,tp,tp,params.spsummon_nocheck,false,POS_FACEUP)
 					elseif ce and mg2 then
-						local mat2=Duel.SelectFusionMaterial(tp,tc,mg2,gc,chkf)
+						local mat2=Auxiliary.WithFusionChecks(checks,Duel.SelectFusionMaterial,tp,tc,mg2,gc,chkf)
 						local fop=ce:GetOperation()
 						fop(ce,e,tp,tc,mat2)
 					end
 					tc:CompleteProcedure()
 					if params.foperation then params.foperation(e,tp,tc) end
 				end
-				Auxiliary.FCheckAdditional=nil
-				Auxiliary.GCheckAdditional=nil
-				Auxiliary.FGoalCheckAdditional=nil
 				Auxiliary.FMaterialBase=nil
 				if params.foperation2 then params.foperation2(e,tp,eg,ep,ev,re,r,rp) end
 			end
@@ -1803,12 +2412,13 @@ function Auxiliary.RitualCheckAdditionalLevel(c,rc)
 	end
 end
 function Auxiliary.RitualCheckAdditional(c,lv,greater_or_equal)
+	local check
 	if greater_or_equal=="Equal" then
-		return	function(g)
+		check=function(g)
 					return (not Auxiliary.RGCheckAdditional or Auxiliary.RGCheckAdditional(g)) and g:GetSum(Auxiliary.RitualCheckAdditionalLevel,c)<=lv
 				end
 	else
-		return	function(g,ec)
+		check=function(g,ec)
 					if ec then
 						return (not Auxiliary.RGCheckAdditional or Auxiliary.RGCheckAdditional(g,ec)) and g:GetSum(Auxiliary.RitualCheckAdditionalLevel,c)-Auxiliary.RitualCheckAdditionalLevel(ec,c)<=lv
 					else
@@ -1816,6 +2426,13 @@ function Auxiliary.RitualCheckAdditional(c,lv,greater_or_equal)
 					end
 				end
 	end
+	procedure_checks[check]=c
+	return check
+end
+function Auxiliary.RitualChecks(rc,lv,kind)
+	local key=Auxiliary.RitualClassifier(rc,Card.GetRitualLevel)
+	return {check=Auxiliary.RitualCheckAdditional(rc,lv,kind),check_classifier=key,
+		goal=Auxiliary.RitualCheck,goal_classifier=key}
 end
 function Auxiliary.RitualUltimateFilter(c,filter,e,tp,m1,m2,level_function,greater_or_equal,chk)
 	if bit.band(c:GetType(),0x81)~=0x81 or (filter and not filter(c,e,tp,chk)) or not c:IsCanBeSpecialSummoned(e,SUMMON_TYPE_RITUAL,tp,false,true) then return false end
@@ -1829,10 +2446,7 @@ function Auxiliary.RitualUltimateFilter(c,filter,e,tp,m1,m2,level_function,great
 		mg:RemoveCard(c)
 	end
 	local lv=level_function(c)
-	Auxiliary.GCheckAdditional=Auxiliary.RitualCheckAdditional(c,lv,greater_or_equal)
-	local res=mg:CheckSubGroup(Auxiliary.RitualCheck,1,lv,tp,c,lv,greater_or_equal)
-	Auxiliary.GCheckAdditional=nil
-	return res
+	return mg:CheckSubGroup(Auxiliary.RitualChecks(c,lv,greater_or_equal),1,lv,tp,c,lv,greater_or_equal)
 end
 function Auxiliary.RitualExtraFilter(c,f)
 	return c:GetLevel()>0 and f(c) and c:IsType(TYPE_MONSTER) and c:IsAbleToRemove()
@@ -1882,9 +2496,7 @@ function Auxiliary.RitualUltimateOperation(filter,level_function,greater_or_equa
 					end
 					Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_RELEASE)
 					local lv=level_function(tc)
-					Auxiliary.GCheckAdditional=Auxiliary.RitualCheckAdditional(tc,lv,greater_or_equal)
-					mat=mg:SelectSubGroup(tp,Auxiliary.RitualCheck,true,1,lv,tp,tc,lv,greater_or_equal)
-					Auxiliary.GCheckAdditional=nil
+					mat=mg:SelectSubGroup(tp,Auxiliary.RitualChecks(tc,lv,greater_or_equal),true,1,lv,tp,tc,lv,greater_or_equal)
 					if not mat then goto RitualUltimateSelectStart end
 					tc:SetMaterial(mat)
 					Duel.ReleaseRitualMaterial(mat)
@@ -2019,11 +2631,13 @@ function Auxiliary.PendCondition(e,c,og)
 	return g:IsExists(Auxiliary.PConditionFilter,1,nil,e,tp,lscale,rscale,eset)
 end
 function Auxiliary.PendOperationCheck(ft1,ft2,ft)
-	return	function(g)
+	local check=function(g)
 				local exg=g:Filter(Card.IsLocation,nil,LOCATION_EXTRA)
 				local mg=g-exg
 				return #g<=ft and #exg<=ft2 and #mg<=ft1
 			end
+	procedure_checks[check]=Auxiliary.PendClassifier
+	return check
 end
 function Auxiliary.PendOperation(e,tp,eg,ep,ev,re,r,rp,c,sg,og)
 	local rpz=Duel.GetFieldCard(tp,LOCATION_PZONE,1)
@@ -2074,9 +2688,8 @@ function Auxiliary.PendOperation(e,tp,eg,ep,ev,re,r,rp,c,sg,og)
 		tg=tg:Filter(Auxiliary.PConditionExtraFilterSpecific,nil,e,tp,lscale,rscale,ce)
 	end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-	Auxiliary.GCheckAdditional=Auxiliary.PendOperationCheck(ft1,ft2,ft)
-	local g=tg:SelectSubGroup(tp,Auxiliary.TRUE,true,1,math.min(#tg,ft))
-	Auxiliary.GCheckAdditional=nil
+	local checks={check=Auxiliary.PendOperationCheck(ft1,ft2,ft),check_classifier=Auxiliary.PendClassifier}
+	local g=tg:SelectSubGroup(tp,checks,true,1,math.min(#tg,ft))
 	if not g then return end
 	if ce then
 		Duel.Hint(HINT_CARD,0,ce:GetOwner():GetOriginalCode())
@@ -2118,7 +2731,7 @@ end
 ---@param f function|nil
 ---@param min integer
 ---@param max? integer
----@param gf? function
+---@param gf? function|table Optional goal or {check,check_classifier,goal,goal_classifier}
 ---@return Effect
 function Auxiliary.AddLinkProcedure(c,f,min,max,gf)
 	if max==nil then max=c:GetLink() end
@@ -2178,6 +2791,7 @@ function Auxiliary.LUncompatibilityFilter(c,sg,lc,tp)
 	return not Auxiliary.LCheckOtherMaterial(c,mg,lc,tp)
 end
 function Auxiliary.LCheckGoal(sg,tp,lc,gf,lmat)
+	if type(gf)=="table" then gf=gf.goal end
 	return sg:CheckWithSumEqual(Auxiliary.GetLinkCount,lc:GetLink(),#sg,#sg)
 		and Duel.GetLocationCountFromEx(tp,tp,sg,lc)>0 and (not gf or gf(sg,lc,tp))
 		and not sg:IsExists(Auxiliary.LUncompatibilityFilter,1,nil,sg,lc,tp)
@@ -2221,7 +2835,7 @@ function Auxiliary.LinkCondition(f,minct,maxct,gf)
 				local fg=Duel.GetMustMaterial(tp,EFFECT_MUST_BE_LMATERIAL)
 				if fg:IsExists(Auxiliary.MustMaterialCounterFilter,1,nil,mg) then return false end
 				Duel.SetSelectedCard(fg)
-				return mg:CheckSubGroup(Auxiliary.LCheckGoal,minc,maxc,tp,c,gf,lmat)
+				return mg:CheckSubGroup(material_group(mg,fg,gf,true,lmat,Auxiliary.LCheckGoal),minc,maxc,tp,c,gf,lmat)
 			end
 end
 function Auxiliary.LinkTarget(f,minct,maxct,gf)
@@ -2244,10 +2858,10 @@ function Auxiliary.LinkTarget(f,minct,maxct,gf)
 					mg:AddCard(lmat)
 				end
 				local fg=Duel.GetMustMaterial(tp,EFFECT_MUST_BE_LMATERIAL)
-				Duel.SetSelectedCard(fg)
 				Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_LMATERIAL)
 				local cancel=Duel.IsSummonCancelable()
-				local sg=mg:SelectSubGroup(tp,Auxiliary.LCheckGoal,cancel,minc,maxc,tp,c,gf,lmat)
+				Duel.SetSelectedCard(fg)
+				local sg=mg:SelectSubGroup(tp,material_group(mg,fg,gf,true,lmat,Auxiliary.LCheckGoal),cancel,minc,maxc,tp,c,gf,lmat)
 				if sg then
 					sg:KeepAlive()
 					e:SetLabelObject(sg)

@@ -47,6 +47,7 @@ function c78420796.target(e,tp,eg,ep,ev,re,r,rp,chk)
 		local chkf=tp
 		local mg1=Duel.GetMatchingGroup(c78420796.filter1,tp,LOCATION_DECK+LOCATION_EXTRA,0,nil)
 		aux.FGoalCheckAdditional=c78420796.fcheck
+		aux.FGoalCheckClassifier=Card.GetLocation
 		aux.GCheckAdditional=c78420796.gcheck
 		local res=Duel.IsExistingMatchingCard(c78420796.filter2,tp,LOCATION_EXTRA,0,1,nil,e,tp,mg1,nil,chkf)
 		if not res then
@@ -59,6 +60,7 @@ function c78420796.target(e,tp,eg,ep,ev,re,r,rp,chk)
 			end
 		end
 		aux.FGoalCheckAdditional=nil
+		aux.FGoalCheckClassifier=nil
 		aux.GCheckAdditional=nil
 		return res
 	end
@@ -69,6 +71,7 @@ function c78420796.operation(e,tp,eg,ep,ev,re,r,rp)
 	local chkf=tp
 	local mg1=Duel.GetMatchingGroup(c78420796.filter1,tp,LOCATION_DECK+LOCATION_EXTRA,0,nil)
 	aux.FGoalCheckAdditional=c78420796.fcheck
+	aux.FGoalCheckClassifier=Card.GetLocation
 	aux.GCheckAdditional=c78420796.gcheck
 	local sg1=Duel.GetMatchingGroup(c78420796.filter2,tp,LOCATION_EXTRA,0,nil,e,tp,mg1,nil,chkf)
 	local mg2=nil
@@ -100,6 +103,7 @@ function c78420796.operation(e,tp,eg,ep,ev,re,r,rp)
 		tc:CompleteProcedure()
 	end
 	aux.FGoalCheckAdditional=nil
+	aux.FGoalCheckClassifier=nil
 	aux.GCheckAdditional=nil
 end
 function c78420796.cdcon(e,tp,eg,ep,ev,re,r,rp)

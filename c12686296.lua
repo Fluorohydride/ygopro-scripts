@@ -3,7 +3,8 @@ local s,id,o=GetID()
 function s.initial_effect(c)
 	aux.AddCodeList(c,73206827)
 	--fusion summon
-	aux.AddFusionProcFunRep(c,s.ffilter,3,false)
+	aux.AddFusionProc(c,{insf=false},
+		{match=s.ffilter,min=3,check=aux.DifferentFusionCodes,check_classifier=aux.FusionCodeKey})
 	c:EnableReviveLimit()
 	aux.AddContactFusionProcedure(c,s.cffilter,LOCATION_MZONE,LOCATION_MZONE,Duel.SendtoGrave,REASON_COST)
 	--special summon condition
@@ -33,8 +34,8 @@ function s.initial_effect(c)
 	c:RegisterEffect(e2)
 end
 s.toss_coin=true
-function s.ffilter(c,fc,sub,mg,sg)
-	return c:IsFusionSetCard(0x5) and (not sg or not sg:IsExists(Card.IsFusionCode,1,c,c:GetFusionCode()))
+function s.ffilter(c)
+	return c:IsFusionSetCard(0x5)
 end
 function s.cffilter(c,fc)
 	return c:IsAbleToGraveAsCost() and (c:IsControler(fc:GetControler()) or c:IsFaceup())

@@ -21,9 +21,10 @@ end
 function s.fsfilter2(c,e,tp,m,chkf)
 	if not (c:IsType(TYPE_FUSION) and aux.IsMaterialListSetCard(c,0x8)
 		and c:IsCanBeSpecialSummoned(e,0,tp,true,false)) then return false end
-	aux.FCheckAdditional=c.hero_fusion_check or s.fscheck
+	aux.FCheckAdditional,aux.FCheckClassifier=aux.FusionCheckPair(c,"hero_fusion",s.fscheck,aux.FilterBoolFunction(Card.IsFusionSetCard,0x8))
 	local res=c:CheckFusionMaterial(m,nil,chkf,true)
 	aux.FCheckAdditional=nil
+	aux.FCheckClassifier=nil
 	return res
 end
 function s.fscheck(tp,sg,fc)
@@ -48,9 +49,10 @@ function s.fsop(e,tp,eg,ep,ev,re,r,rp)
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
 		local tg=sg:Select(tp,1,1,nil)
 		local tc=tg:GetFirst()
-		aux.FCheckAdditional=tc.hero_fusion_check or s.fscheck
+		aux.FCheckAdditional,aux.FCheckClassifier=aux.FusionCheckPair(tc,"hero_fusion",s.fscheck,aux.FilterBoolFunction(Card.IsFusionSetCard,0x8))
 		local mat=Duel.SelectFusionMaterial(tp,tc,mg,nil,chkf,true)
 		aux.FCheckAdditional=nil
+		aux.FCheckClassifier=nil
 		local cf=mat:Filter(s.fscfilter,nil)
 		if cf:GetCount()>0 then
 			Duel.ConfirmCards(1-tp,cf)

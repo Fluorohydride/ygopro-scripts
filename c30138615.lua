@@ -3,7 +3,8 @@ local s,id,o=GetID()
 function s.initial_effect(c)
 	c:EnableReviveLimit()
 	--fusion summon
-	aux.AddFusionProcFunRep(c,s.ffilter,2,true)
+	aux.AddFusionProc(c,{insf=true},
+		{match=s.ffilter,min=2,check=aux.DifferentFusionRaces,check_classifier=Card.GetRace})
 	--equip
 	local e1=Effect.CreateEffect(c)
 	e1:SetDescription(aux.Stringid(id,0))
@@ -53,8 +54,8 @@ end
 function s.eqcon(e,tp,eg,ep,ev,re,r,rp)
 	return e:GetHandler():GetBattledGroupCount()>0
 end
-function s.ffilter(c,fc,sub,mg,sg)
-	return c:IsRace(RACE_ILLUSION+RACE_SPELLCASTER+RACE_FIEND) and (not sg or not sg:IsExists(Card.IsRace,1,c,c:GetRace()))
+function s.ffilter(c)
+	return c:IsRace(RACE_ILLUSION+RACE_SPELLCASTER+RACE_FIEND)
 end
 function s.eqfilter(c,tp)
 	return c:IsAbleToChangeControler() and (c:IsFacedown() or not c:IsForbidden() and c:CheckUniqueOnField(tp))

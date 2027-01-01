@@ -43,7 +43,7 @@ function c28577986.operation(e,tp,eg,ep,ev,re,r,rp)
 	local sg=Duel.GetMatchingGroup(c28577986.spfilter,tp,LOCATION_DECK,0,nil,slv,e,tp)
 	if sg:GetCount()==0 then return end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-	local tg=sg:SelectSubGroup(tp,c28577986.gselect,false,1,ft,slv)
+	local tg=sg:SelectSubGroup(tp,{goal=c28577986.gselect,goal_classifier=Card.GetLevel},false,1,ft,slv)
 	Duel.SpecialSummon(tg,0,tp,tp,false,false,POS_FACEUP)
 	Duel.BreakEffect()
 	Duel.SendtoGrave(tc,REASON_EFFECT)

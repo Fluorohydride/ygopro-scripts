@@ -45,7 +45,7 @@ function c50766506.operation(e,tp,eg,ep,ev,re,r,rp)
 	local sg=Duel.GetMatchingGroup(c50766506.spfilter,tp,LOCATION_DECK,0,nil,slv,e,tp)
 	if sg:GetCount()==0 then return end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-	local tg=sg:SelectSubGroup(tp,c50766506.gselect,false,1,ft,slv)
+	local tg=sg:SelectSubGroup(tp,{goal=c50766506.gselect,goal_classifier=Card.GetLevel},false,1,ft,slv)
 	local cg=Group.CreateGroup()
 	for tc in aux.Next(tg) do
 		Duel.SpecialSummonStep(tc,0,tp,tp,false,false,POS_FACEUP_ATTACK+POS_FACEDOWN_DEFENSE)

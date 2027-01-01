@@ -2,7 +2,8 @@
 function c35187185.initial_effect(c)
 	--fusion material
 	c:EnableReviveLimit()
-	aux.AddFusionProcFunRep(c,c35187185.ffilter,2,true)
+	aux.AddFusionProc(c,{insf=true},
+		{match=c35187185.ffilter,min=2,check=aux.DifferentFusionAttributes,check_classifier=aux.FusionAttributeKey})
 	--attribute
 	local e1=Effect.CreateEffect(c)
 	e1:SetType(EFFECT_TYPE_SINGLE)
@@ -37,8 +38,8 @@ function c35187185.initial_effect(c)
 	e3:SetOperation(c35187185.spop)
 	c:RegisterEffect(e3)
 end
-function c35187185.ffilter(c,fc,sub,mg,sg)
-	return c:IsFusionSetCard(0x131) and (not sg or not sg:IsExists(Card.IsFusionAttribute,1,c,c:GetFusionAttribute()))
+function c35187185.ffilter(c)
+	return c:IsFusionSetCard(0x131)
 end
 function c35187185.cfilter(c,tp)
 	return c:IsPreviousLocation(LOCATION_MZONE) and c:IsPreviousControler(tp)

@@ -1,7 +1,8 @@
 --ダイノルフィア・ケントレギナ
 function c48832775.initial_effect(c)
 	c:EnableReviveLimit()
-	aux.AddFusionProcFunRep(c,c48832775.ffilter,2,true)
+	aux.AddFusionProc(c,{insf=true},
+		{match=c48832775.ffilter,min=2,check=aux.DifferentFusionCodes,check_classifier=aux.FusionCodeKey})
 	--atk down
 	local e1=Effect.CreateEffect(c)
 	e1:SetType(EFFECT_TYPE_SINGLE)
@@ -34,8 +35,8 @@ function c48832775.initial_effect(c)
 	e3:SetOperation(c48832775.spop)
 	c:RegisterEffect(e3)
 end
-function c48832775.ffilter(c,fc,sub,mg,sg)
-	return c:IsFusionSetCard(0x173) and (not sg or not sg:IsExists(Card.IsFusionCode,1,c,c:GetFusionCode()))
+function c48832775.ffilter(c)
+	return c:IsFusionSetCard(0x173)
 end
 function c48832775.adval(e,c)
 	return -Duel.GetLP(e:GetHandlerPlayer())

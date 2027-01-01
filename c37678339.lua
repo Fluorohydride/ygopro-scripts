@@ -3,7 +3,8 @@ function c37678339.initial_effect(c)
 	aux.AddCodeList(c,74665651,1050355,35187185)
 	--fusion material
 	c:EnableReviveLimit()
-	aux.AddFusionProcFunRep(c,c37678339.ffilter,2,true)
+	aux.AddFusionProc(c,{insf=true},
+		{match=c37678339.ffilter,min=2,check=aux.DifferentFusionAttributes,check_classifier=aux.FusionAttributeKey})
 	--attribute
 	local e1=Effect.CreateEffect(c)
 	e1:SetType(EFFECT_TYPE_SINGLE)
@@ -38,8 +39,8 @@ function c37678339.initial_effect(c)
 	e3:SetOperation(c37678339.spop)
 	c:RegisterEffect(e3)
 end
-function c37678339.ffilter(c,fc,sub,mg,sg)
-	return c:IsFusionSetCard(0x131) and (not sg or not sg:IsExists(Card.IsFusionAttribute,1,c,c:GetFusionAttribute()))
+function c37678339.ffilter(c)
+	return c:IsFusionSetCard(0x131)
 end
 function c37678339.discon(e,tp,eg,ep,ev,re,r,rp)
 	return not e:GetHandler():IsStatus(STATUS_BATTLE_DESTROYED) and re:IsActiveType(TYPE_MONSTER)

@@ -61,6 +61,9 @@ s.material_setcode=0x3b
 function s.red_eyes_fusion_check(tp,sg,fc)
 	return aux.gffcheck(sg,Card.IsFusionCode,74677422,s.mfilter,nil)
 end
+function s.red_eyes_fusion_classifier(c,g,fc)
+	return (c:IsFusionCode(74677422) and 1 or 0)+(s.mfilter(c) and 2 or 0)
+end
 function s.dcfilter(c)
 	return c:IsReason(REASON_EFFECT)
 end

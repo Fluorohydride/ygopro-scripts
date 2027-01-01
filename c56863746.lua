@@ -66,10 +66,10 @@ function s.distg(e,tp,eg,ep,ev,re,r,rp,chk)
 	local g=Duel.GetMatchingGroup(s.costfilter,tp,LOCATION_GRAVE,0,nil,atk)
 	if chk==0 then
 		if e:GetLabel()~=100 then return false end
-		return g:CheckSubGroup(s.fselect,1,#g,atk)
+		return g:CheckSubGroup({goal=s.fselect,goal_classifier=Card.GetAttack},1,#g,atk)
 	end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_REMOVE)
-	local sg=g:SelectSubGroup(tp,s.fselect,false,1,#g,atk)
+	local sg=g:SelectSubGroup(tp,{goal=s.fselect,goal_classifier=Card.GetAttack},false,1,#g,atk)
 	Duel.Remove(sg,POS_FACEUP,REASON_COST)
 	Duel.SetOperationInfo(0,CATEGORY_NEGATE,eg,1,0,0)
 	if re:GetHandler():IsDestructable() and re:GetHandler():IsRelateToEffect(re) then

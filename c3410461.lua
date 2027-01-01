@@ -46,6 +46,9 @@ end
 function c3410461.branded_fusion_check(tp,sg,fc)
 	return #sg<2 or aux.gffcheck(sg,Card.IsFusionCode,68468459,Card.IsRace,RACE_DRAGON)
 end
+function c3410461.branded_fusion_classifier(c,g,fc)
+	return (c:IsFusionCode(68468459) and 1 or 0)+(c:IsRace(RACE_DRAGON) and 2 or 0)
+end
 function c3410461.cfilter(c,fc)
 	return c:IsAbleToGraveAsCost() and (c:IsControler(fc:GetControler()) or c:IsFaceup())
 end

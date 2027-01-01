@@ -41,15 +41,12 @@ function s.gcheck(g)
 end
 function s.spcost(e,tp,eg,ep,ev,re,r,rp,chk)
 	local g=Duel.GetMatchingGroup(s.rfilter,tp,LOCATION_EXTRA,0,nil)
-	aux.GCheckAdditional=s.gcheck
 	if chk==0 then
-		local res=g:CheckSubGroup(s.fselect,1,g:GetCount(),tp)
-		aux.GCheckAdditional=nil
+		local res=g:CheckSubGroup({check=s.gcheck,check_classifier=Card.GetLink,goal=s.fselect,goal_classifier=Card.GetLink},1,g:GetCount(),tp)
 		return res
 	end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_REMOVE)
-	local rg=g:SelectSubGroup(tp,s.fselect,false,1,g:GetCount(),tp)
-	aux.GCheckAdditional=nil
+	local rg=g:SelectSubGroup(tp,{check=s.gcheck,check_classifier=Card.GetLink,goal=s.fselect,goal_classifier=Card.GetLink},false,1,g:GetCount(),tp)
 	Duel.Remove(rg,POS_FACEUP,REASON_COST)
 end
 function s.sptg(e,tp,eg,ep,ev,re,r,rp,chk)

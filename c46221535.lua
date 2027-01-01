@@ -63,10 +63,10 @@ function s.thtg(e,tp,eg,ep,ev,re,r,rp,chk)
 	local _,maxlv=tg:GetMaxGroup(Card.GetLevel)
 	if chk==0 then
 		if not e:IsCostChecked() then return false end
-		return cg:CheckSubGroup(s.fselect,1,maxlv,tg)
+		return cg:CheckSubGroup({goal=s.fselect,goal_classifier=aux.TRUE},1,maxlv,tg)
 	end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_REMOVE)
-	local rg=cg:SelectSubGroup(tp,s.fselect,false,1,maxlv,tg)
+	local rg=cg:SelectSubGroup(tp,{goal=s.fselect,goal_classifier=aux.TRUE},false,1,maxlv,tg)
 	Duel.Remove(rg,POS_FACEUP,REASON_COST)
 	e:SetLabel(rg:GetCount())
 	Duel.SetOperationInfo(0,CATEGORY_TOHAND,nil,1,tp,LOCATION_DECK)

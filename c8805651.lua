@@ -63,8 +63,10 @@ function s.rstg(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then
 		local mg=Duel.GetRitualMaterial(tp)
 		aux.RCheckAdditional=s.rcheck(c)
+		aux.RCheckClassifier=function(mc) return mc==c end
 		local res=mg:IsContains(c) and Duel.IsExistingMatchingCard(s.rsfilter,tp,LOCATION_GRAVE,0,1,nil,e,tp,mg)
 		aux.RCheckAdditional=nil
+		aux.RCheckClassifier=nil
 		return res and Duel.GetFlagEffect(tp,id)==0
 	end
 	Duel.RegisterFlagEffect(tp,id+o,RESET_CHAIN,0,1)
@@ -77,6 +79,7 @@ function s.rsop(e,tp,eg,ep,ev,re,r,rp)
 	::cancel::
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
 	aux.RCheckAdditional=s.rcheck(c)
+	aux.RCheckClassifier=function(mc) return mc==c end
 	local tg=Duel.SelectMatchingCard(tp,aux.NecroValleyFilter(s.rsfilter),tp,LOCATION_GRAVE,0,1,1,nil,e,tp,mg)
 	local tc=tg:GetFirst()
 	if tc then
@@ -88,14 +91,14 @@ function s.rsop(e,tp,eg,ep,ev,re,r,rp)
 		end
 		if not mg:IsContains(c) then
 			aux.RCheckAdditional=nil
+			aux.RCheckClassifier=nil
 		end
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_RELEASE)
 		Duel.SetSelectedCard(c)
-		aux.GCheckAdditional=aux.RitualCheckAdditional(tc,tc:GetLevel(),"Greater")
-		local mat=mg:SelectSubGroup(tp,aux.RitualCheck,true,1,tc:GetLevel(),tp,tc,tc:GetLevel(),"Greater")
-		aux.GCheckAdditional=nil
+		local mat=mg:SelectSubGroup(tp,aux.RitualChecks(tc,tc:GetLevel(),"Greater"),true,1,tc:GetLevel(),tp,tc,tc:GetLevel(),"Greater")
 		if not mat then
 			aux.RCheckAdditional=nil
+			aux.RCheckClassifier=nil
 			goto cancel
 		end
 		tc:SetMaterial(mat)
@@ -105,4 +108,5 @@ function s.rsop(e,tp,eg,ep,ev,re,r,rp)
 		tc:CompleteProcedure()
 	end
 	aux.RCheckAdditional=nil
+	aux.RCheckClassifier=nil
 end

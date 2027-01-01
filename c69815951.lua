@@ -106,15 +106,11 @@ function c69815951.tgcost(e,tp,eg,ep,ev,re,r,rp,chk)
 	local g=Duel.GetMatchingGroup(c69815951.costfilter,tp,LOCATION_GRAVE,0,nil)
 	if chk==0 then
 		if not chk1 then return false end
-		aux.GCheckAdditional=c69815951.gcheck(maxatk)
-		local res=g:CheckSubGroup(c69815951.fselect,1,#g,chk1,chk2)
-		aux.GCheckAdditional=nil
+		local res=g:CheckSubGroup({check=c69815951.gcheck(maxatk),check_classifier=Card.GetAttack,goal=c69815951.fselect,goal_classifier=Card.GetAttack},1,#g,chk1,chk2)
 		return res
 	end
-	aux.GCheckAdditional=c69815951.gcheck(maxatk)
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_REMOVE)
-	local sg=g:SelectSubGroup(tp,c69815951.fselect,false,1,#g,chk1,chk2)
-	aux.GCheckAdditional=nil
+	local sg=g:SelectSubGroup(tp,{check=c69815951.gcheck(maxatk),check_classifier=Card.GetAttack,goal=c69815951.fselect,goal_classifier=Card.GetAttack},false,1,#g,chk1,chk2)
 	if sg:GetSum(Card.GetAttack)==4000 then
 		e:SetLabel(100,2)
 	else

@@ -104,9 +104,7 @@ function c95209656.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then
 		if ft<=0 then return false end
 		local ct=math.min(ft,#g)
-		aux.GCheckAdditional=c95209656.gcheck
-		local res=g:CheckSubGroup(c95209656.fselect,1,ct)
-		aux.GCheckAdditional=nil
+		local res=g:CheckSubGroup({check=c95209656.gcheck,check_classifier=Card.GetAttack,goal=c95209656.fselect,goal_classifier=Card.GetAttack},1,ct)
 		return res
 	end
 	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_GRAVE)
@@ -117,10 +115,8 @@ function c95209656.spop(e,tp,eg,ep,ev,re,r,rp)
 	if ft>1 and Duel.IsPlayerAffectedByEffect(tp,59822133) then ft=1 end
 	if ft<=0 then return end
 	local ct=math.min(ft,#g)
-	aux.GCheckAdditional=c95209656.gcheck
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-	local sg=g:SelectSubGroup(tp,c95209656.fselect,false,1,ct)
-	aux.GCheckAdditional=nil
+	local sg=g:SelectSubGroup(tp,{check=c95209656.gcheck,check_classifier=Card.GetAttack,goal=c95209656.fselect,goal_classifier=Card.GetAttack},false,1,ct)
 	if sg then
 		for tc in aux.Next(sg) do
 			if Duel.SpecialSummonStep(tc,0,tp,tp,false,aux.DrytronSpSummonType(tc),POS_FACEUP) and aux.DrytronSpSummonType(tc) then

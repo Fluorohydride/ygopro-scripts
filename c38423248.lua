@@ -35,6 +35,9 @@ end
 function s.synchro_fusion_check(tp,sg,fc)
 	return aux.gffcheck(sg,s.sfcfilter,fc,Card.IsFusionType,TYPE_SYNCHRO)
 end
+function s.synchro_fusion_classifier(c,g,fc)
+	return (s.sfcfilter(c,fc) and 1 or 0)+(c:IsFusionType(TYPE_SYNCHRO) and 2 or 0)
+end
 function s.rmfilter(c,tp)
 	return c:IsType(TYPE_FUSION+TYPE_SYNCHRO+TYPE_XYZ+TYPE_LINK)
 		and c:IsAbleToRemove()

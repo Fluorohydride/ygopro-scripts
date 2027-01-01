@@ -3,7 +3,8 @@ local s,id,o=GetID()
 function s.initial_effect(c)
 	--fusion material
 	c:EnableReviveLimit()
-	aux.AddFusionProcFunRep(c,s.ffilter,2,true)
+	aux.AddFusionProc(c,{insf=true},
+		{match=s.ffilter,min=2,goal=s.matgoal,goal_classifier=s.matkey})
 	--to grave
 	local e1=Effect.CreateEffect(c)
 	e1:SetDescription(aux.Stringid(id,0))
@@ -28,8 +29,14 @@ function s.initial_effect(c)
 	e2:SetOperation(s.spop)
 	c:RegisterEffect(e2)
 end
-function s.ffilter(c,fc,sub,mg,sg)
-	return c:IsRace(RACE_FIEND) and (not sg or sg:FilterCount(aux.TRUE,c)==0 or sg:IsExists(Card.IsFusionAttribute,1,c,c:GetFusionAttribute()))
+function s.ffilter(c)
+	return c:IsRace(RACE_FIEND)
+end
+function s.matgoal(g)
+	return aux.SameValueCheck(g,Card.GetFusionAttribute)
+end
+function s.matkey(c)
+	return c:GetFusionAttribute()
 end
 function s.tgcon(e,tp,eg,ep,ev,re,r,rp)
 	return e:GetHandler():IsSummonType(SUMMON_TYPE_FUSION)

@@ -34,6 +34,7 @@ function c69270537.activate(e,tp,eg,ep,ev,re,r,rp)
 	if tc:IsRelateToEffect(e) and tc:IsFaceup() and Duel.SendtoDeck(tc,nil,SEQ_DECKSHUFFLE,REASON_EFFECT)~=0
 		and tc:IsLocation(LOCATION_EXTRA) then
 		aux.FCheckAdditional=c69270537.fcheck(tp)
+		aux.FCheckClassifier=aux.TRUE
 		local sg=Duel.GetMatchingGroup(c69270537.spfilter,tp,LOCATION_DECK,0,nil,e,tp,tc)
 		if tc:CheckFusionMaterial(sg,nil,PLAYER_NONE,true) and Duel.SelectYesNo(tp,aux.Stringid(69270537,0)) then
 			Duel.BreakEffect()
@@ -41,5 +42,6 @@ function c69270537.activate(e,tp,eg,ep,ev,re,r,rp)
 			Duel.SpecialSummon(mats,0,tp,tp,false,false,POS_FACEUP)
 		end
 		aux.FCheckAdditional=nil
+		aux.FCheckClassifier=nil
 	end
 end

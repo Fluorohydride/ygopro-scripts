@@ -36,8 +36,14 @@ end
 function c44146295.synchro_fusion_check(tp,sg,fc)
 	return aux.gffcheck(sg,c44146295.sfcfilter,fc,Card.IsFusionType,TYPE_SYNCHRO)
 end
+function c44146295.synchro_fusion_classifier(c,g,fc)
+	return (c44146295.sfcfilter(c,fc) and 1 or 0)+(c:IsFusionType(TYPE_SYNCHRO) and 2 or 0)
+end
 function c44146295.branded_fusion_check(tp,sg,fc)
 	return aux.gffcheck(sg,Card.IsFusionCode,68468459,Card.IsFusionType,TYPE_FUSION+TYPE_SYNCHRO+TYPE_XYZ+TYPE_LINK)
+end
+function c44146295.branded_fusion_classifier(c,g,fc)
+	return (c:IsFusionCode(68468459) and 1 or 0)+(c:IsFusionType(TYPE_FUSION+TYPE_SYNCHRO+TYPE_XYZ+TYPE_LINK) and 2 or 0)
 end
 function c44146295.rmcon(e,tp,eg,ep,ev,re,r,rp)
 	return e:GetHandler():GetFlagEffectLabel(44146295)~=Duel.GetTurnCount()-1

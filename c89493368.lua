@@ -81,8 +81,8 @@ end
 function c89493368.spcost(e,tp,eg,ep,ev,re,r,rp,chk)
 	local c=e:GetHandler()
 	local g=Duel.GetMatchingGroup(c89493368.spcostfilter,tp,LOCATION_MZONE,0,c)
-	if chk==0 then return c:IsAbleToGraveAsCost() and g:CheckSubGroupEach(c89493368.spchecks,c89493368.fgoal,tp,c) end
-	local sg=g:SelectSubGroupEach(tp,c89493368.spchecks,false,c89493368.fgoal,tp,c)
+	if chk==0 then return c:IsAbleToGraveAsCost() and g:CheckSubGroupEach(c89493368.spchecks,{goal=c89493368.fgoal,goal_classifier=aux.OffFieldClassifier},tp,c) end
+	local sg=g:SelectSubGroupEach(tp,c89493368.spchecks,false,{goal=c89493368.fgoal,goal_classifier=aux.OffFieldClassifier},tp,c)
 	sg:AddCard(c)
 	Duel.SendtoGrave(sg,REASON_COST)
 end

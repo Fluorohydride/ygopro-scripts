@@ -28,6 +28,12 @@ end
 function c77402960.exfilter2(c)
 	return c:IsFaceup() and c:IsType(TYPE_PENDULUM)
 end
+function c77402960.classifier(c,g)
+	return c:GetLocation()..","..
+		c:GetCode()..","..
+		(c77402960.exfilter1(c) and 1 or 0)..","..
+		(c77402960.exfilter2(c) and 1 or 0)
+end
 function c77402960.fselect(g,ft1,ft2,ect,ft)
 	return aux.dncheck(g) and #g<=ft and #g<=ect
 		and g:FilterCount(c77402960.exfilter1,nil)<=ft1
@@ -48,7 +54,7 @@ function c77402960.activate(e,tp,eg,ep,ev,re,r,rp)
 		local sg=Duel.GetMatchingGroup(c77402960.spfilter,tp,LOCATION_EXTRA,0,nil,e,tp)
 		if sg:GetCount()>0 then
 			Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-			local rg=sg:SelectSubGroup(tp,c77402960.fselect,false,1,4,ft1,ft2,ect,ft)
+			local rg=sg:SelectSubGroup(tp,{goal=c77402960.fselect,goal_classifier=c77402960.classifier},false,1,4,ft1,ft2,ect,ft)
 			if rg then
 				local fid=c:GetFieldID()
 				local tc=rg:GetFirst()

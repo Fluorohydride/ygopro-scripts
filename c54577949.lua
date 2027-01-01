@@ -73,7 +73,7 @@ function s.setop(e,tp,eg,ep,ev,re,r,rp)
 		local g=Duel.GetMatchingGroup(aux.NecroValleyFilter(s.placefilter),tp,LOCATION_EXTRA+LOCATION_GRAVE,0,nil,tp)
 		if g:GetCount()>0 then
 			Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TOFIELD)
-			local sg=g:SelectSubGroup(tp,s.gcheck,false,1,ft,tp)
+			local sg=g:SelectSubGroup(tp,{goal=s.gcheck,goal_classifier=Card.GetCode},false,1,ft,tp)
 			for tc in aux.Next(sg) do
 				Duel.MoveToField(tc,tp,tp,LOCATION_SZONE,POS_FACEUP,true)
 				local e1=Effect.CreateEffect(e:GetHandler())

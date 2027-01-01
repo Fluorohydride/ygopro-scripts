@@ -56,9 +56,11 @@ function s.efftg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 	local mg2=Duel.GetMatchingGroup(s.mfilter2,tp,LOCATION_EXTRA,0,nil)
 	mg1:Merge(mg2)
 	aux.FCheckAdditional=s.fcheck
+	aux.FCheckClassifier=Card.GetLocation
 	aux.GCheckAdditional=s.gcheck
 	local res2=Duel.IsExistingMatchingCard(s.fspfilter,tp,LOCATION_EXTRA,0,1,nil,e,tp,mg1,nil,chkf)
 	aux.FCheckAdditional=nil
+	aux.FCheckClassifier=nil
 	aux.GCheckAdditional=nil
 	if not res2 then
 		local ce=Duel.GetChainMaterial(tp)
@@ -109,9 +111,11 @@ function s.effop(e,tp,eg,ep,ev,re,r,rp)
 		local mg2=Duel.GetMatchingGroup(s.mfilter2,tp,LOCATION_EXTRA,0,nil,e)
 		mg1:Merge(mg2)
 		aux.FCheckAdditional=s.fcheck
+		aux.FCheckClassifier=Card.GetLocation
 		aux.GCheckAdditional=s.gcheck
 		local sg1=Duel.GetMatchingGroup(s.fspfilter,tp,LOCATION_EXTRA,0,nil,e,tp,mg1,nil,chkf)
 		aux.FCheckAdditional=nil
+		aux.FCheckClassifier=nil
 		aux.GCheckAdditional=nil
 		local mg3,sg2=nil,nil
 		local ce=Duel.GetChainMaterial(tp)
@@ -129,9 +133,11 @@ function s.effop(e,tp,eg,ep,ev,re,r,rp)
 			local tc=sg:Select(tp,1,1,nil):GetFirst()
 			if sg1:IsContains(tc) and (sg2==nil or not sg2:IsContains(tc) or ce and not Duel.SelectYesNo(tp,ce:GetDescription())) then
 				aux.FCheckAdditional=s.fcheck
+				aux.FCheckClassifier=Card.GetLocation
 				aux.GCheckAdditional=s.gcheck
 				local mat=Duel.SelectFusionMaterial(tp,tc,mg1,nil,chkf)
 				aux.FCheckAdditional=nil
+				aux.FCheckClassifier=nil
 				aux.GCheckAdditional=nil
 				if #mat==0 then goto cancel end
 				tc:SetMaterial(mat)

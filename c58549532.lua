@@ -32,6 +32,7 @@ function c58549532.target(e,tp,eg,ep,ev,re,r,rp,chk)
 		local mg1=Duel.GetFusionMaterial(tp)
 		mg1:Merge(Duel.GetMatchingGroup(c58549532.filter0,tp,LOCATION_EXTRA,0,nil,e))
 		aux.FCheckAdditional=c58549532.fcheck
+		aux.FCheckClassifier=Card.GetLocation
 		aux.GCheckAdditional=c58549532.gcheck
 		local res=Duel.IsExistingMatchingCard(c58549532.filter2,tp,LOCATION_EXTRA,0,1,nil,e,tp,mg1,nil,chkf)
 		if not res then
@@ -44,6 +45,7 @@ function c58549532.target(e,tp,eg,ep,ev,re,r,rp,chk)
 			end
 		end
 		aux.FCheckAdditional=nil
+		aux.FCheckClassifier=nil
 		aux.GCheckAdditional=nil
 		return res
 	end
@@ -54,6 +56,7 @@ function c58549532.activate(e,tp,eg,ep,ev,re,r,rp)
 	local mg1=Duel.GetFusionMaterial(tp):Filter(c58549532.filter1,nil,e)
 	mg1:Merge(Duel.GetMatchingGroup(c58549532.filter0,tp,LOCATION_EXTRA,0,nil,e))
 	aux.FCheckAdditional=c58549532.fcheck
+	aux.FCheckClassifier=Card.GetLocation
 	aux.GCheckAdditional=c58549532.gcheck
 	local sg1=Duel.GetMatchingGroup(c58549532.filter2,tp,LOCATION_EXTRA,0,nil,e,tp,mg1,nil,chkf)
 	local mg2=nil
@@ -85,5 +88,6 @@ function c58549532.activate(e,tp,eg,ep,ev,re,r,rp)
 		tc:CompleteProcedure()
 	end
 	aux.FCheckAdditional=nil
+	aux.FCheckClassifier=nil
 	aux.GCheckAdditional=nil
 end

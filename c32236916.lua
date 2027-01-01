@@ -24,9 +24,9 @@ function s.gcheck(g)
 end
 function s.cost(e,tp,eg,ep,ev,re,r,rp,chk)
 	local g=Duel.GetMatchingGroup(s.rmfilter,tp,LOCATION_EXTRA,0,nil)
-	if chk==0 then return g:CheckSubGroup(s.gcheck,3,3) end
+	if chk==0 then return g:CheckSubGroup({goal=s.gcheck,goal_classifier=s.cfilter},3,3) end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_REMOVE)
-	local sg=g:SelectSubGroup(tp,s.gcheck,false,3,3)
+	local sg=g:SelectSubGroup(tp,{goal=s.gcheck,goal_classifier=s.cfilter},false,3,3)
 	Duel.Remove(sg,POS_FACEUP,REASON_COST)
 end
 function s.thfilter(c)

@@ -28,6 +28,7 @@ c64599569.material_setcode=0x1093
 function c64599569.cyber_fusion_check(tp,sg,fc)
 	return sg:IsExists(Card.IsFusionCode,1,nil,70095154)
 end
+c64599569.cyber_fusion_classifier=aux.FilterBoolFunction(Card.IsFusionCode,70095154)
 function c64599569.sumcon(e,tp,eg,ep,ev,re,r,rp)
 	return e:GetHandler():IsSummonType(SUMMON_TYPE_FUSION)
 end

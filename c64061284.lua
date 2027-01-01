@@ -36,9 +36,11 @@ function c64061284.target(e,tp,eg,ep,ev,re,r,rp,chk)
 		if mg:IsExists(c64061284.filterchk,1,nil) and mg2:GetCount()>0 then
 			mg:Merge(mg2)
 			aux.FCheckAdditional=c64061284.fcheck
+			aux.FCheckClassifier=function(mc) return c64061284.filterchk(mc) and 2 or mc:IsLocation(LOCATION_DECK) end
 		end
 		local res=Duel.IsExistingMatchingCard(c64061284.filter2,tp,LOCATION_EXTRA,0,1,nil,e,tp,mg,nil,chkf)
 		aux.FCheckAdditional=nil
+		aux.FCheckClassifier=nil
 		if not res then
 			local ce=Duel.GetChainMaterial(tp)
 			if ce~=nil then
@@ -58,9 +60,11 @@ function c64061284.activate(e,tp,eg,ep,ev,re,r,rp)
 	if mg1:IsExists(c64061284.filterchk,1,nil) and mg2:GetCount()>0 then
 		mg1:Merge(mg2)
 		aux.FCheckAdditional=c64061284.fcheck
+		aux.FCheckClassifier=function(mc) return c64061284.filterchk(mc) and 2 or mc:IsLocation(LOCATION_DECK) end
 	end
 	local sg1=Duel.GetMatchingGroup(c64061284.filter2,tp,LOCATION_EXTRA,0,nil,e,tp,mg1,nil,chkf)
 	aux.FCheckAdditional=nil
+	aux.FCheckClassifier=nil
 	local mg2=nil
 	local sg2=nil
 	local ce=Duel.GetChainMaterial(tp)
@@ -78,8 +82,10 @@ function c64061284.activate(e,tp,eg,ep,ev,re,r,rp)
 	if not tc then return end
 	if sg1:IsContains(tc) and (sg2==nil or not sg2:IsContains(tc) or not Duel.SelectYesNo(tp,ce:GetDescription())) then
 		aux.FCheckAdditional=c64061284.fcheck
+		aux.FCheckClassifier=function(mc) return c64061284.filterchk(mc) and 2 or mc:IsLocation(LOCATION_DECK) end
 		local mat1=Duel.SelectFusionMaterial(tp,tc,mg1,nil,chkf)
 		aux.FCheckAdditional=nil
+		aux.FCheckClassifier=nil
 		tc:SetMaterial(mat1)
 		Duel.SendtoGrave(mat1,REASON_EFFECT+REASON_MATERIAL+REASON_FUSION)
 		Duel.BreakEffect()

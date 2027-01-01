@@ -2,7 +2,8 @@
 function c79194594.initial_effect(c)
 	--fusion summon
 	c:EnableReviveLimit()
-	aux.AddFusionProcFunRep(c,c79194594.ffilter,2,true)
+	aux.AddFusionProc(c,{insf=true},
+		{match=c79194594.ffilter,min=2,check=aux.DifferentFusionAttributes,check_classifier=aux.FusionAttributeKey})
 	--destroy
 	local e1=Effect.CreateEffect(c)
 	e1:SetDescription(aux.Stringid(79194594,0))
@@ -38,8 +39,8 @@ function c79194594.initial_effect(c)
 	e3:SetOperation(c79194594.thop)
 	c:RegisterEffect(e3)
 end
-function c79194594.ffilter(c,fc,sub,mg,sg)
-	return c:IsFusionSetCard(0x157) and (not sg or not sg:IsExists(Card.IsFusionAttribute,1,c,c:GetFusionAttribute()))
+function c79194594.ffilter(c)
+	return c:IsFusionSetCard(0x157)
 end
 function c79194594.descon(e,tp,eg,ep,ev,re,r,rp)
 	return e:GetHandler():IsSummonType(SUMMON_TYPE_FUSION)

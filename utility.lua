@@ -48,12 +48,18 @@ function bit.replace(r,v,field,width)
 	return (r&~(m<<f))|((v&m)<< f)
 end
 
----Subgroup check function
+---Legacy subgroup check. Pass {check,check_classifier,goal,goal_classifier} instead.
+---@deprecated
 ---@param sg Group
 ---@param c Card|nil
 ---@param g Group
 ---@return boolean
 Auxiliary.GCheckAdditional=function(sg,c,g) return true end
+
+local default_additional=Auxiliary.GCheckAdditional
+function Auxiliary.HasGCheckAdditional()
+	return Auxiliary.GCheckAdditional and Auxiliary.GCheckAdditional~=default_additional
+end
 
 --the table of xyz number
 Auxiliary.xyz_number={}
@@ -463,11 +469,35 @@ function Auxiliary.FilterEqualFunction(f,value,...)
 				return f(target,table.unpack(ext_params,1,ext_params.n))==value
 			end
 end
+-- Known single-card predicates need no legacy Fusion group probe.
+-- Do not retain short-lived closures created during effect resolution.
+Auxiliary.SimpleCardFilters=setmetatable({
+	[Auxiliary.TRUE]=true,[Auxiliary.FALSE]=true,
+	[Card.IsFaceup]=true,[Card.IsFacedown]=true,[Card.IsOnField]=true,
+	[Card.IsLocation]=true,[Card.IsCode]=true,[Card.IsSetCard]=true,
+	[Card.IsType]=true,[Card.IsRace]=true,[Card.IsAttribute]=true,
+	[Card.IsLevel]=true,[Card.IsLevelBelow]=true,[Card.IsLevelAbove]=true,
+	[Card.IsRank]=true,[Card.IsLink]=true,
+	[Card.IsAttackBelow]=true,[Card.IsAttackAbove]=true,
+	[Card.IsFusionCode]=true,[Card.IsFusionSetCard]=true,
+	[Card.IsFusionType]=true,[Card.IsFusionAttribute]=true
+},{__mode="k"})
 function Auxiliary.FilterBoolFunction(f,...)
 	local ext_params=table.pack(...)
-	return	function(target)
-				return f(target,table.unpack(ext_params,1,ext_params.n))
-			end
+	local function filter(target)
+		return f(target,table.unpack(ext_params,1,ext_params.n))
+	end
+	-- Only target and the bound arguments reach f, never the Fusion groups.
+	Auxiliary.SimpleCardFilters[filter]=true
+	return filter
+end
+---Declare a predicate independent of Fusion Material groups. Without bound
+---arguments forward all inputs. Otherwise keep only the card and bound values.
+function Auxiliary.SimpleFilter(f,...)
+	if select("#",...)>0 then return Auxiliary.FilterBoolFunction(f,...) end
+	local function filter(...) return f(...) end
+	Auxiliary.SimpleCardFilters[filter]=true
+	return filter
 end
 function Auxiliary.GetValueType(v)
 	local t=type(v)
@@ -1213,10 +1243,189 @@ function Auxiliary.GetMultiLinkedZone(tp)
 	end
 	return multi_linked_zone
 end
+---Group equal keys without ever replacing the cards offered to the player.
+---The classifier sees the original pool, even during recursive searches.
+function Auxiliary.GroupClasses(g,classifier,checks)
+	local classes,index={},{}
+	-- A classifier may iterate g itself.
+	for c in Auxiliary.Next(g:Clone()) do
+		local key=classifier(c,g)
+		local branch=index
+		local valid
+		if checks then
+			valid={}
+			for i,f in ipairs(checks) do
+				local ok=not not f(c)
+				valid[i]=ok
+				branch[ok]=branch[ok] or {}
+				branch=branch[ok]
+			end
+		end
+		local class=key~=nil and branch[key]
+		if not class then
+			class={valid=valid,key=key}
+			classes[#classes+1]=class
+			if key~=nil then branch[key]=class end
+		end
+		class[#class+1]=c
+	end
+	return classes
+end
+
+-- Restrict the automatic shortcuts to predicates whose dependencies are known.
+local distinct={
+	[Auxiliary.dncheck]=Card.GetCode,[Auxiliary.dlvcheck]=Card.GetLevel,
+	[Auxiliary.dabcheck]=Card.GetAttribute,[Auxiliary.drccheck]=Card.GetRace,
+	[Auxiliary.drkcheck]=Card.GetRank,[Auxiliary.dlkcheck]=Card.GetLink
+}
+function Auxiliary.CardTypeClassifier(c,g)
+	return c:GetType()&7
+end
+function Auxiliary.OffFieldClassifier(c,g)
+	if not c:IsLocation(LOCATION_ONFIELD) then return true end
+end
+local function get_classifier(f,checks,args)
+	local additional=args.check
+	if additional==default_additional then additional=nil end
+	if f==Auxiliary.TRUE and distinct[additional] then return distinct[additional],true end
+	if not additional and distinct[f] then return distinct[f],true end
+	if f==Auxiliary.mzctcheck and (not additional or distinct[additional]) then
+		if not additional then return Auxiliary.OffFieldClassifier end
+		return function(c)
+			if Auxiliary.OffFieldClassifier(c) then return distinct[additional](c) end
+		end
+	end
+	if checks and f==Auxiliary.TRUE and not additional then return Auxiliary.TRUE end
+	if not checks and not additional and (f==Auxiliary.gfcheck or f==Auxiliary.gffcheck) then
+		local f1,a1,f2,a2=table.unpack(args,1,args.n)
+		if f==Auxiliary.gfcheck then f2,a2=f1,f2 end
+		return function(c) return (f1(c,a1) and 1 or 0)+(f2(c,a2) and 2 or 0) end
+	end
+	if Auxiliary.GetProcedureClassifier then return Auxiliary.GetProcedureClassifier(f,additional,args) end
+end
+
+-- A function uses the legacy global hook. An object owns its entire
+-- predicate. The check sees the newly added card in sg, whereas the goal
+-- receives the original varargs. A missing key never removes a check.
+local function group_predicates(f,args)
+	if f==nil then return Auxiliary.TRUE end
+	if type(f)=="function" then
+		args.check=Auxiliary.GCheckAdditional
+		return f
+	end
+	args.object=true
+	if f.check then args.check=function(sg,c) return f.check(sg,c) end end
+	local goal=f.goal or Auxiliary.TRUE
+	if f.check and not f.check_classifier or f.goal and not f.goal_classifier then return goal end
+	if not f.check then return goal,f.goal and f.goal_classifier or Auxiliary.TRUE end
+	if not f.goal or f.check_classifier==f.goal_classifier then return goal,f.check_classifier end
+	local keys={}
+	return goal,function(c,g)
+		local a=f.check_classifier(c,g)
+		if a==nil then return nil end
+		local b=f.goal_classifier(c,g)
+		if b==nil then return nil end
+		local row=keys[a]
+		if not row then row={} keys[a]=row end
+		if not row[b] then row[b]={} end
+		return row[b]
+	end
+end
+local function check_forced(args,fg)
+	if not args.object or not args.check or #fg==0 then return true end
+	local sg=Group.CreateGroup()
+	for c in Auxiliary.Next(fg) do
+		sg:AddCard(c)
+		if not args.check(sg,c) then return false end
+	end
+	return true
+end
+
+-- A state records the remaining multiplicity of each class. Selected cards
+-- outside the pool are fixed for the lifetime of this search.
+local function classified_search(g,sg,f,min,max,args,checks,explicit)
+	local classifier,unique=explicit,false
+	if not classifier then
+		if args.object then return end
+		classifier,unique=get_classifier(f,checks,args)
+		if not classifier then return end
+	end
+	local classes=Auxiliary.GroupClasses(g,classifier,checks)
+	if #classes==#g and not unique then return end
+	local memo,size={},0
+	local remaining={}
+	local additional=args.check
+	local function search(candidates)
+		local key
+		if not candidates then
+			key=table.concat(remaining,",")
+			if memo[key]~=nil then return memo[key] end
+		end
+		local pos=#sg+1
+		for i,class in ipairs(classes) do
+			if remaining[i]>0 and (not checks or class.valid[pos]) then
+				local c
+				for _,tc in ipairs(class) do
+					if not sg:IsContains(tc) then c=tc break end
+				end
+				sg:AddCard(c)
+				remaining[i]=remaining[i]-1
+				local ok=(not additional or additional(sg,c,g))
+					and (pos>=min and f(sg,table.unpack(args,1,args.n)) or pos<max and search())
+				remaining[i]=remaining[i]+1
+				sg:RemoveCard(c)
+				if ok then
+					if not candidates then
+						if size<8192 then memo[key]=true size=size+1 end
+						return true
+					end
+					for _,tc in ipairs(class) do
+						if not sg:IsContains(tc) then candidates:AddCard(tc) end
+					end
+				end
+			end
+		end
+		if key and size<8192 then memo[key]=false size=size+1 end
+		return false
+	end
+	return function(candidates)
+		for i,class in ipairs(classes) do
+			local n=0
+			for _,tc in ipairs(class) do
+				if not sg:IsContains(tc) then n=n+1 end
+			end
+			remaining[i]=n
+		end
+		-- A pure distinctness constraint has a direct completion test.
+		if unique and not checks then
+			local used={}
+			for tc in Auxiliary.Next(sg) do
+				local k=classifier(tc)
+				if used[k] then return false end
+				used[k]=true
+			end
+			local n=#sg
+			for i,class in ipairs(classes) do
+				if remaining[i]>0 and not used[class.key] then n=n+1 end
+			end
+			if n<min then return false end
+			if candidates then
+				for _,class in ipairs(classes) do
+					if not used[class.key] then
+						for _,tc in ipairs(class) do candidates:AddCard(tc) end
+					end
+				end
+			end
+			return true
+		end
+		return search(candidates)
+	end
+end
+
 Auxiliary.SubGroupCaptured=nil
 function Auxiliary.CheckGroupRecursive(c,sg,g,f,min,max,ext_params)
 	sg:AddCard(c)
-	if Auxiliary.GCheckAdditional and not Auxiliary.GCheckAdditional(sg,c,g) then
+	if ext_params.check and not ext_params.check(sg,c,g) then
 		sg:RemoveCard(c)
 		return false
 	end
@@ -1227,7 +1436,7 @@ function Auxiliary.CheckGroupRecursive(c,sg,g,f,min,max,ext_params)
 end
 function Auxiliary.CheckGroupRecursiveCapture(c,sg,g,f,min,max,ext_params)
 	sg:AddCard(c)
-	if Auxiliary.GCheckAdditional and not Auxiliary.GCheckAdditional(sg,c,g) then
+	if ext_params.check and not ext_params.check(sg,c,g) then
 		sg:RemoveCard(c)
 		return false
 	end
@@ -1243,7 +1452,7 @@ function Auxiliary.CheckGroupRecursiveCapture(c,sg,g,f,min,max,ext_params)
 end
 ---
 ---@param g Group
----@param f function
+---@param f function|table
 ---@param min? integer
 ---@param max? integer
 ---@param ... any
@@ -1253,10 +1462,44 @@ function Group.CheckSubGroup(g,f,min,max,...)
 	max=max or #g
 	if min>max then return false end
 	local ext_params=table.pack(...)
+	local classifier
+	f,classifier=group_predicates(f,ext_params)
 	local sg=Duel.GrabSelectedCard()
+	if not check_forced(ext_params,sg) then return false end
 	if #sg>max or #(g+sg)<min then return false end
-	if #sg==max and (not f(sg,...) or Auxiliary.GCheckAdditional and not Auxiliary.GCheckAdditional(sg,nil,g)) then return false end
-	if #sg>=min and #sg<=max and f(sg,...) and (not Auxiliary.GCheckAdditional or Auxiliary.GCheckAdditional(sg,nil,g)) then return true end
+	if #sg>=min and f(sg,...) and (ext_params.object or not ext_params.check or ext_params.check(sg,nil,g)) then return true end
+	if #sg==max then return false end
+	-- For an easy positive, testing a single prefix can be cheaper than
+	-- computing keys for the entire pool. A miss still needs the full search.
+	if classifier and #sg==0 and min>0 and (min==1 or #g>8 and min<=5) then
+		local trial=Group.CreateGroup()
+		for c in Auxiliary.Next(g:Clone()) do
+			trial:AddCard(c)
+			if ext_params.check and not ext_params.check(trial,c) then break end
+			if #trial==min then
+				if f(trial,...) then return true end
+				break
+			end
+		end
+	end
+	if not ext_params.object and #sg==0 and min>0 then
+		local key=(not ext_params.check or ext_params.check==default_additional) and distinct[f] or f==Auxiliary.TRUE and distinct[ext_params.check]
+		if key then
+			if #g<=8 then return g:GetClassCount(key)>=min end
+			local seen,n={},0
+			for c in Auxiliary.Next(g:Clone()) do
+				local k=key(c)
+				if not seen[k] then
+					seen[k]=true
+					n=n+1
+					if n>=min then return true end
+				end
+			end
+			return false
+		end
+	end
+	local run=(classifier or max>2 and #g>5 and f~=Auxiliary.TRUE) and classified_search(g,sg,f,min,max,ext_params,nil,classifier)
+	if run then return run() end
 	local eg=g:Clone()
 	for c in Auxiliary.Next(g-sg) do
 		if Auxiliary.CheckGroupRecursive(c,sg,eg,f,min,max,ext_params) then return true end
@@ -1267,7 +1510,7 @@ end
 ---
 ---@param g Group
 ---@param tp integer
----@param f function
+---@param f function|table
 ---@param cancelable boolean
 ---@param min? integer
 ---@param max? integer
@@ -1278,27 +1521,35 @@ function Group.SelectSubGroup(g,tp,f,cancelable,min,max,...)
 	min=min or 1
 	max=max or #g
 	local ext_params=table.pack(...)
+	local classifier
+	f,classifier=group_predicates(f,ext_params)
 	local sg=Group.CreateGroup()
 	local fg=Duel.GrabSelectedCard()
+	if not check_forced(ext_params,fg) then return nil end
 	if #fg>max or min>max or #(g+fg)<min then return nil end
 	for tc in Auxiliary.Next(fg) do
 		fg:SelectUnselect(sg,tp,false,false,min,max)
 	end
 	sg:Merge(fg)
+	local run=classified_search(g,sg,f,min,max,ext_params,nil,classifier)
 	local finish=(#sg>=min and #sg<=max and f(sg,...))
 	while #sg<max do
 		local cg=Group.CreateGroup()
-		local eg=g:Clone()
-		for c in Auxiliary.Next(g-sg) do
-			if not cg:IsContains(c) then
-				if Auxiliary.CheckGroupRecursiveCapture(c,sg,eg,f,min,max,ext_params) then
-					cg:Merge(Auxiliary.SubGroupCaptured)
-				else
-					eg:RemoveCard(c)
+		if run then
+			run(cg)
+		else
+			local eg=g:Clone()
+			for c in Auxiliary.Next(g-sg) do
+				if not cg:IsContains(c) then
+					if Auxiliary.CheckGroupRecursiveCapture(c,sg,eg,f,min,max,ext_params) then
+						cg:Merge(Auxiliary.SubGroupCaptured)
+					else
+						eg:RemoveCard(c)
+					end
 				end
 			end
+			cg:Sub(sg)
 		end
-		cg:Sub(sg)
 		finish=(#sg>=min and #sg<=max and f(sg,...))
 		if #cg==0 then break end
 		local cancel=not finish and cancelable
@@ -1337,7 +1588,7 @@ function Auxiliary.CheckGroupRecursiveEach(c,sg,g,f,checks,ext_params)
 		return false
 	end
 	sg:AddCard(c)
-	if Auxiliary.GCheckAdditional and not Auxiliary.GCheckAdditional(sg,c,g) then
+	if ext_params.check and not ext_params.check(sg,c,g) then
 		sg:RemoveCard(c)
 		return false
 	end
@@ -1353,14 +1604,29 @@ end
 ---
 ---@param g Group
 ---@param checks table
----@param f? function
+---@param f? function|table
 ---@param ... any
 ---@return boolean
 function Group.CheckSubGroupEach(g,checks,f,...)
-	if f==nil then f=Auxiliary.TRUE end
 	if #g<#checks then return false end
 	local ext_params=table.pack(...)
+	local classifier
+	f,classifier=group_predicates(f,ext_params)
 	local sg=Group.CreateGroup()
+	-- A greedy match is a positive witness only. On a conflict, search all
+	-- assignments so that earlier cards can change slots.
+	if not ext_params.object and f==Auxiliary.TRUE and (not ext_params.check or ext_params.check==default_additional) and #checks>0 then
+		for _,check in ipairs(checks) do
+			local c=g:SearchCard(check)
+			if not c then return false end
+			if sg:IsContains(c) then break end
+			sg:AddCard(c)
+		end
+		if #sg==#checks then return true end
+		sg:Clear()
+	end
+	local run=classified_search(g,sg,f,#checks,#checks,ext_params,checks,classifier)
+	if run then return run() end
 	return g:IsExists(Auxiliary.CheckGroupRecursiveEach,1,sg,sg,g,f,checks,ext_params)
 end
 ---
@@ -1368,18 +1634,26 @@ end
 ---@param tp integer
 ---@param checks table
 ---@param cancelable? boolean
----@param f? function
+---@param f? function|table
 ---@param ... any
 ---@return Group
 function Group.SelectSubGroupEach(g,tp,checks,cancelable,f,...)
 	if cancelable==nil then cancelable=false end
-	if f==nil then f=Auxiliary.TRUE end
 	local ct=#checks
 	local ext_params=table.pack(...)
+	local classifier
+	f,classifier=group_predicates(f,ext_params)
 	local sg=Group.CreateGroup()
 	local finish=false
+	local run=classified_search(g,sg,f,ct,ct,ext_params,checks,classifier)
 	while #sg<ct do
-		local cg=g:Filter(Auxiliary.CheckGroupRecursiveEach,sg,sg,g,f,checks,ext_params)
+		local cg
+		if run then
+			cg=Group.CreateGroup()
+			run(cg)
+		else
+			cg=g:Filter(Auxiliary.CheckGroupRecursiveEach,sg,sg,g,f,checks,ext_params)
+		end
 		if #cg==0 then break end
 		local tc=cg:SelectUnselect(sg,tp,false,cancelable,ct,ct)
 		if not tc then break end

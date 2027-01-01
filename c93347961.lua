@@ -3,7 +3,8 @@ local s,id,o=GetID()
 function s.initial_effect(c)
 	--fusion material
 	c:EnableReviveLimit()
-	aux.AddFusionProcFunRep(c,s.ffilter,2,true)
+	aux.AddFusionProc(c,{insf=true},
+		{match=s.ffilter,min=2,check=aux.DifferentFusionAttributes,check_classifier=aux.FusionAttributeKey})
 	--spsummon condition
 	local e0=Effect.CreateEffect(c)
 	e0:SetType(EFFECT_TYPE_SINGLE)
@@ -41,8 +42,8 @@ function s.initial_effect(c)
 	c:RegisterEffect(e3)
 end
 s.material_setcode=0x8
-function s.ffilter(c,fc,sub,mg,sg)
-	return c:IsFusionSetCard(0x3008) and (not sg or not sg:IsExists(Card.IsFusionAttribute,1,c,c:GetFusionAttribute()))
+function s.ffilter(c)
+	return c:IsFusionSetCard(0x3008)
 end
 function s.valcheck(e,c)
 	local mg=c:GetMaterial()

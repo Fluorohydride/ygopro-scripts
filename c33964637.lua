@@ -1,7 +1,8 @@
 --影六武衆－リハン
 function c33964637.initial_effect(c)
 	c:EnableReviveLimit()
-	aux.AddFusionProcFunRep(c,c33964637.ffilter,3,true)
+	aux.AddFusionProc(c,{insf=true},
+		{match=c33964637.ffilter,min=3,check=aux.DifferentFusionAttributes,check_classifier=aux.FusionAttributeKey})
 	aux.AddContactFusionProcedure(c,Card.IsAbleToGraveAsCost,LOCATION_MZONE,0,Duel.SendtoGrave,REASON_COST)
 	--special summon condition
 	local e1=Effect.CreateEffect(c)
@@ -42,8 +43,8 @@ end
 function c33964637.splimit(e,se,sp,st)
 	return not e:GetHandler():IsLocation(LOCATION_EXTRA)
 end
-function c33964637.ffilter(c,fc,sub,mg,sg)
-	return c:IsFusionSetCard(0x103d) and (not sg or not sg:IsExists(Card.IsFusionAttribute,1,c,c:GetFusionAttribute()))
+function c33964637.ffilter(c)
+	return c:IsFusionSetCard(0x103d)
 end
 function c33964637.costfilter(c,tp)
 	return c:IsSetCard(0x103d) and c:IsAbleToRemoveAsCost() and (c:IsLocation(LOCATION_HAND) or c:IsFaceup())

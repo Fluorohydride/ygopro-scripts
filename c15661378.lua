@@ -2,7 +2,8 @@
 function c15661378.initial_effect(c)
 	--fusion summon
 	c:EnableReviveLimit()
-	aux.AddFusionProcFunRep(c,c15661378.ffilter,3,false)
+	aux.AddFusionProc(c,{insf=false},
+		{match=aux.TRUE,min=3,check=aux.DifferentFusionCodes,check_classifier=aux.FusionCodeKey})
 	aux.AddContactFusionProcedure(c,Card.IsAbleToRemoveAsCost,LOCATION_MZONE,0,Duel.Remove,POS_FACEUP,REASON_COST+REASON_MATERIAL):SetValue(SUMMON_VALUE_SELF)
 	--material limit
 	local e0=Effect.CreateEffect(c)
@@ -36,9 +37,6 @@ function c15661378.initial_effect(c)
 	e4:SetValue(c15661378.valcheck)
 	e4:SetLabelObject(e3)
 	c:RegisterEffect(e4)
-end
-function c15661378.ffilter(c,fc,sub,mg,sg)
-	return not sg or not sg:IsExists(Card.IsFusionCode,1,c,c:GetFusionCode())
 end
 function c15661378.matlimit(e,c,fc,st)
 	if st~=SUMMON_TYPE_FUSION then return true end

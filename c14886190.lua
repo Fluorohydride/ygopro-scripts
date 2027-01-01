@@ -26,6 +26,12 @@ end
 function c14886190.exfilter2(c)
 	return c:IsFaceup() and c:IsType(TYPE_PENDULUM) or c:IsFacedown() and c:IsType(TYPE_LINK)
 end
+function c14886190.classifier(c,g)
+	return c:GetLocation()..","..
+		c:GetCode()..","..
+		(c14886190.exfilter1(c) and 1 or 0)..","..
+		(c14886190.exfilter2(c) and 1 or 0)
+end
 function c14886190.fselect(g,ft1,ft2,ect,ft)
 	return aux.dncheck(g) and #g<=ft and #g<=ect
 		and g:FilterCount(c14886190.exfilter1,nil)<=ft1
@@ -74,7 +80,7 @@ function c14886190.activate(e,tp,eg,ep,ev,re,r,rp)
 					Duel.BreakEffect()
 					local sg=Duel.GetMatchingGroup(c14886190.spfilter,tp,LOCATION_EXTRA,0,nil,e,tp)
 					Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-					local rg=sg:SelectSubGroup(tp,c14886190.fselect,false,1,4,ft1,ft2,ect,ft)
+					local rg=sg:SelectSubGroup(tp,{goal=c14886190.fselect,goal_classifier=c14886190.classifier},false,1,4,ft1,ft2,ect,ft)
 					Duel.SpecialSummon(rg,0,tp,tp,false,false,POS_FACEUP)
 				end
 			end

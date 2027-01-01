@@ -34,6 +34,12 @@ end
 function c54374642.exfilter2(c)
 	return c:IsFaceup() and c:IsType(TYPE_PENDULUM)
 end
+function c54374642.classifier(c,g)
+	return c:GetLocation()..","..
+		c:GetAttack()..","..
+		(c54374642.exfilter1(c) and 1 or 0)..","..
+		(c54374642.exfilter2(c) and 1 or 0)
+end
 function c54374642.fselect(g,ft1,ft2,ect,ft,atk)
 	return #g<=ft and #g<=ect
 		and g:FilterCount(c54374642.exfilter1,nil)<=ft1
@@ -56,7 +62,7 @@ function c54374642.operation(e,tp,eg,ep,ev,re,r,rp)
 	local ect=(c29724053 and Duel.IsPlayerAffectedByEffect(tp,29724053) and c29724053[tp]) or ft
 	if ect==0 or ft1==0 and ft2==0 then return end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-	local sg=g:SelectSubGroup(tp,c54374642.fselect,false,1,ft,ft1,ft2,ect,ft,tc:GetAttack())
+	local sg=g:SelectSubGroup(tp,{goal=c54374642.fselect,goal_classifier=c54374642.classifier},false,1,ft,ft1,ft2,ect,ft,tc:GetAttack())
 	if Duel.SpecialSummon(sg,0,tp,tp,false,false,POS_FACEUP)>0 then
 		Duel.BreakEffect()
 		Duel.SkipPhase(1-tp,PHASE_BATTLE,RESET_PHASE+PHASE_BATTLE_STEP,1)

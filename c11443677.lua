@@ -50,6 +50,9 @@ end
 function c11443677.ultimate_fusion_check(tp,sg,fc)
 	return aux.gffcheck(sg,Card.IsFusionCode,89631139,Card.IsRace,RACE_DRAGON)
 end
+function c11443677.ultimate_fusion_classifier(c,g,fc)
+	return (c:IsFusionCode(89631139) and 1 or 0)+(c:IsRace(RACE_DRAGON) and 2 or 0)
+end
 function c11443677.cfilter(c)
 	return c:IsFaceup() and c:GetOriginalType()&TYPE_FUSION~=0
 end

@@ -45,6 +45,7 @@ function c76647978.target(e,tp,eg,ep,ev,re,r,rp,chk)
 		local chkf=tp
 		local mg1=Duel.GetFusionMaterial(tp):Filter(Card.IsOnField,nil)
 		aux.FCheckAdditional=c76647978.fcheck
+		aux.FCheckClassifier=aux.TRUE
 		aux.GCheckAdditional=c76647978.gcheck
 		local res=Duel.IsExistingMatchingCard(c76647978.filter2,tp,LOCATION_EXTRA,0,1,nil,e,tp,mg1,nil,chkf)
 		if not res then
@@ -57,6 +58,7 @@ function c76647978.target(e,tp,eg,ep,ev,re,r,rp,chk)
 			end
 		end
 		aux.FCheckAdditional=nil
+		aux.FCheckClassifier=nil
 		aux.GCheckAdditional=nil
 		return res
 	end
@@ -69,6 +71,7 @@ function c76647978.activate(e,tp,eg,ep,ev,re,r,rp)
 	local chkf=tp
 	local mg1=Duel.GetFusionMaterial(tp):Filter(c76647978.filter1,nil,e)
 	aux.FCheckAdditional=c76647978.fcheck
+	aux.FCheckClassifier=aux.TRUE
 	aux.GCheckAdditional=c76647978.gcheck
 	local sg1=Duel.GetMatchingGroup(c76647978.filter2,tp,LOCATION_EXTRA,0,nil,e,tp,mg1,nil,chkf)
 	local mg2=nil
@@ -103,6 +106,7 @@ function c76647978.activate(e,tp,eg,ep,ev,re,r,rp)
 		if e1 then e1:SetLabelObject(tc) end
 	end
 	aux.FCheckAdditional=nil
+	aux.FCheckClassifier=nil
 	aux.GCheckAdditional=nil
 end
 function c76647978.mgfilter(c,e,tp,fusc,mg)

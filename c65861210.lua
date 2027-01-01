@@ -39,7 +39,7 @@ function s.gcheck(g,tp)
 end
 function s.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
 	local g=Duel.GetMatchingGroup(s.tgfilter,tp,LOCATION_HAND+LOCATION_ONFIELD,0,e:GetHandler())
-	if chk==0 then return g:CheckSubGroup(s.gcheck,3,3,tp) end
+	if chk==0 then return g:CheckSubGroup({goal=s.gcheck,goal_classifier=aux.CardTypeClassifier},3,3,tp) end
 	Duel.Hint(HINT_OPSELECTED,1-tp,e:GetDescription())
 	Duel.SetOperationInfo(0,CATEGORY_TOGRAVE,nil,3,tp,LOCATION_HAND+LOCATION_ONFIELD)
 end
@@ -50,9 +50,9 @@ end
 function s.spop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
 	local g=Duel.GetMatchingGroup(s.tgfilter,tp,LOCATION_HAND+LOCATION_ONFIELD,0,aux.ExceptThisCard(e))
-	if not g:CheckSubGroup(s.gcheck,3,3,tp) then return end
+	if not g:CheckSubGroup({goal=s.gcheck,goal_classifier=aux.CardTypeClassifier},3,3,tp) then return end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TOGRAVE)
-	local sg=g:SelectSubGroup(tp,s.gcheck,false,3,3)
+	local sg=g:SelectSubGroup(tp,{goal=s.gcheck,goal_classifier=aux.CardTypeClassifier},false,3,3)
 	if sg and Duel.SendtoGrave(sg,REASON_EFFECT)==3
 		and sg:IsExists(Card.IsLocation,3,nil,LOCATION_GRAVE)
 		and Duel.GetLocationCount(tp,LOCATION_MZONE)>0

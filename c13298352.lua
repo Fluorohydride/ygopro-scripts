@@ -3,7 +3,8 @@ local s,id,o=GetID()
 function s.initial_effect(c)
 	c:EnableReviveLimit()
 	--material
-	aux.AddFusionProcFunRep(c,s.mfilter,2,true)
+	aux.AddFusionProc(c,{insf=true},
+		{match=s.mfilter,min=2,check=aux.DifferentFusionRaces,check_classifier=Card.GetRace})
 	--spsum condition
 	aux.AddContactFusionProcedure(c,aux.FilterBoolFunction(Card.IsReleasable,REASON_SPSUMMON),LOCATION_MZONE,0,Duel.Release,REASON_SPSUMMON+REASON_MATERIAL)
 	--splimit
@@ -28,8 +29,8 @@ function s.initial_effect(c)
 	e3:SetCode(EVENT_FLIP)
 	c:RegisterEffect(e3)
 end
-function s.mfilter(c,fc,sub,mg,sg)
-	return c:IsFusionSetCard(0x2b) and (not sg or not sg:IsExists(Card.IsRace,1,c,c:GetRace()))
+function s.mfilter(c)
+	return c:IsFusionSetCard(0x2b)
 end
 function s.splimit(e,se,sp,st)
 	return not e:GetHandler():IsLocation(LOCATION_EXTRA) or aux.fuslimit(e,se,sp,st)

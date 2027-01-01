@@ -3,7 +3,8 @@ local s,id,o=GetID()
 function s.initial_effect(c)
 	--fusion material
 	c:EnableReviveLimit()
-	aux.AddFusionProcFunFun(c,s.mfilter,s.mfilter2,2,true)
+	aux.AddFusionProc(c,{insf=true},
+		s.mfilter,{match=s.mfilter2,min=2})
 	--spsummon condition
 	local e0=Effect.CreateEffect(c)
 	e0:SetType(EFFECT_TYPE_SINGLE)
@@ -54,10 +55,10 @@ end
 function s.ssplimit(e,se,sp,st)
 	return bit.band(st,SUMMON_TYPE_FUSION)==SUMMON_TYPE_FUSION and Duel.GetFlagEffect(sp,id)==0
 end
-function s.mfilter(c,fc,sub,mg,sg)
+function s.mfilter(c,fc)
 	return c:IsControler(fc:GetControler()) and c:IsFusionSetCard(0x1ef) and c:IsOnField()
 end
-function s.mfilter2(c,fc,sub,mg,sg)
+function s.mfilter2(c,fc)
 	return c:IsFaceup() and c:IsOnField()
 end
 function s.cmfilter(c,fc,sub,mg,sg)

@@ -46,12 +46,12 @@ function s.sprcon(e,c)
 	local tp=c:GetControler()
 	local g=Duel.GetMatchingGroup(s.sprfilter,tp,LOCATION_GRAVE,0,e:GetHandler())
 	return Duel.GetLocationCount(c:GetControler(),LOCATION_MZONE)>0
-		and g:CheckSubGroup(s.gcheck,3,3)
+		and g:CheckSubGroup({goal=s.gcheck,goal_classifier=aux.CardTypeClassifier},3,3)
 end
 function s.sprtg(e,tp,eg,ep,ev,re,r,rp,chk,c)
 	local g=Duel.GetMatchingGroup(s.sprfilter,tp,LOCATION_GRAVE,0,e:GetHandler())
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TODECK)
-	local sg=g:SelectSubGroup(tp,s.gcheck,true,3,3)
+	local sg=g:SelectSubGroup(tp,{goal=s.gcheck,goal_classifier=aux.CardTypeClassifier},true,3,3)
 	if sg then
 		sg:KeepAlive()
 		e:SetLabelObject(sg)

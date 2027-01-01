@@ -29,6 +29,11 @@ function s.getrlv(c,rc)
 		return c:GetOriginalLevel()
 	end
 end
+function s.rkey(tc)
+	return function(c)
+		if not c:IsLocation(LOCATION_ONFIELD) then return s.getrlv(c,tc)..","..c:GetCode() end
+	end
+end
 function s.gcheckf(tc,lv)
 	return function(sg,ec)
 		if not aux.dncheck(sg) then return false end
@@ -51,9 +56,7 @@ function s.spfilter(c,e,tp,m)
 		m=m:Filter(c.mat_filter,nil,tp)
 	end
 	local lv=c:GetLevel()
-	aux.GCheckAdditional=s.gcheckf(c,lv)
-	local res=m:CheckSubGroup(s.RitualCheckGreater,1,lv,c,lv,tp)
-	aux.GCheckAdditional=nil
+	local res=m:CheckSubGroup({check=s.gcheckf(c,lv),check_classifier=s.rkey(c),goal=s.RitualCheckGreater,goal_classifier=s.rkey(c)},1,lv,c,lv,tp)
 	return res
 end
 function s.matfilter(c)
@@ -82,9 +85,7 @@ function s.activate(e,tp,eg,ep,ev,re,r,rp)
 		end
 		local lv=tc:GetLevel()
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TOGRAVE)
-		aux.GCheckAdditional=s.gcheckf(tc,lv)
-		local mat=mg:SelectSubGroup(tp,s.RitualCheckGreater,true,1,lv,tc,lv,tp)
-		aux.GCheckAdditional=nil
+		local mat=mg:SelectSubGroup(tp,{check=s.gcheckf(tc,lv),check_classifier=s.rkey(tc),goal=s.RitualCheckGreater,goal_classifier=s.rkey(tc)},true,1,lv,tc,lv,tp)
 		if not mat then goto cancel end
 		tc:SetMaterial(mat)
 		Duel.SendtoGrave(mat,REASON_EFFECT+REASON_MATERIAL+REASON_RITUAL)

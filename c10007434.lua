@@ -66,7 +66,7 @@ function s.setop(e,tp,eg,ep,ev,re,r,rp)
 		end
 		if g:GetCount()>0 then
 			Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SET)
-			local sg=g:SelectSubGroup(tp,s.gcheck,false,rg:GetCount(),rg:GetCount(),ft)
+			local sg=g:SelectSubGroup(tp,{goal=s.gcheck,goal_classifier=aux.TRUE},false,rg:GetCount(),rg:GetCount(),ft)
 			if sg:GetCount()>0 then
 				Duel.SSet(tp,sg)
 			end

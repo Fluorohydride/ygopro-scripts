@@ -83,6 +83,7 @@ function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
 			mg1:Merge(mg2)
 		end
 		aux.FCheckAdditional=s.fcheck
+		aux.FCheckClassifier=function(mc) return (s.exfilter(mc,tp) and 1 or 0)+(mc:IsFusionSetCard(0x1a1) and 2 or 0) end
 		local res=Duel.IsExistingMatchingCard(s.spfilter,tp,LOCATION_EXTRA,0,1,nil,e,tp,mg1,nil,chkf)
 		if not res then
 			local ce=Duel.GetChainMaterial(tp)
@@ -94,6 +95,7 @@ function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
 			end
 		end
 		aux.FCheckAdditional=nil
+		aux.FCheckClassifier=nil
 		return res
 	end
 	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_EXTRA)
@@ -107,6 +109,7 @@ function s.activate(e,tp,eg,ep,ev,re,r,rp)
 		mg1:Merge(mg2)
 	end
 	aux.FCheckAdditional=s.fcheck
+	aux.FCheckClassifier=function(mc) return (s.exfilter(mc,tp) and 1 or 0)+(mc:IsFusionSetCard(0x1a1) and 2 or 0) end
 	local sg1=Duel.GetMatchingGroup(s.spfilter,tp,LOCATION_EXTRA,0,nil,e,tp,mg1,nil,chkf)
 	local mg3=nil
 	local sg2=nil
@@ -143,6 +146,7 @@ function s.activate(e,tp,eg,ep,ev,re,r,rp)
 		tc:CompleteProcedure()
 	end
 	aux.FCheckAdditional=nil
+	aux.FCheckClassifier=nil
 end
 function s.filter(c)
 	return c:IsSetCard(0x1a1) and c:IsType(TYPE_SPELL+TYPE_TRAP) and c:IsAbleToHand()

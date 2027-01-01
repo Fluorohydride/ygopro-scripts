@@ -48,7 +48,7 @@ function c96915510.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
 		if ft<=0 or Duel.GetFieldGroupCount(tp,LOCATION_HAND,0)<1 then return false end
 		if ft>1 and Duel.IsPlayerAffectedByEffect(tp,59822133) then ft=1 end
 		local g=Duel.GetMatchingGroup(c96915510.spfilter,tp,LOCATION_GRAVE,0,nil,e,tp)
-		return g:CheckSubGroup(c96915510.spcheck,1,ft)
+		return g:CheckSubGroup({goal=c96915510.spcheck,goal_classifier=Card.GetLevel},1,ft)
 	end
 	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_GRAVE)
 end
@@ -59,7 +59,7 @@ function c96915510.spop(e,tp,eg,ep,ev,re,r,rp)
 		if ft>1 and Duel.IsPlayerAffectedByEffect(tp,59822133) then ft=1 end
 		local g=Duel.GetMatchingGroup(c96915510.spfilter,tp,LOCATION_GRAVE,0,nil,e,tp)
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-		local sg=g:SelectSubGroup(tp,c96915510.spcheck,false,1,ft)
+		local sg=g:SelectSubGroup(tp,{goal=c96915510.spcheck,goal_classifier=Card.GetLevel},false,1,ft)
 		if sg then
 			local c=e:GetHandler()
 			local fid=c:GetFieldID()

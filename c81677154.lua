@@ -63,8 +63,6 @@ function s.tgop(e,tp,eg,ep,ev,re,r,rp)
 	local lv=tc:GetOriginalLevel()
 	local g=Duel.GetMatchingGroup(s.filter,tp,LOCATION_DECK,0,nil,lv)
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TOGRAVE)
-	aux.GCheckAdditional=s.gcheck(lv)
-	local sg=g:SelectSubGroup(tp,aux.TRUE,false,1,lv)
-	aux.GCheckAdditional=nil
+	local sg=g:SelectSubGroup(tp,{check=s.gcheck(lv),check_classifier=function(c) return c:GetLevel()..","..c:GetCode() end},false,1,lv)
 	if sg then Duel.SendtoGrave(sg,REASON_EFFECT) end
 end

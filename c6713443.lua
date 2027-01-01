@@ -48,7 +48,7 @@ function c6713443.spop(e,tp,eg,ep,ev,re,r,rp)
 		if sg:GetCount()>0 and Duel.SelectYesNo(tp,aux.Stringid(6713443,0)) then
 			Duel.BreakEffect()
 			Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SET)
-			local setg=sg:SelectSubGroup(tp,c6713443.fselect,false,1,math.min(ct,ft2+1),ft2)
+			local setg=sg:SelectSubGroup(tp,{goal=c6713443.fselect,goal_classifier=aux.FilterBoolFunction(Card.IsType,TYPE_FIELD)},false,1,math.min(ct,ft2+1),ft2)
 			Duel.SSet(tp,setg)
 		end
 	end

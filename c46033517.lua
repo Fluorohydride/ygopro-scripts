@@ -62,17 +62,13 @@ function c46033517.hspcon(e,c)
 	local ft=Duel.GetLocationCount(tp,LOCATION_MZONE)
 	if ft<=0 then return false end
 	local g=Duel.GetMatchingGroup(c46033517.hspfilter,tp,LOCATION_GRAVE,0,c)
-	aux.GCheckAdditional=c46033517.hspgcheck
-	local res=g:CheckSubGroup(c46033517.hspcheck,1,#g)
-	aux.GCheckAdditional=nil
+	local res=g:CheckSubGroup({check=c46033517.hspgcheck,check_classifier=Card.GetLevel,goal=c46033517.hspcheck,goal_classifier=Card.GetLevel},1,#g)
 	return res
 end
 function c46033517.hsptg(e,tp,eg,ep,ev,re,r,rp,chk,c)
 	local g=Duel.GetMatchingGroup(c46033517.hspfilter,tp,LOCATION_GRAVE,0,c)
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_REMOVE)
-	aux.GCheckAdditional=c46033517.hspgcheck
-	local sg=g:SelectSubGroup(tp,c46033517.hspcheck,true,1,#g)
-	aux.GCheckAdditional=nil
+	local sg=g:SelectSubGroup(tp,{check=c46033517.hspgcheck,check_classifier=Card.GetLevel,goal=c46033517.hspcheck,goal_classifier=Card.GetLevel},true,1,#g)
 	if sg then
 		sg:KeepAlive()
 		e:SetLabelObject(sg)
@@ -122,8 +118,6 @@ function c46033517.spop(e,tp,eg,ep,ev,re,r,rp)
 	if ft<=0 or #tg==0 then return end
 	if Duel.IsPlayerAffectedByEffect(tp,59822133) then ft=1 end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-	aux.GCheckAdditional=c46033517.spcheck
-	local g=tg:SelectSubGroup(tp,aux.TRUE,false,1,ft)
-	aux.GCheckAdditional=nil
+	local g=tg:SelectSubGroup(tp,{check=c46033517.spcheck,check_classifier=Card.GetLevel},false,1,ft)
 	Duel.SpecialSummon(g,0,tp,tp,false,false,POS_FACEUP)
 end
