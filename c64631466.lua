@@ -23,14 +23,7 @@ function c64631466.initial_effect(c)
 	c:RegisterEffect(e4)
 end
 function c64631466.eqcon(e,tp,eg,ep,ev,re,r,rp)
-	return c64631466.can_equip_monster(e:GetHandler())
-end
-function c64631466.eqfilter(c)
-	return c:GetFlagEffect(64631466)~=0
-end
-function c64631466.can_equip_monster(c)
-	local g=c:GetEquipGroup():Filter(c64631466.eqfilter,nil)
-	return g:GetCount()==0
+	return not aux.IsSelfEquip(e:GetHandler(),64631466)
 end
 function c64631466.eqtg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 	if chkc then return chkc:IsLocation(LOCATION_MZONE) and chkc:IsControler(1-tp) and chkc:IsAbleToChangeControler() end
@@ -43,7 +36,7 @@ function c64631466.eqlimit(e,c)
 	return e:GetOwner()==c
 end
 function c64631466.equip_monster(c,tp,tc)
-	if c:IsLocation(LOCATION_MZONE) and c:IsFaceup() and not c64631466.can_equip_monster(c) then
+	if c:IsLocation(LOCATION_MZONE) and c:IsFaceup() and aux.IsSelfEquip(c,64631466) then
 		Duel.SendtoGrave(tc,REASON_RULE)
 		return
 	end
@@ -90,8 +83,7 @@ function c64631466.repval(e,re,r,rp)
 end
 function c64631466.damcon(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
-	local g=c:GetEquipGroup():Filter(c64631466.eqfilter,nil)
-	return g:GetCount()>0 and ep==tp
+	return aux.IsSelfEquip(c,64631466) and ep==tp
 		and (Duel.GetAttacker()==e:GetHandler() or Duel.GetAttackTarget()==e:GetHandler())
 end
 function c64631466.damop(e,tp,eg,ep,ev,re,r,rp)

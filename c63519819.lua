@@ -28,15 +28,7 @@ function c63519819.initial_effect(c)
 	c:RegisterEffect(e3)
 end
 function c63519819.eqcon(e,tp,eg,ep,ev,re,r,rp)
-	local c=e:GetHandler()
-	return c63519819.can_equip_monster(c)
-end
-function c63519819.eqfilter(c)
-	return c:GetFlagEffect(63519819)~=0
-end
-function c63519819.can_equip_monster(c)
-	local g=c:GetEquipGroup():Filter(c63519819.eqfilter,nil)
-	return g:GetCount()==0
+	return not aux.IsSelfEquip(e:GetHandler(),63519819)
 end
 function c63519819.eqtg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 	if chkc then return chkc:IsLocation(LOCATION_MZONE) and chkc:IsControler(1-tp) and chkc:IsAbleToChangeControler() end
@@ -49,7 +41,7 @@ function c63519819.eqlimit(e,c)
 	return e:GetOwner()==c
 end
 function c63519819.equip_monster(c,tp,tc)
-	if c:IsLocation(LOCATION_MZONE) and c:IsFaceup() and not c63519819.can_equip_monster(c) then
+	if c:IsLocation(LOCATION_MZONE) and c:IsFaceup() and aux.IsSelfEquip(c,63519819) then
 		Duel.SendtoGrave(tc,REASON_RULE)
 		return
 	end
