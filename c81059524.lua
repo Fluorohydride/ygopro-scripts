@@ -28,8 +28,7 @@ function c81059524.initial_effect(c)
 	c:RegisterEffect(e3)
 end
 function c81059524.damcon(e,tp,eg,ep,ev,re,r,rp)
-	local bc=e:GetHandler():GetBattleTarget()
-	return e:GetHandler():IsRelateToBattle() and bc:IsType(TYPE_MONSTER) and bc:IsLocation(LOCATION_GRAVE) and bc:IsReason(REASON_BATTLE)
+	return aux.bdgcon(e,tp,eg,ep,ev,re,r,rp) and e:GetHandler():GetBattleTarget():IsReason(REASON_BATTLE)
 end
 function c81059524.damtg(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return true end
