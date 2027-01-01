@@ -31,7 +31,7 @@ function c50321796.cost(e,tp,eg,ep,ev,re,r,rp,chk)
 	local rt=Duel.GetTargetCount(Card.IsAbleToHand,tp,0,LOCATION_ONFIELD,nil)
 	local g=Duel.GetMatchingGroup(c50321796.costfilter,tp,LOCATION_HAND+LOCATION_GRAVE,0,nil,e,tp)
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_DISCARD)
-	local cg=g:SelectSubGroup(tp,c50321796.fselect,false,1,rt)
+	local cg=g:SelectSubGroup(tp,{goal=c50321796.fselect,goal_classifier=Card.GetLocation},false,1,rt)
 	e:SetLabel(cg:GetCount())
 	local tc=cg:Filter(Card.IsLocation,nil,LOCATION_GRAVE):GetFirst()
 	if tc then

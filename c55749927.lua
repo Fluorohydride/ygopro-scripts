@@ -79,7 +79,7 @@ function c55749927.activate(e,tp,eg,ep,ev,re,r,rp)
 				if ft>0 and g:CheckWithSumEqual(Card.GetLevel,9,1,ft) then
 					Duel.BreakEffect()
 					Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-					local sg=g:SelectSubGroup(tp,c55749927.spcheck,false,1,ft)
+					local sg=g:SelectSubGroup(tp,{goal=c55749927.spcheck,goal_classifier=Card.GetLevel},false,1,ft)
 					if sg then
 						local tc=sg:GetFirst()
 						for tc in aux.Next(sg) do

@@ -23,6 +23,9 @@ function s.initial_effect(c)
 	e2:SetOperation(s.spop)
 	c:RegisterEffect(e2)
 end
+function s.classifier(c,g)
+	return c:GetLocation()..","..c:GetRace()
+end
 function s.hgrfilter(c)
 	return c:IsRace(RACE_DINOSAUR+RACE_SEASERPENT+RACE_WYRM)
 		and (c:IsAbleToHand() or c:IsAbleToGrave() or c:IsAbleToRemove())
@@ -97,15 +100,15 @@ function s.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
 	local g=Duel.GetMatchingGroup(s.spfilter,tp,LOCATION_DECK+LOCATION_GRAVE+LOCATION_REMOVED,0,nil,e,tp)
 	if chk==0 then return not Duel.IsPlayerAffectedByEffect(tp,59822133)
 		and Duel.GetLocationCount(tp,LOCATION_MZONE)>2
-		and g:CheckSubGroup(s.spgcheck,3,3,tp) end
+		and g:CheckSubGroup({goal=s.spgcheck,goal_classifier=s.classifier},3,3,tp) end
 	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,3,tp,LOCATION_DECK+LOCATION_GRAVE+LOCATION_REMOVED)
 end
 function s.spop(e,tp,eg,ep,ev,re,r,rp)
 	if Duel.GetLocationCount(tp,LOCATION_MZONE)<=2 or Duel.IsPlayerAffectedByEffect(tp,59822133) then return end
 	local g=Duel.GetMatchingGroup(aux.NecroValleyFilter(s.spfilter),tp,LOCATION_DECK+LOCATION_GRAVE+LOCATION_REMOVED,0,nil,e,tp)
-	if g:CheckSubGroup(s.spgcheck,3,3,tp) then
+	if g:CheckSubGroup({goal=s.spgcheck,goal_classifier=s.classifier},3,3,tp) then
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-		local sg=g:SelectSubGroup(tp,s.spgcheck,false,3,3,tp)
+		local sg=g:SelectSubGroup(tp,{goal=s.spgcheck,goal_classifier=s.classifier},false,3,3,tp)
 		if sg then
 			Duel.SpecialSummon(sg,0,tp,tp,false,false,POS_FACEUP)
 		end

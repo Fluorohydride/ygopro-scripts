@@ -96,7 +96,7 @@ function c72883039.spop(e,tp,eg,ep,ev,re,r,rp)
 	if Duel.IsPlayerAffectedByEffect(tp,59822133) then ft=1 end
 	local g=Duel.GetMatchingGroup(aux.NecroValleyFilter(c72883039.spfilter),tp,LOCATION_HAND+LOCATION_DECK+LOCATION_GRAVE,0,nil,e,tp)
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-	local sg=g:SelectSubGroup(tp,c72883039.gselect,false,1,math.min(ft,3))
+	local sg=g:SelectSubGroup(tp,{goal=c72883039.gselect,goal_classifier=function(c) return c:GetLocation()..","..c:GetCode() end},false,1,math.min(ft,3))
 	if sg then
 		Duel.SpecialSummon(sg,0,tp,tp,true,false,POS_FACEUP)
 	end

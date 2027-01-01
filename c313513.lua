@@ -47,7 +47,7 @@ function c313513.activate(e,tp,eg,ep,ev,re,r,rp)
 	if ft>0 and g:GetCount()>0 then
 		if Duel.IsPlayerAffectedByEffect(tp,59822133) then ft=1 end
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-		local sg=g:SelectSubGroup(tp,c313513.fselect,false,1,ft)
+		local sg=g:SelectSubGroup(tp,{goal=c313513.fselect,goal_classifier=Card.GetLocation},false,1,ft)
 		if sg and Duel.SpecialSummon(sg,0,tp,tp,true,false,POS_FACEUP)>0 then
 			local dg=Duel.GetMatchingGroup(c313513.dfilter,tp,LOCATION_MZONE,0,nil)
 			if dg:GetCount()>0 then

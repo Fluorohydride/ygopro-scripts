@@ -90,7 +90,7 @@ function s.tdop(e,tp,eg,ep,ev,re,r,rp)
 	end
 	local g=Duel.GetMatchingGroup(aux.TRUE,tp,LOCATION_DECK,0,nil)
 	Duel.Hint(HINT_SELECTMSG,tp,aux.Stringid(id,3))
-	local sg=g:SelectSubGroup(tp,s.gcheck,false,ct+1,ct+1)
+	local sg=g:SelectSubGroup(tp,{goal=s.gcheck,goal_classifier=s.cfilter},false,ct+1,ct+1)
 	if sg then
 		Duel.ConfirmCards(1-tp,sg)
 		for tc in aux.Next(sg) do

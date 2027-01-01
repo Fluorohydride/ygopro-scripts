@@ -41,9 +41,7 @@ function c46052429.activate(e,tp,eg,ep,ev,re,r,rp)
 		end
 		local lv=tc:GetLevel()
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TOGRAVE)
-		aux.GCheckAdditional=function(sg) return sg:GetSum(Card.GetRitualLevel,tc)<=lv end
-		local mat=mg:SelectSubGroup(tp,aux.RitualCheckEqual,true,1,99,tc,lv)
-		aux.GCheckAdditional=nil
+		local mat=mg:SelectSubGroup(tp,{check=function(sg) return sg:GetSum(Card.GetRitualLevel,tc)<=lv end,check_classifier=function(c) return c:GetRitualLevel(tc) end,goal=aux.RitualCheckEqual,goal_classifier=function(c) return c:GetRitualLevel(tc) end},true,1,99,tc,lv)
 		if not mat then goto cancel end
 		tc:SetMaterial(mat)
 		Duel.SendtoGrave(mat,REASON_EFFECT+REASON_MATERIAL+REASON_RITUAL)

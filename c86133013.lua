@@ -18,9 +18,7 @@ function c86133013.tgfilter(c,e,tp,rp,g,ft)
 		and c:IsLocation(LOCATION_GRAVE+LOCATION_REMOVED) and c:IsCanBeEffectTarget(e)
 		and lv>0) then return false end
 	local sg=g:Filter(Card.IsLevelBelow,nil,lv)
-	aux.GCheckAdditional=c86133013.gcheck(lv)
-	local res=sg:CheckSubGroup(c86133013.fgoal,1,ft,lv)
-	aux.GCheckAdditional=nil
+	local res=sg:CheckSubGroup({check=c86133013.gcheck(lv),check_classifier=Card.GetLevel,goal=c86133013.fgoal,goal_classifier=Card.GetLevel},1,ft,lv)
 	return res
 end
 function c86133013.gcheck(lv)
@@ -59,9 +57,7 @@ function c86133013.activate(e,tp,eg,ep,ev,re,r,rp)
 	local g=Duel.GetMatchingGroup(c86133013.spfilter,tp,LOCATION_DECK,0,nil,e,tp)
 	local lv=tc:GetLevel()
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-	aux.GCheckAdditional=c86133013.gcheck(lv)
-	local sg=g:SelectSubGroup(tp,c86133013.fgoal,false,1,ft,lv)
-	aux.GCheckAdditional=nil
+	local sg=g:SelectSubGroup(tp,{check=c86133013.gcheck(lv),check_classifier=Card.GetLevel,goal=c86133013.fgoal,goal_classifier=Card.GetLevel},false,1,ft,lv)
 	if not sg then return end
 	local tc=sg:GetFirst()
 	while tc do

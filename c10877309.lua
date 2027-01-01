@@ -53,7 +53,7 @@ function c10877309.mattg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 	local g=Duel.GetMatchingGroup(c10877309.matfilter,tp,LOCATION_GRAVE,0,e:GetHandler())
 	if chkc then return chkc:IsControler(tp) and chkc:IsLocation(LOCATION_MZONE) and c10877309.xyzfilter(chkc) end
 	if chk==0 then return Duel.IsExistingTarget(c10877309.xyzfilter,tp,LOCATION_MZONE,0,1,nil)
-		and g:CheckSubGroup(c10877309.fselect,3,3) end
+		and g:CheckSubGroup({goal=c10877309.fselect,goal_classifier=c10877309.ccfilter},3,3) end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TARGET)
 	Duel.SelectTarget(tp,c10877309.xyzfilter,tp,LOCATION_MZONE,0,1,1,nil)
 end
@@ -62,7 +62,7 @@ function c10877309.matop(e,tp,eg,ep,ev,re,r,rp)
 	if tc:IsRelateToEffect(e) and not tc:IsImmuneToEffect(e) then
 		local g=Duel.GetMatchingGroup(aux.NecroValleyFilter(c10877309.matfilter),tp,LOCATION_GRAVE,0,nil)
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_XMATERIAL)
-		local sg=g:SelectSubGroup(tp,c10877309.fselect,false,3,3)
+		local sg=g:SelectSubGroup(tp,{goal=c10877309.fselect,goal_classifier=c10877309.ccfilter},false,3,3)
 		if sg and sg:GetCount()==3 then
 			Duel.Overlay(tc,sg)
 		end

@@ -55,7 +55,7 @@ function c91135480.operation(e,tp,eg,ep,ev,re,r,rp)
 		tg:Merge(g:Filter(Card.IsType,nil,TYPE_TRAP))
 	end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_REMOVEXYZ)
-	local sg=tg:SelectSubGroup(tp,c91135480.check,false,1,3)
+	local sg=tg:SelectSubGroup(tp,{goal=c91135480.check,goal_classifier=aux.CardTypeClassifier},false,1,3)
 	if not sg then return end
 	Duel.SendtoGrave(sg,REASON_EFFECT)
 	Duel.RaiseSingleEvent(c,EVENT_DETACH_MATERIAL,e,0,0,0,0)

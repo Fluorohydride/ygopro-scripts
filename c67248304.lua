@@ -42,7 +42,7 @@ function c67248304.operation(e,tp,eg,ep,ev,re,r,rp)
 			if sg1:GetCount()>0 and ct1>0 and Duel.SelectYesNo(turnp,aux.Stringid(67248304,1)) then
 				local ft1=Duel.GetLocationCount(turnp,LOCATION_SZONE)
 				Duel.Hint(HINT_SELECTMSG,turnp,HINTMSG_SET)
-				setg1=sg1:SelectSubGroup(turnp,c67248304.fselect,false,1,math.min(ct1,ft1+1),ft1)
+				setg1=sg1:SelectSubGroup(turnp,{goal=c67248304.fselect,goal_classifier=aux.FilterBoolFunction(Card.IsType,TYPE_FIELD)},false,1,math.min(ct1,ft1+1),ft1)
 			end
 			local setg2
 			local sg2=Duel.GetMatchingGroup(Card.IsSSetable,1-turnp,LOCATION_HAND,0,nil)
@@ -50,7 +50,7 @@ function c67248304.operation(e,tp,eg,ep,ev,re,r,rp)
 			if sg2:GetCount()>0 and ct2>0 and Duel.SelectYesNo(1-turnp,aux.Stringid(67248304,1)) then
 				local ft2=Duel.GetLocationCount(1-turnp,LOCATION_SZONE)
 				Duel.Hint(HINT_SELECTMSG,1-turnp,HINTMSG_SET)
-				setg2=sg2:SelectSubGroup(1-turnp,c67248304.fselect,false,1,math.min(ct2,ft2+1),ft2)
+				setg2=sg2:SelectSubGroup(1-turnp,{goal=c67248304.fselect,goal_classifier=aux.FilterBoolFunction(Card.IsType,TYPE_FIELD)},false,1,math.min(ct2,ft2+1),ft2)
 			end
 			if setg1 or setg2 then Duel.BreakEffect() end
 			if setg1 then Duel.SSet(turnp,setg1,turnp,false) end

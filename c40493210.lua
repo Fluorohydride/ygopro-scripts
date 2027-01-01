@@ -36,7 +36,7 @@ function c40493210.target(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 	if ft>1 and Duel.IsPlayerAffectedByEffect(tp,59822133) then ft=1 end
 	if ft>2 then ft=2 end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-	local sg=g:SelectSubGroup(tp,c40493210.gcheck,false,1,ft)
+	local sg=g:SelectSubGroup(tp,{goal=c40493210.gcheck,goal_classifier=Card.GetLevel},false,1,ft)
 	Duel.SetTargetCard(sg)
 	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,sg,#sg,0,0)
 end

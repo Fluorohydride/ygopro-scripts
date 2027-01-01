@@ -64,9 +64,7 @@ function c90207654.spop(e,tp,eg,ep,ev,re,r,rp)
 	if ct>3 then ct=3 end
 	if ct>1 and Duel.IsPlayerAffectedByEffect(tp,59822133) then ct=1 end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_REMOVE)
-	aux.GCheckAdditional=c90207654.gcheck(tp)
-	local sg=rg:SelectSubGroup(tp,aux.TRUE,false,1,ct)
-	aux.GCheckAdditional=nil
+	local sg=rg:SelectSubGroup(tp,{check=c90207654.gcheck(tp),check_classifier=aux.OffFieldClassifier},false,1,ct)
 	if sg and Duel.Remove(sg,POS_FACEUP,REASON_EFFECT)~=0 then
 		local ct=#(Duel.GetOperatedGroup())
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)

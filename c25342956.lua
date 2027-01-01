@@ -63,6 +63,12 @@ end
 function s.exfilter2(c)
 	return c:IsLocation(LOCATION_EXTRA) and (c:IsType(TYPE_LINK) or (c:IsFaceup() and c:IsType(TYPE_PENDULUM)))
 end
+function s.classifier(c,g)
+	return c:GetLocation()..","..
+		c:GetCode()..","..
+		(s.exfilter1(c) and 1 or 0)..","..
+		(s.exfilter2(c) and 1 or 0)
+end
 function s.gcheck(g,ft1,ft2,ft3,ect,ft)
 	return aux.dncheck(g) and #g<=ft
 		and g:FilterCount(Card.IsLocation,nil,LOCATION_GRAVE)<=ft1
@@ -89,7 +95,7 @@ function s.spop(e,tp,eg,ep,ev,re,r,rp)
 		local g=Duel.GetMatchingGroup(aux.NecroValleyFilter(s.spfilter2),tp,loc,0,nil,e,tp)
 		if g:GetCount()>0 then
 			Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-			local sg=g:SelectSubGroup(tp,s.gcheck,false,1,3,eft1,eft2,eft3,ect,ft)
+			local sg=g:SelectSubGroup(tp,{goal=s.gcheck,goal_classifier=s.classifier},false,1,3,eft1,eft2,eft3,ect,ft)
 			if sg then
 				local exg1=sg:Filter(s.exfilter2,nil)
 				sg:Sub(exg1)

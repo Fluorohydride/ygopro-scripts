@@ -26,6 +26,9 @@ function s.initial_effect(c)
 	c:RegisterEffect(e2)
 end
 aux.xyz_number[id]=104
+function s.classifier(c,g)
+	return (c:GetType()&3)..","..c:GetAttribute()
+end
 function s.thcost(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return e:GetHandler():CheckRemoveOverlayCard(tp,1,REASON_COST) end
 	e:GetHandler():RemoveOverlayCard(tp,1,1,REASON_COST)
@@ -98,17 +101,14 @@ function s.rmgcheck(g)
 end
 function s.rmop(e,tp,eg,ep,ev,re,r,rp)
 	local g=Duel.GetMatchingGroup(s.rmfilter,tp,0,LOCATION_DECK,nil,1-tp)
-	aux.GCheckAdditional=s.rmgcheck
-	local res=g:IsExists(Card.IsType,1,nil,TYPE_SPELL) and g:CheckSubGroup(s.gcheck,5,5)
+	local res=g:IsExists(Card.IsType,1,nil,TYPE_SPELL) and g:CheckSubGroup({check=s.rmgcheck,check_classifier=s.classifier,goal=s.gcheck,goal_classifier=s.classifier},5,5)
 	if res and Duel.SelectYesNo(1-tp,aux.Stringid(id,3)) then
 		Duel.Hint(HINT_SELECTMSG,1-tp,HINTMSG_REMOVE)
-		local sg=g:SelectSubGroup(1-tp,s.gcheck,false,5,5)
-		aux.GCheckAdditional=nil
+		local sg=g:SelectSubGroup(1-tp,{check=s.rmgcheck,check_classifier=s.classifier,goal=s.gcheck,goal_classifier=s.classifier},false,5,5)
 		if sg then
 			Duel.Remove(sg,POS_FACEUP,REASON_EFFECT)
 		end
 	else
-		aux.GCheckAdditional=nil
 		local sg=Duel.GetDecktopGroup(1-tp,10)
 		if #sg<=0 then return end
 		Duel.DisableShuffleCheck()

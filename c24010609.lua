@@ -96,6 +96,11 @@ function c24010609.settg(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return ct and ct>0 and Duel.IsExistingMatchingCard(c24010609.setfilter,tp,LOCATION_GRAVE,0,1,nil) end
 	Duel.SetOperationInfo(0,CATEGORY_LEAVE_GRAVE,nil,1,tp,LOCATION_GRAVE)
 end
+function c24010609.classifier(c,g)
+	return c:GetLocation()..","..
+		c:GetCode()..","..
+		(c:IsType(TYPE_FIELD) and 1 or 0)
+end
 function c24010609.gselect(g,ft)
 	local fc=g:FilterCount(Card.IsType,nil,TYPE_FIELD)
 	return fc<=1 and aux.dncheck(g) and #g-fc<=ft
@@ -107,7 +112,7 @@ function c24010609.setop(e,tp,eg,ep,ev,re,r,rp)
 	local ft=Duel.GetLocationCount(tp,LOCATION_SZONE)
 	if #g==0 or ct==0 then return end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SET)
-	local tg=g:SelectSubGroup(tp,c24010609.gselect,false,1,math.min(ct,ft+1),ft)
+	local tg=g:SelectSubGroup(tp,{goal=c24010609.gselect,goal_classifier=c24010609.classifier},false,1,math.min(ct,ft+1),ft)
 	if Duel.SSet(tp,tg)==0 then return end
 	local tc=tg:GetFirst()
 	while tc do

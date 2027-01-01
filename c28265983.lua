@@ -80,6 +80,6 @@ function c28265983.desop2(e,tp,eg,ep,ev,re,r,rp)
 	local g=Duel.GetMatchingGroup(c28265983.desfilter2,tp,0,LOCATION_MZONE,nil,num)
 	if g:GetCount()==0 then return end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_DESTROY)
-	local dg=g:SelectSubGroup(tp,c28265983.gselect,false,1,#g,num)
+	local dg=g:SelectSubGroup(tp,{goal=c28265983.gselect,goal_classifier=Card.GetAttack},false,1,#g,num)
 	Duel.Destroy(dg,REASON_EFFECT)
 end

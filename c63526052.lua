@@ -23,6 +23,9 @@ function s.initial_effect(c)
 	e2:SetOperation(s.spop)
 	c:RegisterEffect(e2)
 end
+function s.classifier(c,g)
+	return c:GetLevel()..","..c:GetCode()
+end
 function s.filter(c)
 	return c:IsFaceup() and c:IsCanTurnSet()
 end
@@ -71,11 +74,8 @@ function s.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
 		if ft<=0 then return false end
 		if Duel.IsPlayerAffectedByEffect(tp,59822133) then ft=1 end
 		local g=Duel.GetMatchingGroup(s.spfilter,tp,LOCATION_HAND+LOCATION_DECK+LOCATION_GRAVE,0,nil,e,tp)
-		aux.GCheckAdditional=s.gcheck(2)
-		local b2=clv>2 and g:CheckSubGroup(s.gselect,1,ft,2)
-		aux.GCheckAdditional=s.gcheck(4)
-		local b4=clv>4 and g:CheckSubGroup(s.gselect,1,ft,4)
-		aux.GCheckAdditional=nil
+		local b2=clv>2 and g:CheckSubGroup({check=s.gcheck(2),check_classifier=s.classifier,goal=s.gselect,goal_classifier=s.classifier},1,ft,2)
+		local b4=clv>4 and g:CheckSubGroup({check=s.gcheck(4),check_classifier=s.classifier,goal=s.gselect,goal_classifier=s.classifier},1,ft,4)
 		return b2 or b4
 	end
 	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_HAND+LOCATION_DECK+LOCATION_GRAVE)
@@ -88,11 +88,8 @@ function s.spop(e,tp,eg,ep,ev,re,r,rp)
 	if ft<=0 then return end
 	if Duel.IsPlayerAffectedByEffect(tp,59822133) then ft=1 end
 	local g=Duel.GetMatchingGroup(aux.NecroValleyFilter(s.spfilter),tp,LOCATION_HAND+LOCATION_DECK+LOCATION_GRAVE,0,nil,e,tp)
-	aux.GCheckAdditional=s.gcheck(2)
-	local b2=clv>2 and g:CheckSubGroup(s.gselect,1,ft,2)
-	aux.GCheckAdditional=s.gcheck(4)
-	local b4=clv>4 and g:CheckSubGroup(s.gselect,1,ft,4)
-	aux.GCheckAdditional=nil
+	local b2=clv>2 and g:CheckSubGroup({check=s.gcheck(2),check_classifier=s.classifier,goal=s.gselect,goal_classifier=s.classifier},1,ft,2)
+	local b4=clv>4 and g:CheckSubGroup({check=s.gcheck(4),check_classifier=s.classifier,goal=s.gselect,goal_classifier=s.classifier},1,ft,4)
 	local off=1
 	local ops={}
 	local opval={}
@@ -115,8 +112,6 @@ function s.spop(e,tp,eg,ep,ev,re,r,rp)
 	e1:SetValue(-lv)
 	c:RegisterEffect(e1)
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-	aux.GCheckAdditional=s.gcheck(lv)
-	local sg=g:SelectSubGroup(tp,s.gselect,false,1,ft,lv)
-	aux.GCheckAdditional=nil
+	local sg=g:SelectSubGroup(tp,{check=s.gcheck(lv),check_classifier=s.classifier,goal=s.gselect,goal_classifier=s.classifier},false,1,ft,lv)
 	Duel.SpecialSummon(sg,0,tp,tp,false,false,POS_DEFENSE)
 end

@@ -36,7 +36,7 @@ function s.cost(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return Duel.IsExistingMatchingCard(s.cfilter,tp,LOCATION_HAND,0,1,nil,ct) end
 	local g=Duel.GetMatchingGroup(s.cfilter,tp,LOCATION_HAND,0,nil,ct)
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_CONFIRM)
-	local sg=g:SelectSubGroup(tp,s.gcheck,false,1,g:GetCount(),ct)
+	local sg=g:SelectSubGroup(tp,{goal=s.gcheck,goal_classifier=aux.FilterBoolFunction(Card.IsType,TYPE_TUNER)},false,1,g:GetCount(),ct)
 	Duel.ConfirmCards(1-tp,sg)
 	Duel.ShuffleHand(tp)
 	e:SetLabel(sg:FilterCount(Card.IsType,nil,TYPE_TUNER),sg:GetCount())

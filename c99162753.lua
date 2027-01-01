@@ -11,8 +11,14 @@ function c99162753.initial_effect(c)
 	c:RegisterEffect(e1)
 end
 c99162753.spchecks=aux.CreateChecks(Card.IsType,{TYPE_RITUAL,TYPE_FUSION,TYPE_SYNCHRO,TYPE_XYZ,TYPE_PENDULUM,TYPE_LINK})
+function c99162753.classifier(c,g)
+	if not c:IsLocation(LOCATION_ONFIELD) then return c:GetOriginalRace() end
+end
 function c99162753.rmfilter(c)
 	return (not c:IsLocation(LOCATION_MZONE) or c:IsFaceup()) and c:IsType(TYPE_RITUAL+TYPE_FUSION+TYPE_SYNCHRO+TYPE_XYZ+TYPE_PENDULUM+TYPE_LINK) and c:IsAbleToRemove()
+end
+function c99162753.fadditional(g)
+	return g:GetClassCount(Card.GetOriginalRace)<=1
 end
 function c99162753.fgoal(g,e,tp)
 	if g:GetClassCount(Card.GetOriginalRace)~=1 then return false end
@@ -25,14 +31,14 @@ function c99162753.spfilter(c,e,tp,g)
 end
 function c99162753.target(e,tp,eg,ep,ev,re,r,rp,chk)
 	local g=Duel.GetMatchingGroup(c99162753.rmfilter,tp,LOCATION_HAND+LOCATION_MZONE+LOCATION_GRAVE,0,nil)
-	if chk==0 then return g:CheckSubGroupEach(c99162753.spchecks,c99162753.fgoal,e,tp) end
+	if chk==0 then return g:CheckSubGroupEach(c99162753.spchecks,{check=c99162753.fadditional,check_classifier=c99162753.classifier,goal=c99162753.fgoal,goal_classifier=c99162753.classifier},e,tp) end
 	Duel.SetOperationInfo(0,CATEGORY_REMOVE,nil,6,tp,LOCATION_HAND+LOCATION_MZONE+LOCATION_GRAVE)
 	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_DECK+LOCATION_EXTRA)
 end
 function c99162753.activate(e,tp,eg,ep,ev,re,r,rp)
 	local g=Duel.GetMatchingGroup(aux.NecroValleyFilter(c99162753.rmfilter),tp,LOCATION_HAND+LOCATION_MZONE+LOCATION_GRAVE,0,nil)
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_REMOVE)
-	local rg=g:SelectSubGroupEach(tp,c99162753.spchecks,false,c99162753.fgoal,e,tp)
+	local rg=g:SelectSubGroupEach(tp,c99162753.spchecks,false,{check=c99162753.fadditional,check_classifier=c99162753.classifier,goal=c99162753.fgoal,goal_classifier=c99162753.classifier},e,tp)
 	if rg and rg:GetCount()==6 and Duel.Remove(rg,POS_FACEUP,REASON_EFFECT)~=0 then
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
 		local tg=Duel.SelectMatchingCard(tp,c99162753.spfilter,tp,LOCATION_DECK+LOCATION_EXTRA,0,1,1,nil,e,tp,rg)

@@ -104,9 +104,7 @@ function c51124303.activate(e,tp,eg,ep,ev,re,r,rp)
 	else
 		local lv=mc:GetLevel()
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-		aux.GCheckAdditional=c51124303.RitualCheckAdditional(lv)
-		local tg=sg:SelectSubGroup(tp,c51124303.RitualCheck,true,1,ft,lv)
-		aux.GCheckAdditional=nil
+		local tg=sg:SelectSubGroup(tp,{check=c51124303.RitualCheckAdditional(lv),check_classifier=Card.GetLevel,goal=c51124303.RitualCheck,goal_classifier=Card.GetLevel},true,1,ft,lv)
 		if not tg then goto cancel end
 		local tc=tg:GetFirst()
 		while tc do

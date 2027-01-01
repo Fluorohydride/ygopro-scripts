@@ -114,6 +114,11 @@ end
 function s.exfilter3(c)
 	return c:IsLocation(LOCATION_EXTRA) and (c:IsType(TYPE_LINK) or (c:IsFaceup() and c:IsType(TYPE_PENDULUM)))
 end
+function s.classifier(c,g)
+	return c:GetLocation()..","..
+		(s.exfilter2(c) and 1 or 0)..","..
+		(s.exfilter3(c) and 1 or 0)
+end
 function s.gcheck(g,ft1,ft2,ft3,ect,ft)
 	return #g<=ft
 		and g:FilterCount(Card.IsLocation,nil,LOCATION_DECK)<=ft1
@@ -151,11 +156,11 @@ function s.desop(e,tp,eg,ep,ev,re,r,rp)
 		if loc==0 then return end
 		local sg=Duel.GetMatchingGroup(s.spfilter,tp,loc,0,nil,e,tp)
 		if not ect1 then ect1=ft end
-		if sg:GetCount()==0 or not sg:CheckSubGroup(s.gcheck,1,ct,ft1,ft2,ft3,ect1,ft)
+		if sg:GetCount()==0 or not sg:CheckSubGroup({goal=s.gcheck,goal_classifier=s.classifier},1,ct,ft1,ft2,ft3,ect1,ft)
 			or not Duel.SelectYesNo(tp,aux.Stringid(id,3)) then return end
 		Duel.BreakEffect()
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-		local rg=sg:SelectSubGroup(tp,s.gcheck,false,1,ct,ft1,ft2,ft3,ect1,ft)
+		local rg=sg:SelectSubGroup(tp,{goal=s.gcheck,goal_classifier=s.classifier},false,1,ct,ft1,ft2,ft3,ect1,ft)
 		Duel.SpecialSummon(rg,0,tp,tp,false,false,POS_FACEUP)
 	end
 end

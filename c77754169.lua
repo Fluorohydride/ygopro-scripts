@@ -35,10 +35,10 @@ function c77754169.sptg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 	local g=Duel.GetMatchingGroup(c77754169.eqfilter,tp,LOCATION_GRAVE,0,nil,e,tp)
 	local ft=math.min((Duel.GetLocationCount(tp,LOCATION_SZONE)),3)
 	if chk==0 then return Duel.GetLocationCount(tp,LOCATION_MZONE)>0
-		and g:CheckSubGroup(c77754169.fselect,1,ft)
+		and g:CheckSubGroup({goal=c77754169.fselect,goal_classifier=Card.GetCode},1,ft)
 		and e:GetHandler():IsCanBeSpecialSummoned(e,0,tp,false,false) end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_EQUIP)
-	local sg=g:SelectSubGroup(tp,c77754169.fselect,false,1,ft)
+	local sg=g:SelectSubGroup(tp,{goal=c77754169.fselect,goal_classifier=Card.GetCode},false,1,ft)
 	Duel.SetTargetCard(sg)
 	Duel.SetOperationInfo(0,CATEGORY_LEAVE_GRAVE,sg,sg:GetCount(),0,0)
 	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,e:GetHandler(),1,0,0)

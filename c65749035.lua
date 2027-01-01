@@ -32,7 +32,7 @@ function c65749035.cost(e,tp,eg,ep,ev,re,r,rp,chk)
 	if rt>2 then rt=2 end
 	local g=Duel.GetMatchingGroup(c65749035.costfilter,tp,LOCATION_HAND+LOCATION_GRAVE,0,nil,e,tp)
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_DISCARD)
-	local cg=g:SelectSubGroup(tp,c65749035.fselect,false,1,rt)
+	local cg=g:SelectSubGroup(tp,{goal=c65749035.fselect,goal_classifier=Card.GetLocation},false,1,rt)
 	e:SetLabel(cg:GetCount())
 	local tc=cg:Filter(Card.IsLocation,nil,LOCATION_GRAVE):GetFirst()
 	if tc then

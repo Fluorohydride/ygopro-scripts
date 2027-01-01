@@ -20,6 +20,9 @@ function c88078306.initial_effect(c)
 	e2:SetOperation(c88078306.setop)
 	c:RegisterEffect(e2)
 end
+function c88078306.classifier(c,g)
+	return c:GetLocation()..","..c:GetCode()
+end
 function c88078306.efilter(e,te)
 	local c=te:GetHandler()
 	return c:GetType()==TYPE_TRAP and c:IsSetCard(0x4c,0x89)
@@ -36,14 +39,14 @@ function c88078306.setcost(e,tp,eg,ep,ev,re,r,rp,chk)
 end
 function c88078306.settg(e,tp,eg,ep,ev,re,r,rp,chk)
 	local g=Duel.GetMatchingGroup(c88078306.setfilter,tp,LOCATION_DECK+LOCATION_GRAVE,0,nil)
-	if chk==0 then return Duel.GetLocationCount(tp,LOCATION_SZONE)>=2 and g:CheckSubGroup(c88078306.fselect,2,2) end
+	if chk==0 then return Duel.GetLocationCount(tp,LOCATION_SZONE)>=2 and g:CheckSubGroup({goal=c88078306.fselect,goal_classifier=c88078306.classifier},2,2) end
 	Duel.SetOperationInfo(0,CATEGORY_LEAVE_GRAVE,nil,1,tp,LOCATION_GRAVE)
 end
 function c88078306.setop(e,tp,eg,ep,ev,re,r,rp)
 	if Duel.GetLocationCount(tp,LOCATION_SZONE)<2 then return end
 	local g=Duel.GetMatchingGroup(aux.NecroValleyFilter(c88078306.setfilter),tp,LOCATION_DECK+LOCATION_GRAVE,0,nil)
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SET)
-	local sg=g:SelectSubGroup(tp,c88078306.fselect,false,2,2)
+	local sg=g:SelectSubGroup(tp,{goal=c88078306.fselect,goal_classifier=c88078306.classifier},false,2,2)
 	if sg and #sg==2 then
 		if Duel.SSet(tp,sg)==0 then return end
 		local tc=sg:GetFirst()

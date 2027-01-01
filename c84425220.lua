@@ -41,6 +41,9 @@ function c84425220.initial_effect(c)
 	e4:SetOperation(c84425220.desop)
 	c:RegisterEffect(e4)
 end
+function c84425220.classifier(c,g)
+	if not c:IsLocation(LOCATION_ONFIELD) then return c:GetLevel() end
+end
 function c84425220.rfilter(c)
 	return c:IsLevelAbove(1) and c:IsSetCard(0x111) and (c:IsFaceup() or not c:IsLocation(LOCATION_MZONE)) and c:IsAbleToRemoveAsCost()
 end
@@ -52,15 +55,12 @@ function c84425220.gcheck(g)
 end
 function c84425220.spcost(e,tp,eg,ep,ev,re,r,rp,chk)
 	local g=Duel.GetMatchingGroup(c84425220.rfilter,tp,LOCATION_MZONE+LOCATION_GRAVE,0,nil)
-	aux.GCheckAdditional=c84425220.gcheck
 	if chk==0 then
-		local res=g:CheckSubGroup(c84425220.fselect,1,g:GetCount(),tp)
-		aux.GCheckAdditional=nil
+		local res=g:CheckSubGroup({check=c84425220.gcheck,check_classifier=c84425220.classifier,goal=c84425220.fselect,goal_classifier=c84425220.classifier},1,g:GetCount(),tp)
 		return res
 	end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_REMOVE)
-	local rg=g:SelectSubGroup(tp,c84425220.fselect,false,1,g:GetCount(),tp)
-	aux.GCheckAdditional=nil
+	local rg=g:SelectSubGroup(tp,{check=c84425220.gcheck,check_classifier=c84425220.classifier,goal=c84425220.fselect,goal_classifier=c84425220.classifier},false,1,g:GetCount(),tp)
 	Duel.Remove(rg,POS_FACEUP,REASON_COST)
 end
 function c84425220.sptg(e,tp,eg,ep,ev,re,r,rp,chk)

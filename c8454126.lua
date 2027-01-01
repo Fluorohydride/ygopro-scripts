@@ -90,6 +90,6 @@ function c8454126.desop2(e,tp,eg,ep,ev,re,r,rp)
 	Duel.Hint(HINT_CARD,0,8454126)
 	local g=Duel.GetMatchingGroup(c8454126.desfilter,tp,LOCATION_HAND+LOCATION_DECK+LOCATION_ONFIELD,0,nil)
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_DESTROY)
-	local sg=g:SelectSubGroup(tp,c8454126.fselect,false,1,3)
+	local sg=g:SelectSubGroup(tp,{goal=c8454126.fselect,goal_classifier=Card.GetLocation},false,1,3)
 	Duel.Destroy(sg,REASON_EFFECT)
 end

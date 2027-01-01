@@ -56,7 +56,7 @@ function s.mvop(e,tp,eg,ep,ev,re,r,rp)
 	local g=Duel.GetMatchingGroup(s.mvfilter,tp,LOCATION_MZONE,0,nil,tp)
 	if g:GetCount()>0 then
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TOFIELD)
-		local sg=g:SelectSubGroup(tp,s.gcheck,false,1,g:GetCount(),tp,ft1,ft2)
+		local sg=g:SelectSubGroup(tp,{goal=s.gcheck,goal_classifier=Card.GetOwner},false,1,g:GetCount(),tp,ft1,ft2)
 		Duel.HintSelection(sg)
 		for tc in aux.Next(sg) do
 			if tc:IsType(TYPE_MONSTER) and not tc:IsImmuneToEffect(e)

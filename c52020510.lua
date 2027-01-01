@@ -42,9 +42,7 @@ function c52020510.operation(e,tp,eg,ep,ev,re,r,rp)
 	if ft>0 and #tg>0 then
 		if Duel.IsPlayerAffectedByEffect(tp,59822133) then ft=1 end
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-		aux.GCheckAdditional=c52020510.spcheck
-		local g=tg:SelectSubGroup(tp,aux.TRUE,false,1,ft)
-		aux.GCheckAdditional=nil
+		local g=tg:SelectSubGroup(tp,{check=c52020510.spcheck,check_classifier=Card.GetLevel},false,1,ft)
 		local tc=g:GetFirst()
 		while tc do
 			if Duel.SpecialSummonStep(tc,0,tp,tp,false,false,POS_FACEUP) then
