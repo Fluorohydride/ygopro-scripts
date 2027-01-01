@@ -12,7 +12,7 @@ function c49328340.initial_effect(c)
 	e2:SetCode(EFFECT_PIERCE)
 	e2:SetRange(LOCATION_SZONE)
 	e2:SetTargetRange(LOCATION_MZONE,0)
-	e2:SetTarget(c49328340.pietg)
+	e2:SetTarget(aux.TargetBoolFunction(Card.IsCode,6368038,16589042,66889139))
 	c:RegisterEffect(e2)
 	--shuffle
 	local e3=Effect.CreateEffect(c)
@@ -25,9 +25,6 @@ function c49328340.initial_effect(c)
 	e3:SetTarget(c49328340.target)
 	e3:SetOperation(c49328340.operation)
 	c:RegisterEffect(e3)
-end
-function c49328340.pietg(e,c)
-	return c:IsCode(6368038,16589042,66889139)
 end
 function c49328340.condition(e,tp,eg,ep,ev,re,r,rp)
 	local tc=eg:GetFirst()
