@@ -1151,6 +1151,7 @@ local function fusion_search(proc,mg,matrix,tp,fc,gc,sub,flags)
 	local ordered=proc.mode=="rep" and Auxiliary.FCheckAdditional
 	local legacy=proc.mode=="mix" and Auxiliary.HasGCheckAdditional() and Auxiliary.GCheckAdditional
 	local locked
+	local blocked=zone and not ordered and not legacy and Duel.GetLocationCountFromEx(tp,tp,nil,fc)<=0
 	local owner,available,used,groups,assigned={},{},{},{},{}
 	for i,class in ipairs(classes) do
 		available[i]=#class
@@ -1159,10 +1160,24 @@ local function fusion_search(proc,mg,matrix,tp,fc,gc,sub,flags)
 	for j,part in ipairs(parts) do
 		used[j]=0
 		if part.check or part.goal then groups[j]=Group.CreateGroup() end
+		-- Distinct names or attributes bound the number of usable cards even
+		-- when the same name occurs in multiple classes (e.g. substitutes).
+		local distinct=part.check==Auxiliary.DifferentFusionCodes and Card.GetFusionCode
+			or part.check==Auxiliary.dabcheck and Card.GetAttribute
+		local seen=distinct and {}
 		local count=0
 		for i,class in ipairs(classes) do
 			assigned[(j-1)*#classes+i]=0
-			if matrix[class[1]][j]>0 then count=count+#class end
+			if matrix[class[1]][j]>0 then
+				if distinct then
+					for _,c in ipairs(class) do
+						local key=distinct(c)
+						if not seen[key] then seen[key]=true count=count+1 end
+					end
+				else
+					count=count+#class
+				end
+			end
 		end
 		if count<part.min then return end
 	end
@@ -1170,7 +1185,13 @@ local function fusion_search(proc,mg,matrix,tp,fc,gc,sub,flags)
 	local required,exact,memo
 	local limit=math.min(8192,262144//#assigned)
 	local extend=proc.mode=="rep" and not Auxiliary.FCheckAdditional and not Auxiliary.FGoalCheckAdditional and not tune
-	local spare
+	local spare,distinct,others
+	if not options.check and not options.goal and not legacy and not tune
+		and not Auxiliary.FCheckAdditional and not Auxiliary.FGoalCheckAdditional then
+		for j,part in ipairs(parts) do
+			if part.check==Auxiliary.DifferentFusionCodes and not part.goal then distinct=j break end
+		end
+	end
 	local function finish()
 		for j,part in ipairs(parts) do
 			if part.goal and not part.goal(groups[j],fc) then return false end
@@ -1180,7 +1201,16 @@ local function fusion_search(proc,mg,matrix,tp,fc,gc,sub,flags)
 		if tune and all:IsExists(Auxiliary.TuneMagicianCheckX,1,nil,all,EFFECT_TUNE_MAGICIAN_F) then return false end
 		if zone and Duel.GetLocationCountFromEx(tp,tp,all,fc)<=0 then return false end
 		if Auxiliary.FCheckAdditional and not Auxiliary.FCheckAdditional(tp,all,fc) then return false end
-		return not Auxiliary.FGoalCheckAdditional or Auxiliary.FGoalCheckAdditional(tp,all,fc)
+		if Auxiliary.FGoalCheckAdditional and not Auxiliary.FGoalCheckAdditional(tp,all,fc) then return false end
+		-- One witness can certify several next clicks. Remove one unlocked,
+		-- optional off-field material from a distinct-name part. An off-field
+		-- replacement with a fresh name leaves all other requirements intact.
+		if distinct and not exact and not others then
+			local group=groups[distinct]
+			local free=(group-locked-must):SearchCard(Auxiliary.OffFieldClassifier)
+			if free then others=group-free end
+		end
+		return true
 	end
 	local search
 	local function put(c,i,j,replacement,first)
@@ -1228,17 +1258,20 @@ local function fusion_search(proc,mg,matrix,tp,fc,gc,sub,flags)
 				end
 			end
 		end
-		if not best and finish() then
+		if not best and #all>=proc.min and finish() then
 			if exact and extend and used[1]<parts[1].max then spare=replacement and 2 or 1 end
 			return true
 		end
 		if exact or #all>=proc.max or #all+needed>#mg then return false end
-		-- Legacy repeat checks can be order-sensitive. If space is missing,
-		-- try releasing a monster before filling the remaining fixed slots.
-		local free_zone=ordered and zone and Duel.GetLocationCountFromEx(tp,tp,all,fc)<=0
-		if free_zone then best=nil end
+		-- If no zone is open, an off-field extension alone cannot help.
+		-- Try a field card in any role first, then restart optional enumeration
+		-- so that earlier classes remain eligible. Always recheck at finish.
+		local free_zone=(blocked or ordered and zone) and Duel.GetLocationCountFromEx(tp,tp,all,fc)<=0
+		if free_zone then best=nil first=1 end
 		for i=first,#classes do
-			if available[i]>0 and (not free_zone or classes[i][1]:IsControler(tp) and classes[i][1]:IsLocation(LOCATION_MZONE)) then
+			local c0=classes[i][1]
+			if available[i]>0 and (not free_zone or not ordered and c0:IsLocation(LOCATION_ONFIELD)
+				or ordered and c0:IsControler(tp) and c0:IsLocation(LOCATION_MZONE)) then
 				local c
 				for _,tc in ipairs(classes[i]) do
 					if not all:IsContains(tc) then c=tc break end
@@ -1249,7 +1282,7 @@ local function fusion_search(proc,mg,matrix,tp,fc,gc,sub,flags)
 					ok=put(c,i,best,replacement,1)
 				else
 					for j=1,#parts do
-						if put(c,i,j,replacement,ordered and 1 or i) then ok=true break end
+						if put(c,i,j,replacement,(free_zone or ordered) and 1 or i) then ok=true break end
 					end
 				end
 				available[i]=available[i]+1
@@ -1287,7 +1320,9 @@ local function fusion_search(proc,mg,matrix,tp,fc,gc,sub,flags)
 		locked=sg
 		-- A complete assignment with a spare repeat slot proves this extension.
 		-- On a miss, search again: earlier cards may need to change roles.
-		if final then spare=nil end
+		if final then spare,others=nil,nil end
+		if others and c and matrix[c][distinct]==1 and Auxiliary.OffFieldClassifier(c)
+			and Auxiliary.DifferentFusionCodes(others,c) then return true end
 		if spare and c and matrix[c][1]>0 and matrix[c][1]<=spare then
 			if not zone or not c:IsLocation(LOCATION_ONFIELD) or Duel.GetLocationCountFromEx(tp,tp,sg+c,fc)>0 then return true end
 		end
@@ -1302,7 +1337,7 @@ local function fusion_search(proc,mg,matrix,tp,fc,gc,sub,flags)
 			end
 		end
 		if #required>proc.max then return false end
-		memo=#classes<#mg and proc.min>=3 and {size=0} or nil
+		memo=#classes<#mg and (proc.min>=3 or #parts==1 and parts[1].check and proc.max>2) and {size=0} or nil
 		return search(sub,1)
 	end
 	return solve,classes
@@ -1496,7 +1531,13 @@ local function compile_fusion(options,parts,mode)
 		filters[i]=part.filter
 		proc.min,proc.max=proc.min+lo,proc.max+hi
 	end
-	assert(proc.min>0,"Expected at least one required Fusion Material")
+	-- A total range can restrict combinations of optional material parts.
+	local lo,hi=options.min,options.max
+	assert((lo==nil or math.type(lo)=="integer" and lo>=0)
+		and (hi==nil or math.type(hi)=="integer" and hi>=0),"Invalid total Fusion Material count")
+	if lo then proc.min=math.max(proc.min,lo) end
+	if hi then proc.max=math.min(proc.max,hi) end
+	assert(proc.min>0 and proc.min<=proc.max,"Invalid total Fusion Material count")
 	return proc,codes
 end
 
@@ -1553,6 +1594,7 @@ end
 ---{match=code|codes|filter,min=1,max=min}. Both options and parts accept
 ---check(g,c,fc) after adding c to g and goal(g,fc) for the final assignment, with
 ---optional check_classifier(c,g) and goal_classifier(c,g) respectively.
+---options.min and options.max can narrow the total count across all parts.
 ---A part only sees materials assigned to it. Each card fills one part.
 ---A normal match must remain valid when substitutes are allowed. Filters
 ---must not introduce a group dependency only in that skipped branch.
