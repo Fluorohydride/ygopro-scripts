@@ -1000,7 +1000,7 @@ local function material_filter(match,mode,codes)
 		end
 	elseif type(match)=="function" then
 		local filter
-		if mode=="mix" then
+		if mode=="mix" and not Auxiliary.SimpleCardFilters[match] then
 			filter=function(c,fc,sub,mg,sg)
 				return match(c,fc,sub,mg,sg) and not c:IsHasEffect(6205579)
 			end
@@ -1009,7 +1009,7 @@ local function material_filter(match,mode,codes)
 				return match(c,fc,sub) and not c:IsHasEffect(6205579)
 			end
 		end
-		if not mode then return filter end
+		if not mode or Auxiliary.SimpleCardFilters[match] then return filter end
 		return filter,function(resolve) return resolve(filter) end
 	end
 	assert(type(match)=="table" and #match>0,"Expected a Fusion Material")
@@ -1581,20 +1581,21 @@ function Auxiliary.AddFusionProcMix(fcard,sub,insf,...)
 end
 -- Compatibility factories receive filters that have already been wrapped.
 local function prepared_fusion(insf,sub,mode,filters,lo,hi)
-	local parts,distinct={},{}
+	local parts,distinct,dynamic={},{},false
 	for i,f in ipairs(filters) do
 		local last=parts[#parts]
 		if mode=="mix" and last and last.filter==f then
 			last.min,last.max=last.min+1,last.max+1
 		else
 			local part={filter=f,min=i==1 and lo or 1,max=i==1 and hi or 1}
-			if mode=="mix" then part.build=function(resolve) return resolve(f) end end
+			if mode=="mix" and not Auxiliary.SimpleCardFilters[f] then part.build=function(resolve) return resolve(f) end end
+			if part.build then dynamic=true end
 			parts[#parts+1]=part
 			distinct[#distinct+1]=f
 		end
 	end
 	return {mode=mode,options={insf=insf,sub=sub},parts=parts,filters=distinct,
-		dynamic=mode=="mix",min=#filters-1+lo,max=#filters-1+hi}
+		dynamic=dynamic,min=#filters-1+lo,max=#filters-1+hi}
 end
 function Auxiliary.FConditionMix(insf,sub,...)
 	local proc=prepared_fusion(insf,sub,"mix",{...},1,1)

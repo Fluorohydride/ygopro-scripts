@@ -469,11 +469,27 @@ function Auxiliary.FilterEqualFunction(f,value,...)
 				return f(target,table.unpack(ext_params,1,ext_params.n))==value
 			end
 end
+-- Known single-card predicates need no legacy Fusion group probe.
+-- Do not retain short-lived closures created during effect resolution.
+Auxiliary.SimpleCardFilters=setmetatable({
+	[Auxiliary.TRUE]=true,[Auxiliary.FALSE]=true,
+	[Card.IsFaceup]=true,[Card.IsFacedown]=true,[Card.IsOnField]=true,
+	[Card.IsLocation]=true,[Card.IsCode]=true,[Card.IsSetCard]=true,
+	[Card.IsType]=true,[Card.IsRace]=true,[Card.IsAttribute]=true,
+	[Card.IsLevel]=true,[Card.IsLevelBelow]=true,[Card.IsLevelAbove]=true,
+	[Card.IsRank]=true,[Card.IsLink]=true,
+	[Card.IsAttackBelow]=true,[Card.IsAttackAbove]=true,
+	[Card.IsFusionCode]=true,[Card.IsFusionSetCard]=true,
+	[Card.IsFusionType]=true,[Card.IsFusionAttribute]=true
+},{__mode="k"})
 function Auxiliary.FilterBoolFunction(f,...)
 	local ext_params=table.pack(...)
-	return	function(target)
-				return f(target,table.unpack(ext_params,1,ext_params.n))
-			end
+	local function filter(target)
+		return f(target,table.unpack(ext_params,1,ext_params.n))
+	end
+	-- Only target and the bound arguments reach f, never the Fusion groups.
+	Auxiliary.SimpleCardFilters[filter]=true
+	return filter
 end
 function Auxiliary.GetValueType(v)
 	local t=type(v)
