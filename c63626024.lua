@@ -26,12 +26,12 @@ function c63626024.initial_effect(c)
 	e3:SetValue(0x2b)
 	c:RegisterEffect(e3)
 end
-function c63626024.cfilter(c)
-	return c:IsSetCard(0x2b)
+function c63626024.cfilter(c,tp)
+	return c:IsSetCard(0x2b) and Duel.GetLocationCount(tp,LOCATION_MZONE)>0
 end
 function c63626024.cost(e,tp,eg,ep,ev,re,r,rp,chk)
-	if chk==0 then return Duel.CheckReleaseGroup(tp,c63626024.cfilter,1,nil) end
-	local g=Duel.SelectReleaseGroup(tp,c63626024.cfilter,1,1,nil)
+	if chk==0 then return Duel.CheckReleaseGroup(tp,c63626024.cfilter,1,nil,tp) end
+	local g=Duel.SelectReleaseGroup(tp,c63626024.cfilter,1,1,nil,tp)
 	Duel.Release(g,REASON_COST)
 end
 function c63626024.spfilter(c,e,tp)
@@ -39,8 +39,7 @@ function c63626024.spfilter(c,e,tp)
 end
 function c63626024.target(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 	if chkc then return chkc:IsLocation(LOCATION_GRAVE) and chkc:IsControler(1-tp) and c63626024.spfilter(chkc,e,tp) end
-	if chk==0 then return Duel.GetLocationCount(tp,LOCATION_MZONE)>0
-		and Duel.IsExistingTarget(c63626024.spfilter,tp,0,LOCATION_GRAVE,1,nil,e,tp) end
+	if chk==0 then return Duel.IsExistingTarget(c63626024.spfilter,tp,0,LOCATION_GRAVE,1,nil,e,tp) end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
 	local g=Duel.SelectTarget(tp,c63626024.spfilter,tp,0,LOCATION_GRAVE,1,1,nil,e,tp)
 	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,g,1,0,0)
