@@ -491,6 +491,14 @@ function Auxiliary.FilterBoolFunction(f,...)
 	Auxiliary.SimpleCardFilters[filter]=true
 	return filter
 end
+---Declare a predicate independent of Fusion Material groups. Without bound
+---arguments forward all inputs. Otherwise keep only the card and bound values.
+function Auxiliary.SimpleFilter(f,...)
+	if select("#",...)>0 then return Auxiliary.FilterBoolFunction(f,...) end
+	local function filter(...) return f(...) end
+	Auxiliary.SimpleCardFilters[filter]=true
+	return filter
+end
 function Auxiliary.GetValueType(v)
 	local t=type(v)
 	if t=="userdata" then
