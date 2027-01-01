@@ -1,7 +1,7 @@
 --トロイメア・ユニコーン
 function c38342335.initial_effect(c)
 	--link summon
-	aux.AddLinkProcedure(c,nil,2,nil,c38342335.lcheck)
+	aux.AddLinkProcedure(c,nil,2,nil,{check=c38342335.lcheck,check_classifier=Card.GetLinkCode})
 	c:EnableReviveLimit()
 	--todeck
 	local e1=Effect.CreateEffect(c)

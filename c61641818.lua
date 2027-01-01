@@ -1,7 +1,7 @@
 --電脳堺龍－龍々
 function c61641818.initial_effect(c)
 	--xyz summon
-	aux.AddXyzProcedureLevelFree(c,c61641818.mfilter,c61641818.xyzcheck,2,99)
+	aux.AddXyzProcedureLevelFree(c,c61641818.mfilter,{check=c61641818.xyzcheck,check_classifier=function(c) return c:GetRace()..","..c:GetAttribute() end},2,99)
 	c:EnableReviveLimit()
 	--cannot be effect target
 	local e1=Effect.CreateEffect(c)
