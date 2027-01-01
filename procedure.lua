@@ -1096,21 +1096,17 @@ local function fusion_pool(proc,g,fc,sub,notfusion)
 				else
 					local f=part.resolved or part.filter
 					local plain=f(c,fc,false)
-					-- A normal match never spends the substitute. An unmarked legacy
-					-- predicate may inspect groups only in its substitute branch.
-					local probe=proc.mode and part.build
-					local repl=sub and (plain and not probe or f(c,fc,true))
+					-- Allowing substitutes cannot invalidate a normal match.
+					local repl=not plain and sub and f(c,fc,true)
 					if part.build and proc.mode=="mix" then
 						if proc.invalid() then return end
-						-- A nil-group prefilter can differ from slot eligibility.
-						local prefilter=part.filter(c,fc,sub)
-						local match=sub and repl or not sub and plain
-						if (not prefilter)~=(not match) then return end
+						-- Preserve the old nil-group eligibility test.
+						local eligible=part.filter(c,fc,sub and not plain)
+						if (not eligible)~=(not (plain or repl)) then return end
 					end
-					if proc.mode=="mix" and sub and plain and not repl then return end
-					row[i]=proc.mode=="rep" and sub and plain and not repl and 3 or plain and 1 or repl and 2 or 0
+					row[i]=plain and 1 or repl and 2 or 0
 				end
-				if row[i]==1 or row[i]==2 then valid=true end
+				if row[i]>0 then valid=true end
 			end
 			if valid then
 				matrix[c]=row
@@ -1190,7 +1186,7 @@ local function fusion_search(proc,mg,matrix,tp,fc,gc,sub,flags)
 	local function put(c,i,j,replacement,first)
 		local part=parts[j]
 		local kind=matrix[c][j]
-		if kind==0 or kind==2 and not replacement or kind==3 and replacement or used[j]>=part.max then return false end
+		if kind==0 or kind==2 and not replacement or used[j]>=part.max then return false end
 		local k=(j-1)*#classes+i
 		used[j]=used[j]+1
 		assigned[k]=assigned[k]+1
@@ -1221,7 +1217,7 @@ local function fusion_search(proc,mg,matrix,tp,fc,gc,sub,flags)
 					n=0
 					for i,class in ipairs(classes) do
 						local kind=matrix[class[1]][j]
-						if kind==1 or kind==2 and replacement or kind==3 then n=n+available[i] end
+						if kind==1 or kind==2 and replacement then n=n+available[i] end
 					end
 				end
 				if n<shortage then return false end
@@ -1558,6 +1554,8 @@ end
 ---check(g,c,fc) after adding c to g and goal(g,fc) for the final assignment, with
 ---optional check_classifier(c,g) and goal_classifier(c,g) respectively.
 ---A part only sees materials assigned to it. Each card fills one part.
+---A normal match must remain valid when substitutes are allowed. Filters
+---must not introduce a group dependency only in that skipped branch.
 ---A part may define build(mg,fc,sub,chkfnf,gc,tp,e) returning a matcher
 ---or overrides for match and the four constraint fields. Counts stay fixed.
 ---Optional options.metadata.material and material_count override inferred values.
