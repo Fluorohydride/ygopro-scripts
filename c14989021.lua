@@ -10,7 +10,7 @@ function c14989021.initial_effect(c)
 	local e2=Effect.CreateEffect(c)
 	e2:SetType(EFFECT_TYPE_SINGLE)
 	e2:SetCode(EFFECT_TRIBUTE_LIMIT)
-	e2:SetValue(c14989021.tlimit)
+	e2:SetValue(aux.NOT(aux.TargetBoolFunction(Card.IsAttribute,ATTRIBUTE_WIND)))
 	c:RegisterEffect(e2)
 	--damage
 	local e3=Effect.CreateEffect(c)
@@ -24,12 +24,7 @@ function c14989021.initial_effect(c)
 	e3:SetOperation(c14989021.damop)
 	c:RegisterEffect(e3)
 end
-function c14989021.tlimit(e,c)
-	return not c:IsAttribute(ATTRIBUTE_WIND)
-end
-function c14989021.filter(c)
-	return c:IsType(TYPE_SPELL+TYPE_TRAP)
-end
+c14989021.filter=aux.FilterBoolFunction(Card.IsType,TYPE_SPELL+TYPE_TRAP)
 function c14989021.damtg(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return true end
 	Duel.SetOperationInfo(0,CATEGORY_DAMAGE,nil,0,PLAYER_ALL,0)
