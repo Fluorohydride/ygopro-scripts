@@ -1,7 +1,8 @@
 --ドラゴンメイド・ラティス
 local s,id,o=GetID()
 function s.initial_effect(c)
-	aux.AddFusionProcFunRep(c,s.ffilter,2,false)
+	aux.AddFusionProc(c,{insf=false},
+		{match=s.ffilter,min=2,check=aux.dlvcheck,check_classifier=Card.GetLevel,goal=s.matgoal,goal_classifier=s.matkey})
 	c:EnableReviveLimit()
 	--cannot special summon
 	local e1=Effect.CreateEffect(c)
@@ -43,11 +44,14 @@ function s.initial_effect(c)
 	e4:SetOperation(s.fspop)
 	c:RegisterEffect(e4)
 end
-function s.ffilter(c,fc,sub,mg,sg)
-	if not c:IsFusionSetCard(0x133) then return false end
-	if not sg then return true end
-	return not sg:IsExists(Card.IsLevel,1,c,c:GetLevel())
-		and sg:IsExists(Card.IsFusionAttribute,1,c,c:GetFusionAttribute())
+function s.ffilter(c)
+	return c:IsFusionSetCard(0x133)
+end
+function s.matgoal(g)
+	return aux.SameValueCheck(g,Card.GetFusionAttribute)
+end
+function s.matkey(c)
+	return c:GetFusionAttribute()
 end
 function s.splimit(e,se,sp,st)
 	return not e:GetHandler():IsLocation(LOCATION_EXTRA)
