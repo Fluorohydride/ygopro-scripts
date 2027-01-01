@@ -64,6 +64,7 @@ function c53541822.target(e,tp,eg,ep,ev,re,r,rp,chk)
 		local mg2=Duel.GetMatchingGroup(c53541822.filter3,tp,LOCATION_GRAVE,0,nil)
 		mg1:Merge(mg2)
 		aux.FCheckAdditional=c53541822.fcheck
+		aux.FCheckClassifier=c53541822.filter
 		local res=Duel.IsExistingMatchingCard(c53541822.filter2,tp,LOCATION_EXTRA,0,1,nil,e,tp,mg1,nil,chkf)
 		if not res then
 			local ce=Duel.GetChainMaterial(tp)
@@ -75,6 +76,7 @@ function c53541822.target(e,tp,eg,ep,ev,re,r,rp,chk)
 			end
 		end
 		aux.FCheckAdditional=nil
+		aux.FCheckClassifier=nil
 		return res
 	end
 	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_EXTRA)
@@ -87,6 +89,7 @@ function c53541822.activate(e,tp,eg,ep,ev,re,r,rp)
 	local mg2=Duel.GetMatchingGroup(c53541822.filter3,tp,LOCATION_GRAVE,0,nil)
 	mg1:Merge(mg2)
 	aux.FCheckAdditional=c53541822.fcheck
+	aux.FCheckClassifier=c53541822.filter
 	local sg1=Duel.GetMatchingGroup(c53541822.filter2,tp,LOCATION_EXTRA,0,nil,e,tp,mg1,nil,chkf)
 	local mg3=nil
 	local sg2=nil
@@ -125,4 +128,5 @@ function c53541822.activate(e,tp,eg,ep,ev,re,r,rp)
 		tc:RegisterEffect(e1,true)
 	end
 	aux.FCheckAdditional=nil
+	aux.FCheckClassifier=nil
 end

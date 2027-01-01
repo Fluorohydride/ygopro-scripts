@@ -45,6 +45,9 @@ end
 function c34848821.branded_fusion_check(tp,sg,fc)
 	return aux.gffcheck(sg,Card.IsFusionCode,68468459,Card.IsLevelAbove,8)
 end
+function c34848821.branded_fusion_classifier(c,g,fc)
+	return (c:IsFusionCode(68468459) and 1 or 0)+(c:IsLevelAbove(8) and 2 or 0)
+end
 function c34848821.imcon(e)
 	return e:GetHandler():IsSummonType(SUMMON_TYPE_FUSION)
 end

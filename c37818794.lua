@@ -57,6 +57,7 @@ c37818794.material_setcode=0x3b
 function c37818794.red_eyes_fusion_check(tp,sg,fc)
 	return sg:IsExists(Card.IsFusionCode,1,nil,74677422)
 end
+c37818794.red_eyes_fusion_classifier=aux.FilterBoolFunction(Card.IsFusionCode,74677422)
 function c37818794.mfilter(c)
 	return c:IsRace(RACE_DRAGON) and c:IsFusionType(TYPE_EFFECT)
 end

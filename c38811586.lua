@@ -45,6 +45,9 @@ end
 function c38811586.branded_fusion_check(tp,sg,fc)
 	return aux.gffcheck(sg,Card.IsFusionCode,68468459,c38811586.matfilter)
 end
+function c38811586.branded_fusion_classifier(c,g,fc)
+	return (c:IsFusionCode(68468459) and 1 or 0)+(c38811586.matfilter(c) and 2 or 0)
+end
 function c38811586.matfilter(c)
 	return c:IsFusionAttribute(ATTRIBUTE_LIGHT) and c:IsRace(RACE_SPELLCASTER)
 end

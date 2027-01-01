@@ -42,11 +42,13 @@ function c57425061.target(e,tp,eg,ep,ev,re,r,rp,chk)
 			if sg:GetCount()>0 then
 				mg1:Merge(sg)
 				aux.FCheckAdditional=c57425061.fcheck
+				aux.FCheckClassifier=aux.FilterBoolFunction(Card.IsLocation,LOCATION_SZONE)
 				aux.GCheckAdditional=c57425061.gcheck
 			end
 		end
 		local res=Duel.IsExistingMatchingCard(c57425061.filter2,tp,LOCATION_EXTRA,0,1,nil,e,tp,mg1,nil,chkf)
 		aux.FCheckAdditional=nil
+		aux.FCheckClassifier=nil
 		aux.GCheckAdditional=nil
 		if not res then
 			local ce=Duel.GetChainMaterial(tp)
@@ -74,10 +76,12 @@ function c57425061.activate(e,tp,eg,ep,ev,re,r,rp)
 	end
 	if exmat then
 		aux.FCheckAdditional=c57425061.fcheck
+		aux.FCheckClassifier=aux.FilterBoolFunction(Card.IsLocation,LOCATION_SZONE)
 		aux.GCheckAdditional=c57425061.gcheck
 	end
 	local sg1=Duel.GetMatchingGroup(c57425061.filter2,tp,LOCATION_EXTRA,0,nil,e,tp,mg1,nil,chkf)
 	aux.FCheckAdditional=nil
+	aux.FCheckClassifier=nil
 	aux.GCheckAdditional=nil
 	local mg2=nil
 	local sg2=nil
@@ -98,10 +102,12 @@ function c57425061.activate(e,tp,eg,ep,ev,re,r,rp)
 		if sg1:IsContains(tc) and (sg2==nil or not sg2:IsContains(tc) or not Duel.SelectYesNo(tp,ce:GetDescription())) then
 			if exmat then
 				aux.FCheckAdditional=c57425061.fcheck
+				aux.FCheckClassifier=aux.FilterBoolFunction(Card.IsLocation,LOCATION_SZONE)
 				aux.GCheckAdditional=c57425061.gcheck
 			end
 			local mat1=Duel.SelectFusionMaterial(tp,tc,mg1,nil,chkf)
 			aux.FCheckAdditional=nil
+			aux.FCheckClassifier=nil
 			aux.GCheckAdditional=nil
 			tc:SetMaterial(mat1)
 			local rg=mat1:Filter(Card.IsLocation,nil,LOCATION_SZONE)

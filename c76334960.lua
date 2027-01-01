@@ -37,16 +37,20 @@ function s.fspfilter1(c,e,tp,m,f,chkf)
 	if not (c:IsType(TYPE_FUSION) and c:IsSetCard(0xf4) and (not f or f(c))
 		and c:IsCanBeSpecialSummoned(e,SUMMON_TYPE_FUSION,tp,false,false)) then return false end
 	aux.FCheckAdditional=s.fcheck1
+	aux.FCheckClassifier=Card.GetLocation
 	local res=c:CheckFusionMaterial(m,nil,chkf)
 	aux.FCheckAdditional=nil
+	aux.FCheckClassifier=nil
 	return res
 end
 function s.fspfilter2(c,e,tp,m,f,chkf)
 	if not (c:IsType(TYPE_FUSION) and c:IsSetCard(0xf4) and (not f or f(c))
 		and c:IsCanBeSpecialSummoned(e,SUMMON_TYPE_FUSION,tp,false,false)) then return false end
 	aux.FCheckAdditional=s.fcheck2
+	aux.FCheckClassifier=Card.GetControler
 	local res=c:CheckFusionMaterial(m,nil,chkf)
 	aux.FCheckAdditional=nil
+	aux.FCheckClassifier=nil
 	return res
 end
 function s.fcheck1(tp,sg,fc)
@@ -129,11 +133,14 @@ function s.activate(e,tp,eg,ep,ev,re,r,rp)
 		if sg1:IsContains(tc) and (sg2==nil or not sg2:IsContains(tc) or ce and not Duel.SelectYesNo(tp,ce:GetDescription())) then
 			if e:GetLabel()==1 then
 				aux.FCheckAdditional=s.fcheck1
+				aux.FCheckClassifier=Card.GetLocation
 			elseif e:GetLabel()==2 then
 				aux.FCheckAdditional=s.fcheck2
+				aux.FCheckClassifier=Card.GetControler
 			end
 			local mat1=Duel.SelectFusionMaterial(tp,tc,mg1,nil,chkf)
 			aux.FCheckAdditional=nil
+			aux.FCheckClassifier=nil
 			tc:SetMaterial(mat1)
 			Duel.Remove(mat1,POS_FACEUP,REASON_EFFECT+REASON_MATERIAL+REASON_FUSION)
 			Duel.BreakEffect()

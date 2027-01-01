@@ -31,6 +31,7 @@ function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
 		local mg2=Duel.GetMatchingGroup(s.filter0,tp,LOCATION_DECK,0,nil)
 		mg1:Merge(mg2)
 		aux.FCheckAdditional=s.fcheck
+		aux.FCheckClassifier=aux.FilterBoolFunction(Card.IsFusionSetCard,0xc008)
 		local res=Duel.IsExistingMatchingCard(s.filter2,tp,LOCATION_EXTRA,0,1,nil,e,tp,mg1,nil,chkf)
 		if not res then
 			local ce=Duel.GetChainMaterial(tp)
@@ -42,6 +43,7 @@ function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
 			end
 		end
 		aux.FCheckAdditional=nil
+		aux.FCheckClassifier=nil
 		return res
 	end
 	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_EXTRA)
@@ -53,6 +55,7 @@ function s.activate(e,tp,eg,ep,ev,re,r,rp)
 	local mg2=Duel.GetMatchingGroup(s.filter0,tp,LOCATION_DECK,0,nil)
 	mg1:Merge(mg2)
 	aux.FCheckAdditional=s.fcheck
+	aux.FCheckClassifier=aux.FilterBoolFunction(Card.IsFusionSetCard,0xc008)
 	local sg1=Duel.GetMatchingGroup(s.filter2,tp,LOCATION_EXTRA,0,nil,e,tp,mg1,nil,chkf)
 	local mg3=nil
 	local sg2=nil
@@ -95,6 +98,7 @@ function s.activate(e,tp,eg,ep,ev,re,r,rp)
 		Duel.RegisterEffect(e1,tp)
 	end
 	aux.FCheckAdditional=nil
+	aux.FCheckClassifier=nil
 	if not e:IsHasType(EFFECT_TYPE_ACTIVATE) then return end
 	local e2=Effect.CreateEffect(c)
 	e2:SetType(EFFECT_TYPE_FIELD)

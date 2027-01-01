@@ -40,6 +40,9 @@ end
 function c41373230.branded_fusion_check(tp,sg,fc)
 	return aux.gffcheck(sg,Card.IsFusionCode,68468459,Card.IsAttackAbove,2500)
 end
+function c41373230.branded_fusion_classifier(c,g,fc)
+	return (c:IsFusionCode(68468459) and 1 or 0)+(c:IsAttackAbove(2500) and 2 or 0)
+end
 function c41373230.matfilter(c)
 	return c:IsFusionType(TYPE_MONSTER) and c:GetOriginalLevel()>0
 end

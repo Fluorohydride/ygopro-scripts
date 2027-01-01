@@ -31,6 +31,9 @@ s.material_type=TYPE_FUSION+TYPE_SYNCHRO+TYPE_XYZ+TYPE_LINK
 function s.synchro_fusion_check(tp,sg,fc)
 	return aux.gffcheck(sg,Card.IsFusionSetCard,0x150,Card.IsFusionType,TYPE_SYNCHRO)
 end
+function s.synchro_fusion_classifier(c,g,fc)
+	return (c:IsFusionSetCard(0x150) and 1 or 0)+(c:IsFusionType(TYPE_SYNCHRO) and 2 or 0)
+end
 function s.mfilter(c)
 	return c:IsFusionType(TYPE_FUSION|TYPE_SYNCHRO|TYPE_XYZ|TYPE_LINK)
 end

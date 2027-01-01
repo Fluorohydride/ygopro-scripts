@@ -64,6 +64,7 @@ function c34995106.target(e,tp,eg,ep,ev,re,r,rp,chk)
 			mg1:Merge(mg2)
 		end
 		aux.FCheckAdditional=c34995106.fcheck
+		aux.FCheckClassifier=function(mc) return (c34995106.chkfilter(mc,tp) and 1 or 0)+(c34995106.exfilter(mc,tp) and 2 or 0)+(mc:IsRace(RACE_DRAGON) and 4 or 0) end
 		local res=Duel.IsExistingMatchingCard(c34995106.spfilter,tp,LOCATION_EXTRA,0,1,nil,e,tp,mg1,nil,chkf)
 		if not res then
 			local ce=Duel.GetChainMaterial(tp)
@@ -75,6 +76,7 @@ function c34995106.target(e,tp,eg,ep,ev,re,r,rp,chk)
 			end
 		end
 		aux.FCheckAdditional=nil
+		aux.FCheckClassifier=nil
 		return res
 	end
 	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_EXTRA)
@@ -88,6 +90,7 @@ function c34995106.activate(e,tp,eg,ep,ev,re,r,rp)
 		mg1:Merge(mg2)
 	end
 	aux.FCheckAdditional=c34995106.fcheck
+	aux.FCheckClassifier=function(mc) return (c34995106.chkfilter(mc,tp) and 1 or 0)+(c34995106.exfilter(mc,tp) and 2 or 0)+(mc:IsRace(RACE_DRAGON) and 4 or 0) end
 	local sg1=Duel.GetMatchingGroup(c34995106.spfilter,tp,LOCATION_EXTRA,0,nil,e,tp,mg1,nil,chkf)
 	local mg3=nil
 	local sg2=nil
@@ -121,6 +124,7 @@ function c34995106.activate(e,tp,eg,ep,ev,re,r,rp)
 		tc:CompleteProcedure()
 	end
 	aux.FCheckAdditional=nil
+	aux.FCheckClassifier=nil
 end
 function c34995106.regcon(e,tp,eg,ep,ev,re,r,rp)
 	local code1,code2=Duel.GetChainInfo(ev,CHAININFO_TRIGGERING_CODE,CHAININFO_TRIGGERING_CODE2)

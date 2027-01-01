@@ -20,6 +20,9 @@ end
 function c70534340.branded_fusion_check(tp,sg,fc)
 	return aux.gffcheck(sg,Card.IsFusionCode,68468459,Card.IsFusionAttribute,ATTRIBUTE_DARK)
 end
+function c70534340.branded_fusion_classifier(c,g,fc)
+	return (c:IsFusionCode(68468459) and 1 or 0)+(c:IsFusionAttribute(ATTRIBUTE_DARK) and 2 or 0)
+end
 function c70534340.spcon(e,tp,eg,ep,ev,re,r,rp)
 	return e:GetHandler():IsSummonType(SUMMON_TYPE_FUSION)
 end

@@ -21,6 +21,7 @@ function c7614732.target(e,tp,eg,ep,ev,re,r,rp,chk)
 		local chkf=tp
 		local mg1=Duel.GetFusionMaterial(tp):Filter(aux.NOT(Card.IsImmuneToEffect),nil,e)
 		aux.FGoalCheckAdditional=c7614732.fcheck
+		aux.FGoalCheckClassifier=aux.TRUE
 		local res=Duel.IsExistingMatchingCard(c7614732.filter,tp,LOCATION_EXTRA,0,1,nil,e,tp,mg1,nil,chkf)
 		if not res then
 			local ce=Duel.GetChainMaterial(tp)
@@ -32,6 +33,7 @@ function c7614732.target(e,tp,eg,ep,ev,re,r,rp,chk)
 			end
 		end
 		aux.FGoalCheckAdditional=nil
+		aux.FGoalCheckClassifier=nil
 		return res
 	end
 	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_EXTRA)
@@ -41,6 +43,7 @@ function c7614732.activate(e,tp,eg,ep,ev,re,r,rp)
 	local chkf=tp
 	local mg1=Duel.GetFusionMaterial(tp):Filter(aux.NOT(Card.IsImmuneToEffect),nil,e)
 	aux.FGoalCheckAdditional=c7614732.fcheck
+	aux.FGoalCheckClassifier=aux.TRUE
 	local sg1=Duel.GetMatchingGroup(c7614732.filter,tp,LOCATION_EXTRA,0,nil,e,tp,mg1,nil,chkf)
 	local mg2=nil
 	local sg2=nil
@@ -101,4 +104,5 @@ function c7614732.activate(e,tp,eg,ep,ev,re,r,rp)
 		end
 	end
 	aux.FGoalCheckAdditional=nil
+	aux.FGoalCheckClassifier=nil
 end

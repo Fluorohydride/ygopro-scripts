@@ -92,6 +92,7 @@ function c10833828.sptg2(e,tp,eg,ep,ev,re,r,rp,chk)
 		local chkf=tp
 		local mg1=Duel.GetFusionMaterial(tp)
 		aux.FCheckAdditional=c10833828.fcheck1(e:GetHandler():GetFieldID())
+		aux.FCheckClassifier=aux.FilterBoolFunction(c10833828.fcheck2,e:GetHandler():GetFieldID())
 		local res=Duel.IsExistingMatchingCard(c10833828.spfilter3,tp,LOCATION_EXTRA,0,1,nil,e,tp,mg1,nil,chkf)
 		if not res then
 			local ce=Duel.GetChainMaterial(tp)
@@ -103,6 +104,7 @@ function c10833828.sptg2(e,tp,eg,ep,ev,re,r,rp,chk)
 			end
 		end
 		aux.FCheckAdditional=nil
+		aux.FCheckClassifier=nil
 		return res
 	end
 	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_EXTRA)
@@ -113,6 +115,7 @@ function c10833828.spop2(e,tp,eg,ep,ev,re,r,rp)
 	local chkf=tp
 	local mg1=Duel.GetFusionMaterial(tp):Filter(c10833828.spfilter2,nil,e)
 	aux.FCheckAdditional=c10833828.fcheck1(c:GetFieldID())
+	aux.FCheckClassifier=aux.FilterBoolFunction(c10833828.fcheck2,c:GetFieldID())
 	local sg1=Duel.GetMatchingGroup(c10833828.spfilter3,tp,LOCATION_EXTRA,0,nil,e,tp,mg1,nil,chkf)
 	local mg2=nil
 	local sg2=nil
@@ -143,6 +146,7 @@ function c10833828.spop2(e,tp,eg,ep,ev,re,r,rp)
 		tc:CompleteProcedure()
 	end
 	aux.FCheckAdditional=nil
+	aux.FCheckClassifier=nil
 end
 function c10833828.damcon(e,tp,eg,ep,ev,re,r,rp)
 	return Duel.GetTurnPlayer()==tp

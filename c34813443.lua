@@ -59,6 +59,7 @@ function s.fstg(e,tp,eg,ep,ev,re,r,rp,chk)
 		local mg2=Duel.GetMatchingGroup(s.filter0,tp,0,LOCATION_MZONE,nil)
 		mg1:Merge(mg2)
 		aux.FCheckAdditional=s.fcheck
+		aux.FCheckClassifier=aux.FilterBoolFunction(Card.IsFusionCode,78783557)
 		local res=Duel.IsExistingMatchingCard(s.filter2,tp,LOCATION_EXTRA,0,1,nil,e,tp,mg1,nil,chkf)
 		if not res then
 			local ce=Duel.GetChainMaterial(tp)
@@ -70,6 +71,7 @@ function s.fstg(e,tp,eg,ep,ev,re,r,rp,chk)
 			end
 		end
 		aux.FCheckAdditional=nil
+		aux.FCheckClassifier=nil
 		return Duel.GetFlagEffect(tp,id+o)==0 and res
 	end
 	Duel.Hint(HINT_OPSELECTED,1-tp,e:GetDescription())
@@ -82,6 +84,7 @@ function s.fsop(e,tp,eg,ep,ev,re,r,rp)
 	local mg2=Duel.GetMatchingGroup(s.filter1,tp,0,LOCATION_MZONE,nil,e)
 	mg1:Merge(mg2)
 	aux.FCheckAdditional=s.fcheck
+	aux.FCheckClassifier=aux.FilterBoolFunction(Card.IsFusionCode,78783557)
 	local sg1=Duel.GetMatchingGroup(s.filter2,tp,LOCATION_EXTRA,0,nil,e,tp,mg1,nil,chkf)
 	local mg3=nil
 	local sg2=nil
@@ -118,6 +121,7 @@ function s.fsop(e,tp,eg,ep,ev,re,r,rp)
 		tc:CompleteProcedure()
 	end
 	aux.FCheckAdditional=nil
+	aux.FCheckClassifier=nil
 end
 function s.costfilter(c)
 	return c:IsRace(RACE_PYRO) and c:IsAttribute(ATTRIBUTE_DARK) and c:IsAbleToRemoveAsCost()

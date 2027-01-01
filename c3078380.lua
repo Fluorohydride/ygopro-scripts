@@ -57,6 +57,7 @@ function c3078380.fsptg(e,tp,eg,ep,ev,re,r,rp,chk)
 		local chkf=tp
 		local mg1=Duel.GetFusionMaterial(tp)
 		aux.FCheckAdditional=c3078380.fcheck
+		aux.FCheckClassifier=aux.FilterBoolFunction(Card.IsRace,RACE_SPELLCASTER)
 		local res=Duel.IsExistingMatchingCard(c3078380.filter2,tp,LOCATION_EXTRA,0,1,nil,e,tp,mg1,nil,chkf)
 		if not res then
 			local ce=Duel.GetChainMaterial(tp)
@@ -68,6 +69,7 @@ function c3078380.fsptg(e,tp,eg,ep,ev,re,r,rp,chk)
 			end
 		end
 		aux.FCheckAdditional=nil
+		aux.FCheckClassifier=nil
 		return res
 	end
 	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_EXTRA)
@@ -76,6 +78,7 @@ function c3078380.fspop(e,tp,eg,ep,ev,re,r,rp)
 	local chkf=tp
 	local mg1=Duel.GetFusionMaterial(tp):Filter(c3078380.filter1,nil,e)
 	aux.FCheckAdditional=c3078380.fcheck
+	aux.FCheckClassifier=aux.FilterBoolFunction(Card.IsRace,RACE_SPELLCASTER)
 	local sg1=Duel.GetMatchingGroup(c3078380.filter2,tp,LOCATION_EXTRA,0,nil,e,tp,mg1,nil,chkf)
 	local mg2=nil
 	local sg2=nil
@@ -106,4 +109,5 @@ function c3078380.fspop(e,tp,eg,ep,ev,re,r,rp)
 		tc:CompleteProcedure()
 	end
 	aux.FCheckAdditional=nil
+	aux.FCheckClassifier=nil
 end

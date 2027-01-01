@@ -33,6 +33,9 @@ s.material_type=TYPE_FUSION+TYPE_SYNCHRO+TYPE_XYZ+TYPE_LINK
 function s.synchro_fusion_check(tp,sg,fc)
 	return aux.gffcheck(sg,Card.IsFusionType,TYPE_SYNCHRO,Card.IsRace,RACE_SPELLCASTER)
 end
+function s.synchro_fusion_classifier(c,g,fc)
+	return (c:IsFusionType(TYPE_SYNCHRO) and 1 or 0)+(c:IsRace(RACE_SPELLCASTER) and 2 or 0)
+end
 function s.discon(e,tp,eg,ep,ev,re,r,rp)
 	return e:GetHandler():IsSummonType(SUMMON_TYPE_FUSION)
 end

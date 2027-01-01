@@ -50,6 +50,9 @@ c21140872.material_setcode=0x3b
 function c21140872.red_eyes_fusion_check(tp,sg,fc)
 	return aux.gffcheck(sg,Card.IsFusionCode,74677422,Card.IsRace,RACE_WARRIOR)
 end
+function c21140872.red_eyes_fusion_classifier(c,g,fc)
+	return (c:IsFusionCode(74677422) and 1 or 0)+(c:IsRace(RACE_WARRIOR) and 2 or 0)
+end
 function c21140872.eqcon(e)
 	return Duel.GetAttacker():IsSetCard(0x3b)
 end

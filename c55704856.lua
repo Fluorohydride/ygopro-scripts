@@ -20,9 +20,10 @@ end
 function c55704856.filter2(c,e,tp,m,f,chkf)
 	if not (c:IsType(TYPE_FUSION) and aux.IsMaterialListSetCard(c,0x1093) and (not f or f(c))
 		and c:IsCanBeSpecialSummoned(e,SUMMON_TYPE_FUSION,tp,false,false)) then return false end
-	aux.FCheckAdditional=c.cyber_fusion_check or c55704856.fcheck
+	aux.FCheckAdditional,aux.FCheckClassifier=aux.FusionCheckPair(c,"cyber_fusion",c55704856.fcheck,aux.FilterBoolFunction(Card.IsFusionSetCard,0x1093))
 	local res=c:CheckFusionMaterial(m,nil,chkf)
 	aux.FCheckAdditional=nil
+	aux.FCheckClassifier=nil
 	return res
 end
 function c55704856.filter3(c)
@@ -72,7 +73,7 @@ function c55704856.activate(e,tp,eg,ep,ev,re,r,rp)
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
 		local tg=sg:Select(tp,1,1,nil)
 		local tc=tg:GetFirst()
-		aux.FCheckAdditional=tc.cyber_fusion_check or c55704856.fcheck
+		aux.FCheckAdditional,aux.FCheckClassifier=aux.FusionCheckPair(tc,"cyber_fusion",c55704856.fcheck,aux.FilterBoolFunction(Card.IsFusionSetCard,0x1093))
 		if sg1:IsContains(tc) and (sg2==nil or not sg2:IsContains(tc) or not Duel.SelectYesNo(tp,ce:GetDescription())) then
 			local mat=Duel.SelectFusionMaterial(tp,tc,mg,nil,chkf)
 			tc:SetMaterial(mat)
@@ -106,6 +107,7 @@ function c55704856.activate(e,tp,eg,ep,ev,re,r,rp)
 		Duel.RegisterEffect(e1,tp)
 	end
 	aux.FCheckAdditional=nil
+	aux.FCheckClassifier=nil
 end
 function c55704856.cfilter(c)
 	return c:IsLocation(LOCATION_REMOVED) or (c:IsLocation(LOCATION_MZONE) and c:IsFaceup())

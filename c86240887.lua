@@ -53,6 +53,9 @@ end
 function c86240887.destruction_swordsman_fusion_check(tp,sg,fc)
 	return aux.gffcheck(sg,Card.IsFusionCode,78193831,Card.IsRace,RACE_DRAGON)
 end
+function c86240887.destruction_swordsman_fusion_classifier(c,g,fc)
+	return (c:IsFusionCode(78193831) and 1 or 0)+(c:IsRace(RACE_DRAGON) and 2 or 0)
+end
 function c86240887.val(e,c)
 	return Duel.GetMatchingGroupCount(c86240887.filter,c:GetControler(),0,LOCATION_GRAVE+LOCATION_MZONE,nil)*1000
 end

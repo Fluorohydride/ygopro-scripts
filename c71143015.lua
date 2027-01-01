@@ -23,9 +23,10 @@ end
 function c71143015.filter1(c,e,tp,m,f,chkf)
 	if not (c:IsType(TYPE_FUSION) and (aux.IsMaterialListCode(c,89631139) or aux.IsMaterialListCode(c,23995346)) and (not f or f(c))
 		and c:IsCanBeSpecialSummoned(e,SUMMON_TYPE_FUSION,tp,false,false)) then return false end
-	aux.FCheckAdditional=c.ultimate_fusion_check or c71143015.fcheck
+	aux.FCheckAdditional,aux.FCheckClassifier=aux.FusionCheckPair(c,"ultimate_fusion",c71143015.fcheck,aux.FusionCodeKey)
 	local res=c:CheckFusionMaterial(m,nil,chkf)
 	aux.FCheckAdditional=nil
+	aux.FCheckClassifier=nil
 	return res
 end
 function c71143015.fcheck(tp,sg,fc)
@@ -74,7 +75,7 @@ function c71143015.activate(e,tp,eg,ep,ev,re,r,rp)
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
 		local tg=sg:Select(tp,1,1,nil)
 		local tc=tg:GetFirst()
-		aux.FCheckAdditional=tc.ultimate_fusion_check or c71143015.fcheck
+		aux.FCheckAdditional,aux.FCheckClassifier=aux.FusionCheckPair(tc,"ultimate_fusion",c71143015.fcheck,aux.FusionCodeKey)
 		if sg1:IsContains(tc) and (sg2==nil or not sg2:IsContains(tc) or not Duel.SelectYesNo(tp,ce:GetDescription())) then
 			local mat1=Duel.SelectFusionMaterial(tp,tc,mg,nil,chkf)
 			ct=mat1:FilterCount(c71143015.desfilter,nil)
@@ -101,6 +102,7 @@ function c71143015.activate(e,tp,eg,ep,ev,re,r,rp)
 		tc:CompleteProcedure()
 	end
 	aux.FCheckAdditional=nil
+	aux.FCheckClassifier=nil
 	if ct>0 and spchk>0 and Duel.IsExistingMatchingCard(Card.IsFaceup,tp,0,LOCATION_ONFIELD,1,nil) and Duel.SelectYesNo(tp,aux.Stringid(71143015,0)) then
 		Duel.BreakEffect()
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_DESTROY)

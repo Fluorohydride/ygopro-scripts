@@ -44,8 +44,10 @@ function c8148322.target(e,tp,eg,ep,ev,re,r,rp,chk)
 		local mg2=Duel.GetMatchingGroup(c8148322.filter0,tp,0,LOCATION_MZONE,nil)
 		mg1:Merge(mg2)
 		aux.FGoalCheckAdditional=c8148322.fcheck
+		aux.FGoalCheckClassifier=aux.FilterBoolFunction(c8148322.ffilter,tp)
 		local res=Duel.IsExistingMatchingCard(c8148322.filter2,tp,LOCATION_EXTRA,0,1,nil,e,tp,mg1,nil,chkf)
 		aux.FGoalCheckAdditional=nil
+		aux.FGoalCheckClassifier=nil
 		if not res then
 			local ce=Duel.GetChainMaterial(tp)
 			if ce~=nil then
@@ -65,8 +67,10 @@ function c8148322.activate(e,tp,eg,ep,ev,re,r,rp)
 	local mg2=Duel.GetMatchingGroup(c8148322.filter1,tp,0,LOCATION_MZONE,nil,e)
 	mg1:Merge(mg2)
 	aux.FGoalCheckAdditional=c8148322.fcheck
+	aux.FGoalCheckClassifier=aux.FilterBoolFunction(c8148322.ffilter,tp)
 	local sg1=Duel.GetMatchingGroup(c8148322.filter2,tp,LOCATION_EXTRA,0,nil,e,tp,mg1,nil,chkf)
 	aux.FGoalCheckAdditional=nil
+	aux.FGoalCheckClassifier=nil
 	local mg3=nil
 	local sg2=nil
 	local ce=Duel.GetChainMaterial(tp)
@@ -84,8 +88,10 @@ function c8148322.activate(e,tp,eg,ep,ev,re,r,rp)
 		local tc=tg:GetFirst()
 		if sg1:IsContains(tc) and (sg2==nil or not sg2:IsContains(tc) or not Duel.SelectYesNo(tp,ce:GetDescription())) then
 			aux.FGoalCheckAdditional=c8148322.fcheck
+			aux.FGoalCheckClassifier=aux.FilterBoolFunction(c8148322.ffilter,tp)
 			local mat1=Duel.SelectFusionMaterial(tp,tc,mg1,nil,chkf)
 			aux.FGoalCheckAdditional=nil
+			aux.FGoalCheckClassifier=nil
 			tc:SetMaterial(mat1)
 			Duel.SendtoGrave(mat1,REASON_EFFECT+REASON_MATERIAL+REASON_FUSION)
 			Duel.BreakEffect()
